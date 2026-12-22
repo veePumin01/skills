@@ -437,7 +437,7 @@ def pm_state(home, days=7, now=None, quiet=False):
     current = os.environ.get("CLAUDE_CODE_SESSION_ID", "")
     dirs = glob.glob(os.path.join(root, "start-pm/sessions/*/"))
     out = []
-    for d in sorted(p.rstrip("/" + os.sep) for p in dirs):  # Windows ends it with a backslash
+    for d in sorted(os.path.normpath(p) for p in dirs):  # drops the last separator, a backslash on Windows
         if current and os.path.basename(d) == current:
             continue
         files = [os.path.join(dp, f) for dp, _, fs in os.walk(d) for f in fs] or [d]

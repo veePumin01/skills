@@ -6,6 +6,8 @@ A session dir now stays while it changed within a day, or while its transcript c
 """
 import contextlib, io, os, pathlib, subprocess, sys, tempfile, time
 
+for _k in ("XDG_CONFIG_HOME", "APPDATA"):  # app_support() reads them before the fixture's home
+    os.environ.pop(_k, None)
 HERE = pathlib.Path(__file__).parent
 sys.path.insert(0, str(HERE))
 import sweep_husks  # noqa: E402
@@ -27,7 +29,7 @@ def session(home, sid, age_days, skill="start-pm"):
     open(f, "w").write("session: s\nrun: run_done\n")
     t = time.time() - age_days * 86400
     os.utime(f, (t, t))
-    return d
+    return os.path.normpath(d)
 
 
 with tempfile.TemporaryDirectory() as home:
