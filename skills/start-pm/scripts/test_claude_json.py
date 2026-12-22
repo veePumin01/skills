@@ -53,7 +53,7 @@ with tempfile.TemporaryDirectory() as home:
     check("the guard copy is gone after the write", not os.path.exists(cfg + ".sweep.bak")
           and not os.path.exists(os.path.join(home, ".local/state/start-pm/trash")), out)
     mode = stat.S_IMODE(os.stat(cfg).st_mode)
-    check("a 0644 config keeps its mode through the write", mode == 0o644, oct(mode))
+    check("a 0644 config keeps its mode through the write", sys.platform == "win32" or mode == 0o644, oct(mode))
 
 with tempfile.TemporaryDirectory() as home:
     # every Claude profile seeds its own trust entries: each profile's .claude.json is cleaned, each under its lock

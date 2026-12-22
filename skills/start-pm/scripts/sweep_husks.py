@@ -365,7 +365,7 @@ def traces(home, temp_store, ids):
 # Used by an owner-side cleanup script outside this pack; test_portability.py pins their Windows paths.
 
 def history_root(home):
-    return os.path.join(app_support(home), "Orca", "terminal-history")
+    return os.path.join(app_support(home), "orca", "terminal-history")
 
 
 def dead_history(home):
@@ -437,7 +437,7 @@ def pm_state(home, days=7, now=None, quiet=False):
     current = os.environ.get("CLAUDE_CODE_SESSION_ID", "")
     dirs = glob.glob(os.path.join(root, "start-pm/sessions/*/"))
     out = []
-    for d in sorted(p.rstrip("/") for p in dirs):
+    for d in sorted(p.rstrip("/" + os.sep) for p in dirs):  # Windows ends it with a backslash
         if current and os.path.basename(d) == current:
             continue
         files = [os.path.join(dp, f) for dp, _, fs in os.walk(d) for f in fs] or [d]
@@ -577,8 +577,13 @@ def stale_projects(cfg, roots, match):
     return d, projects, dead
 
 
+def slashed(path):
+    """One spelling for a prefix test: Windows mixes both separators and ignores case."""
+    return os.path.normcase(path).replace("\\", "/")
+
+
 def gone_lane(path, roots, match):
-    return any(path.startswith(r.rstrip("/") + "/") for r in roots) and not os.path.isdir(path) \
+    return any(slashed(path).startswith(slashed(r).rstrip("/") + "/") for r in roots) and not os.path.isdir(path) \
         and (not match or re.search(match, path) is not None)
 
 

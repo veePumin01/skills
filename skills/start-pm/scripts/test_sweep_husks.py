@@ -96,7 +96,7 @@ with tempfile.TemporaryDirectory() as h:
     # side stores: per-session leftovers whose transcript is gone
     dead, own = "ded00000-0000-0000-0000-000000000000", "own00000-0000-0000-0000-000000000000"
     cl = os.path.join(home, ".claude")
-    prof = os.path.join(home, "Library/Application Support/orca/claude-profiles/p1/home")
+    prof = os.path.join(sweep_husks.app_support(home), "orca/claude-profiles/p1/home")
     os.makedirs(prof)
     def side(p, young=False):
         os.makedirs(os.path.dirname(p), exist_ok=True)

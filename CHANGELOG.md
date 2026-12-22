@@ -4,4 +4,6 @@ Newest first, one line per PR.
 
 ## 2026-12-22
 
+- Windows: a live lane is no longer called a stale claim, the current session's state folder is never swept, and
+  trust entries of closed lanes are cleaned. The checks now run on Linux, Windows and macOS.
 - First public version: `start-pm`, `no-comments`, and `companions.py`, which installs the companions from their own upstreams.
