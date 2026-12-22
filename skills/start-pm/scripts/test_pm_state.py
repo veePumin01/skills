@@ -1,0 +1,130 @@
+#!/usr/bin/env python3
+"""Self-check: --delete-pm-state never takes a running PM's state: python3 test_pm_state.py
+
+2026-11-19 15:34: a sweep with a short --days moved three live PM sessions' state files to the trash.
+A session dir now stays while it changed within a day, or while its transcript changed within 24 hours.
+"""
+import contextlib, io, os, pathlib, subprocess, sys, tempfile, time
+
+HERE = pathlib.Path(__file__).parent
+sys.path.insert(0, str(HERE))
+import sweep_husks  # noqa: E402
+
+fails = 0
+
+
+def check(label, ok, got=""):
+    global fails
+    fails += not ok
+    print(f"{'ok  ' if ok else 'FAIL'} {label}" + ("" if ok else f": {got}"))
+
+
+def session(home, sid, age_days, skill="start-pm"):
+    d = os.path.join(home, ".local/state", skill, "sessions", sid)
+    os.makedirs(d)
+    f = os.path.join(d, "brief.md")
+    open(f, "w").write("session: s\nrun: run_done\n")
+    t = time.time() - age_days * 86400
+    os.utime(f, (t, t))
+    return d
+
+
+with tempfile.TemporaryDirectory() as home:
+    fresh = session(home, "fresh", 0.1)        # written today, no transcript found
+    talking = session(home, "talking", 3)      # state idle 3 days, transcript live in an Orca profile
+    old = session(home, "old", 3)              # idle and no transcript
+    prof =os.path.join(sweep_husks.app_support(home), "orca/claude-profiles/p1/home/projects/-repo")
+    os.makedirs(prof)
+    open(os.path.join(prof, "talking.jsonl"), "w").write("{}\n")
+    # Orca's worker-list is the record: the fixture answers every run as settled
+    fake = os.path.join(home, "orca")
+    open(fake, "w").write('#!/bin/sh\necho \'{"ok":true,"result":{"workers":[{"state":"succeeded"}]}}\'\n')
+    os.chmod(fake, 0o755)
+    os.environ["ORCA_CLI_COMMAND"] = fake
+
+    found = [d for d, _, _ in sweep_husks.pm_state(home, days=0)]
+    check("--days 0 keeps a dir written today", fresh not in found, found)
+    check("a session whose transcript moved within 24 h stays", talking not in found, found)
+    check("an idle session with no live transcript is still swept", old in found, found)
+
+    env = dict(os.environ, ORCA_CLI_COMMAND=fake, CLAUDE_CODE_SESSION_ID="")
+    r = subprocess.run([sys.executable, str(HERE / "sweep_husks.py"), "--home", home, "--temp-store",
+                        os.path.join(home, "tmp"), "--delete-pm-state", "--days", "0"],
+                       capture_output=True, text=True, env=env)
+    check("the CLI moves only the idle ones", os.path.isdir(fresh) and os.path.isdir(talking)
+          and not os.path.isdir(old), r.stdout + r.stderr)
+
+with tempfile.TemporaryDirectory() as home:
+    # an interrupted session is named, not skipped silently; a KEPT lane's worktree keeps its session dir
+    live = session(home, "live", 3)
+    open(os.path.join(live, "brief.md"), "w").write("run: run_live\n")
+    kept_wt = os.path.join(home, "orca/workspaces/r/kept-lane")
+    os.makedirs(kept_wt)
+    kept, gone = session(home, "kept", 3), session(home, "gonekept", 3)
+    open(os.path.join(kept, "brief.md"), "w").write(f"run: run_done\nkept: {kept_wt} not merged\n")
+    open(os.path.join(gone, "brief.md"), "w").write(f"run: run_done\nkept: {home}/orca/workspaces/r/gone not merged\n")
+    waiting = session(home, "waiting", 3)
+    open(os.path.join(waiting, "brief.md"), "w").write("run: run_done\nopen: rotate the qa key - operator\n")
+    for d in (live, kept, gone, waiting):
+        t = time.time() - 3 * 86400
+        os.utime(os.path.join(d, "brief.md"), (t, t))
+    fake = os.path.join(home, "fake-orca")
+    open(fake, "w").write('#!/bin/sh\ncase "$*" in *run_live*) echo \'{"ok":true,"result":{"workers":'
+                          '[{"state":"running"},{"state":"ready"},{"state":"succeeded"}]}}\';; *) echo \'{"ok":true,'
+                          '"result":{"workers":[{"state":"released"}]}}\';; esac\n')
+    os.chmod(fake, 0o755)
+    env = dict(os.environ, ORCA_CLI_COMMAND=fake, CLAUDE_CODE_SESSION_ID="")
+    cli = lambda *a: subprocess.run([sys.executable, str(HERE / "sweep_husks.py"), "--home", home, "--temp-store",  # noqa: E731
+                                     os.path.join(home, "tmp"), "--days", "1", *a], capture_output=True, text=True, env=env)
+    sweep_husks.ORCA = fake
+    with contextlib.redirect_stdout(io.StringIO()) as buf:
+        found = sweep_husks.pm_state(home, 1)
+    dirs = [d for d, _, _ in found]
+    check("an interrupted session prints SKIP with its run and live worker count",
+          f"SKIP {live} (run run_live: 2 live workers)" in buf.getvalue(), buf.getvalue())
+    check("a session whose kept: worktree still exists is not listed",
+          kept not in dirs and gone in dirs, dirs)
+    check("a session whose brief still holds an open: line is not listed", waiting not in dirs, dirs)
+    r = cli("--delete-pm-state")
+    check("--delete-pm-state moves the gone-kept dir and leaves the kept and live ones",
+          os.path.isdir(kept) and os.path.isdir(live) and not os.path.isdir(gone), r.stdout + r.stderr)
+
+with tempfile.TemporaryDirectory() as home:
+    # a brief no Orca run can vouch for stays a month, then goes: nothing else would ever remove it
+    young, aged = session(home, "young", 20), session(home, "aged", 31)
+    sweep_husks.ORCA = "/usr/bin/false"
+    dirs = [d for d, _, _ in sweep_husks.pm_state(home, quiet=True)]
+    check("a run Orca cannot list: kept at 20 idle days, swept at 31", young not in dirs and aged in dirs, dirs)
+
+with tempfile.TemporaryDirectory() as home:
+    # legacy state an older kit left: trash and retire folders, and its timestamped settings backups
+    state = os.path.join(home, ".local/state/start-pm")
+    for d in ("trash", "retire"):
+        os.makedirs(os.path.join(state, d))
+    settings = os.path.join(home, ".claude", "settings.json")
+    os.makedirs(os.path.dirname(settings))
+    open(settings, "w").write("{}")
+    legacy = settings + ".bak-20261204T153000-123456"
+    open(legacy, "w").write("{}")
+    other = settings + ".bak-1-notes"
+    open(other, "w").write("x")
+    prof_settings = os.path.join(sweep_husks.app_support(home),
+                                 "orca/claude-profiles/p1/home/.claude/settings.json")
+    os.makedirs(os.path.dirname(prof_settings))
+    open(prof_settings, "w").write("{}")
+    prof_legacy = prof_settings + ".bak-20261204T153000-654321"
+    open(prof_legacy, "w").write("{}")
+    env = {k: v for k, v in os.environ.items() if k != "CLAUDE_CONFIG_DIR"}
+    env.update(ORCA_CLI_COMMAND="/usr/bin/false", CLAUDE_CODE_SESSION_ID="")
+    r = subprocess.run([sys.executable, str(HERE / "sweep_husks.py"), "--home", home, "--temp-store",
+                        os.path.join(home, "tmp"), "--delete-pm-state"],
+                       capture_output=True, text=True, env=env)
+    check("--delete-pm-state also takes the old kit's trash, retire and settings backups",
+          r.returncode == 0 and not os.path.exists(os.path.join(state, "trash"))
+          and not os.path.exists(os.path.join(state, "retire"))
+          and not os.path.exists(legacy) and os.path.exists(other)
+          and os.path.exists(prof_settings), r.stdout + r.stderr)
+    check("a profile's old backup goes, and deleted= counts every legacy path",
+          not os.path.exists(prof_legacy) and "deleted=4 " in r.stdout, r.stdout + r.stderr)
+
+sys.exit(1 if fails else 0)

@@ -1,0 +1,99 @@
+#!/usr/bin/env python3
+"""Can this session close? Work still open, read from live state: python3 closing.py [brief.md]
+Read-only. Without a path it reads this session's brief. It prints one line per open item:
+  WAITS    an `open:` line: a decision, follow-up or key rotation, and on whom
+  TICKET   a `ticket:` line not merged, done, closed or dropped, or one that still says it waits
+  CLAIM    a ticket written as settled whose PR GitHub does not show as merged or closed
+  MAIL     messages of the run nobody has read (peeked at, so they stay unread)
+  LEFT     what leftovers.py finds on this machine: lanes, worktrees, claims, processes, files
+  UNKNOWN  a source that did not answer: never read it as "nothing open"
+The last line is `close=yes`, or `close=no open=<n> unknown=<n>` with exit 1. What no script can see is the
+checklist in references/closing.md.
+"""
+import json, os, re, subprocess, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import messages, trim_brief  # noqa: E402  one reader for mail, one rule for "settled"
+
+for _s in (sys.stdout, sys.stderr):
+    try:
+        _s.reconfigure(errors="replace")
+    except (AttributeError, ValueError):
+        pass
+
+
+def call(*cmd, cwd=None):
+    """(exit code, stdout) of a read-only command; 127 when it could not run."""
+    try:
+        r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=180)
+        return r.returncode, r.stdout
+    except (OSError, subprocess.TimeoutExpired):
+        return 127, ""
+
+
+def field(text, key):
+    m = re.search(rf"(?m)^{key}:[ \t]*(\S+)", text)
+    return m.group(1) if m else ""
+
+
+def work(text):
+    """[(kind, line)] the brief itself shows as open, and [(PR number, line)] to check against GitHub."""
+    out, claims = [], []
+    for line in text.splitlines():
+        kind, _, rest = line.partition(":")
+        if kind == "open":
+            out.append(("WAITS", rest.strip()))
+        elif kind == "ticket":
+            if trim_brief.settled(line):
+                claims += [(n, rest.strip()) for n in re.findall(r"\bPR\s*#?(\d+)", line)]
+            else:
+                out.append(("TICKET", rest.strip()))
+    return out, claims
+
+
+def main(argv):
+    sid = os.environ.get("CLAUDE_CODE_SESSION_ID", "")
+    if not argv and not sid:
+        sys.exit("closing: no brief path, and no CLAUDE_CODE_SESSION_ID to find this session's")
+    brief = argv[0] if argv else os.path.join(os.path.expanduser("~"), ".local/state/start-pm/sessions", sid, "brief.md")
+    try:
+        with open(brief, encoding="utf-8", errors="replace") as f:
+            text = f.read()
+    except OSError as e:
+        sys.exit(f"closing: cannot read {brief}: {e.strerror}")
+    items, claims = work(text)
+    unknown = []
+    repo, run = field(text, "repo"), field(text, "run")
+    for n, line in claims:
+        rc, out = call("gh", "pr", "view", n, "--json", "state", "--jq", ".state", cwd=repo or None)
+        if rc:
+            unknown.append(f"PR #{n}: gh did not answer")
+        elif out.strip() not in ("MERGED", "CLOSED"):
+            items.append(("CLAIM", f"PR #{n} is {out.strip()} on GitHub: {line}"))
+    if run:
+        rc, out = call(messages.ORCA, "orchestration", "check", "--run", run, "--peek", "--json")
+        got = messages.parse(out).get("result") if not rc else None
+        if not isinstance(got, dict):
+            unknown.append(f"mail of {run}: orca did not answer")
+        for m in (got or {}).get("messages") or []:
+            items.append(("MAIL", f"{m.get('id')} {m.get('type')} from={m.get('from')} {m.get('subject') or ''}".rstrip()))
+    for kind, what in items:
+        print(kind, what)
+    left = 0
+    if run:
+        rc, out = call(sys.executable, os.path.join(HERE, "leftovers.py"), "--run", run)
+        print(out.rstrip())
+        m = re.search(r"(?m)^left=(\d+)", out)
+        left = int(m.group(1)) if m else 0
+        if rc not in (0, 1) or not m:
+            unknown.append("leftovers.py did not finish")
+    for u in unknown:
+        print("UNKNOWN", u)
+    n = len(items) + left
+    print("close=yes" if not n and not unknown else f"close=no open={n} unknown={len(unknown)}")
+    return 1 if n or unknown else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

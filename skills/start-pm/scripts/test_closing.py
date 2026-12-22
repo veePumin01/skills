@@ -1,0 +1,51 @@
+#!/usr/bin/env python3
+"""Self-check for closing.py with a stubbed orca and gh: python3 test_closing.py"""
+import contextlib, io, os, sys, tempfile
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import closing
+
+fails = 0
+
+
+def check(label, ok, got=""):
+    global fails
+    print(("ok   " if ok else "FAIL ") + label + ("" if ok else f": {got!r}"))
+    fails += not ok
+
+
+def run(text, pr="MERGED", mail='{"result":{"messages":[]}}', left=(0, "left=0 kept=0 disk_free=30GB\n"), rc=0):
+    seen = []
+
+    def call(*cmd, cwd=None):
+        seen.append(cmd)
+        if cmd[0] == "gh":
+            return rc, pr + "\n"
+        return left if cmd[1].endswith("leftovers.py") else (rc, mail)
+    closing.call = call
+    with tempfile.TemporaryDirectory() as d:
+        p = os.path.join(d, "brief.md")
+        open(p, "w").write(text)
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            code = closing.main([p])
+    return code, buf.getvalue(), seen
+
+
+CLEAN = "name: x\nrepo: /r\nrun: run_1\nticket: #1 show lane=a state=merged qa PR #7\nok: merge\nnote: n\n"
+code, out, seen = run(CLEAN)
+check("settled work, no mail and nothing left can close", code == 0 and out.endswith("close=yes\n"), out)
+check("mail is peeked at, never consumed", any("--peek" in c for c in seen), seen)
+code, out, _ = run(CLEAN + "ticket: #2 ask lane=b state=building\nticket: #3 ship state=merged, waiting for smoke\nopen: rotate the key - operator\n")
+check("unsettled tickets, one that waits, and open lines are listed",
+      code == 1 and "TICKET #2" in out and "TICKET #3" in out and "WAITS rotate the key" in out and "close=no open=3" in out, out)
+code, out, _ = run(CLEAN, pr="OPEN")
+check("a ticket written merged whose PR is open is caught", code == 1 and "CLAIM PR #7 is OPEN" in out, out)
+code, out, _ = run(CLEAN, mail='{"result":{"messages":[{"id":"msg_1","type":"question","from":"t","subject":"RISK: x"}]}}')
+check("unread mail keeps it open", code == 1 and "MAIL msg_1 question from=t RISK: x" in out, out)
+code, out, _ = run(CLEAN, left=(1, "LEFT worktree /w -> x\nleft=1 kept=0 disk_free=30GB\n"))
+check("a leftover keeps it open", code == 1 and "LEFT worktree" in out and "open=1" in out, out)
+code, out, _ = run(CLEAN, rc=1)
+check("a source that does not answer is unknown, never a yes", code == 1 and "unknown=2" in out, out)
+code, out, _ = run(CLEAN, left=(2, "UNKNOWN run run_1\n"))
+check("leftovers that cannot say is unknown", code == 1 and "unknown=1" in out, out)
+sys.exit(1 if fails else 0)

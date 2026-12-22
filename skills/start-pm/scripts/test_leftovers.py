@@ -1,0 +1,163 @@
+#!/usr/bin/env python3
+"""Self-check for leftovers.py on a throwaway home with a stubbed Orca: python3 test_leftovers.py"""
+import json, os, pathlib, shutil, subprocess, sys, tempfile, time
+
+HERE = pathlib.Path(__file__).parent
+fails = 0
+
+
+def check(label, ok, got=""):
+    global fails
+    fails += not ok
+    print(f"{'ok  ' if ok else 'FAIL'} {label}" + ("" if ok else f": {got}"))
+
+
+with tempfile.TemporaryDirectory() as tmp:
+    tmp = os.path.realpath(tmp)
+    home, temp = os.path.join(tmp, "home"), os.path.join(tmp, "temp")
+    state = os.path.join(home, ".local/state/start-pm")
+    root = os.path.join(home, "orca/workspaces/r")
+    me = os.path.join(state, "sessions", "me")
+    scratch = os.path.join(temp, "-repo", "me", "scratchpad")
+    for d in (me, os.path.join(state, "claims"), root, scratch, os.path.join(home, ".claude/projects")):
+        os.makedirs(d)
+    brief = os.path.join(me, "brief.md")
+    open(brief, "w").write("run: run_1\n")
+    rows = os.path.join(tmp, "workers.json")
+    fake = os.path.join(tmp, "orca")
+    open(fake, "w").write(f'#!/bin/sh\n[ -f {rows} ] || exit 1\ncat {rows}\n')
+    os.chmod(fake, 0o755)
+    env = dict(os.environ, START_PM_HOME=home, ORCA_CLI_COMMAND=fake, CLAUDE_CODE_SESSION_ID="me")
+
+    def orca(*ws):
+        json.dump({"ok": True, "result": {"workers": [
+            {"dispatchId": f"ctx_{n}", "taskId": f"task_{n}", "state": st, "workspace": f"rid::{p}"}
+            for n, st, p in ws]}}, open(rows, "w"))
+
+    def run(*args):
+        r = subprocess.run([sys.executable, str(HERE / "leftovers.py"), "--temp-store", temp,
+                            *(args or ("--run", "run_1"))], capture_output=True, text=True, env=env)
+        return r.returncode, r.stdout + r.stderr
+
+    def tree(name):
+        p = os.path.join(root, name)
+        os.makedirs(p)
+        open(os.path.join(p, ".git"), "w").write("gitdir: x\n")
+        return p
+
+    gone = os.path.join(root, "gone")
+    orca(("a", "succeeded", gone))
+    rc, out = run()
+    check("a run whose lanes are closed: left=0, exit 0", rc == 0 and "left=0 kept=0 disk_free=" in out, out)
+
+    # 2026-12-17: an empty workspace read as the cwd, and HOME as a lane, so system processes looked left over
+    orca(("a", "succeeded", ""), ("b", "succeeded", home), ("c", "succeeded", str(HERE)))
+    rc, out = run()
+    check("an empty path, HOME and a plain folder are never a leftover", rc == 0 and "left=0" in out, out)
+
+    wt = tree("lane")
+    orca(("a", "succeeded", wt))
+    rc, out = run()
+    check("a settled lane's worktree is LEFT with the line that closes it",
+          rc == 1 and f"LEFT worktree {wt}" in out and f"lane_close.py --run run_1 --worktree {wt}" in out, out)
+    open(brief, "a").write(f"kept: {wt} waits for the merge\n")
+    rc, out = run()
+    check("a kept: line makes it KEPT, exit 0", rc == 0 and f"KEPT worktree {wt}" in out and "kept=1" in out, out)
+
+    if shutil.which("lsof"):
+        p = subprocess.Popen(["sleep", "60"], cwd=wt)
+        try:
+            rc, out = run()
+            check("a process inside a kept lane is LEFT", rc == 1 and f"LEFT process {p.pid} sleep" in out, out)
+            orca(("a", "running", wt))
+            rc, out = run()
+            check("a working lane is LEFT once, its own processes are not", f"LEFT lane ctx_a {wt}" in out
+                  and "LEFT process" not in out, out)
+        finally:
+            p.kill()
+            p.wait()
+    orca(("a", "succeeded", gone))
+
+    claim = os.path.join(state, "claims", "r-7.json")
+    json.dump({"issue": "7", "repo": "/r", "run": "run_1", "name": "gone"}, open(claim, "w"))
+    json.dump({"issue": "8", "repo": "/r", "run": "run_other", "name": "x"},
+              open(os.path.join(state, "claims", "r-8.json"), "w"))
+    rc, out = run()
+    check("a claim of a closed lane is LEFT, another run's claim is not",
+          rc == 1 and "LEFT claim #7" in out and "#8" not in out, out)
+    os.remove(claim)
+
+    slug = os.path.join(home, ".claude/projects/-gone")
+    os.makedirs(slug)
+    open(os.path.join(slug, "s1.jsonl"), "w").write(json.dumps(
+        {"type": "user", "cwd": gone, "message": {"content": "Your task ID is: task_a"}}) + "\n")
+    rc, out = run()
+    check("a closed lane's transcript is LEFT", rc == 1 and "LEFT transcript" in out and "task_a" in out, out)
+    shutil.rmtree(slug)
+
+    open(os.path.join(me, "old-spec.md"), "w").write("x")
+    open(os.path.join(me, "done.md"), "w").write("ticket: #1 state=merged\n")  # the archive is not a leftover
+    open(os.path.join(scratch, "log.txt"), "w").write("x")
+    rc, out = run()
+    check("a file beside the brief and a full scratchpad are LEFT",
+          "LEFT state" in out and "LEFT scratch" in out and "left=2" in out, out)
+
+    # --all: a quiet session's leftovers, never a busy one's
+    for sid, age in (("quiet", 2), ("busy", 0)):
+        os.makedirs(os.path.join(state, "sessions", sid))
+        open(os.path.join(state, "sessions", sid, "brief.md"), "w").write(f"run: run_{sid}\n")
+        t = os.path.join(home, ".claude/projects/-repo")
+        os.makedirs(t, exist_ok=True)
+        f = os.path.join(t, sid + ".jsonl")
+        open(f, "w").write("{}\n")
+        os.utime(f, (time.time() - age * 86400,) * 2)
+    orca(("a", "succeeded", wt))
+    rc, out = run("--all")
+    check("--all reads the quiet session only", "session quiet" in out and "session busy" not in out
+          and "session me" not in out and f"LEFT worktree {wt}" in out, out)
+
+    # --all: in-lane labels that outlived their lane (2026-12-18: two closed issues still carried it)
+    repo = os.path.join(tmp, "shop")
+    os.makedirs(repo)
+    open(os.path.join(state, "sessions", "quiet", "brief.md"), "a").write(f"repo: {repo}\n")
+    json.dump({"issue": "7", "repo": repo, "run": "run_x", "name": "lane-7"},
+              open(os.path.join(state, "claims", "shop-7.json"), "w"))
+    bindir = os.path.join(tmp, "bin")
+    os.makedirs(bindir)
+    open(os.path.join(bindir, "gh"), "w").write(
+        "#!/bin/sh\ncase \"$*\" in *\"--state closed\"*) echo '[{\"number\":1},{\"number\":2}]'; exit 0;; esac\n"
+        "echo '[{\"number\":5,\"state\":\"CLOSED\"},{\"number\":6,\"state\":\"OPEN\"},"
+        "{\"number\":7,\"state\":\"OPEN\"}]'\n")
+    os.chmod(os.path.join(bindir, "gh"), 0o755)
+    env["PATH"] = bindir + os.pathsep + env.get("PATH", "")
+    rc, out = run("--all")
+    check("--all: a closed issue still labelled in-lane is LEFT, with the command that clears it",
+          "LEFT label #5" in out and "--remove-label in-lane" in out, out)
+    check("--all: an open label with no claim record is a CHECK line, not counted",
+          "CHECK label #6" in out and "#7" not in out.split("LEFT label #5")[1].split("left=")[0].replace("CHECK label #6", ""), out)
+    check("--all: closed issues that keep a status label are one LEFT status line, with the command",
+          "LEFT status" in out and "2 closed issue(s)" in out and "--remove-label ready-for-agent" in out, out)
+    os.remove(os.path.join(bindir, "gh"))
+    open(os.path.join(bindir, "gh"), "w").write("#!/bin/sh\nexit 1\n")
+    os.chmod(os.path.join(bindir, "gh"), 0o755)
+    rc, out = run("--all")
+    check("--all: gh failing is a SKIP line, never a crash", "SKIP label" in out and "left=" in out, out)
+    os.remove(os.path.join(state, "claims", "shop-7.json"))
+
+    os.remove(rows)
+    rc, out = run()
+    check("Orca silent: UNKNOWN and exit 2, never left=0 alone", rc == 2 and "UNKNOWN" in out and "unknown=1" in out, out)
+
+sys.path.insert(0, str(HERE))
+import leftovers  # noqa: E402
+
+good = "name: r fix\nrun: run_1\nlaunch.review.risk: x\nticket: T1 ship lane=a sha=1 fixes=0 state=merged\nok: go 2026-12-21\n"
+check("brief: defined keys and a small brief warn nothing", leftovers.brief_warnings(good) == [], leftovers.brief_warnings(good))
+w = leftovers.brief_warnings(good + "followup: ask Miw\njudgment: x\n")
+check("brief: each undefined key warns once", [x.split()[3].rstrip(":") for x in w] == ["followup", "judgment"], w)
+w = leftovers.brief_warnings("note: x\n" * 151)
+check("brief: past 150 lines warns about size", len(w) == 1 and "WARN brief size 151 lines" in w[0], w)
+w = leftovers.brief_warnings("note: " + "x" * 17000 + "\n")
+check("brief: past 16 KB warns about size", len(w) == 1 and "WARN brief size" in w[0], w)
+
+sys.exit(1 if fails else 0)

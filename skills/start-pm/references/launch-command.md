@@ -1,0 +1,48 @@
+# The launch command
+
+`launch.<job>` starts one lane of that job and carries its model. `dispatch.py` takes it from this
+session's brief only; the machine file holds what to suggest.
+
+## The operator's own command
+
+Everyone opens Claude Code their own way, usually through a shortcut they named themselves (`hro`, `occ`,
+anything) that points it at Ollama cloud with their key. The kit knows no name. With no launch line on
+this machine, ask: "Which command do you type to open Claude Code, and how do you give it a model?" Then
+record what starts it from a fresh terminal:
+
+| The shortcut is | Launch line |
+|---|---|
+| a program, script or `.cmd` on the `PATH` | `occ --model <m>` |
+| a zsh or bash function or alias | `zsh -ic 'occ --model <m>'`, `bash -ic 'occ --model <m>'` |
+| a PowerShell function in the profile | `powershell -Command "occ --model <m>"` |
+| none: the Ollama app, signed in | `ollama launch claude --model <m>:cloud --yes` |
+| none: a Claude subscription | `claude --model <m>` |
+
+`occ` stands for their name, and the flags are whatever their shortcut takes; one with a fixed model needs
+none. With no shortcut yet, offer `references/shortcut-example.md`.
+
+Prove a new line once before saving it: run it with `-p "reply with ok"` added, in a fresh shell. Two things
+it must also do, which you ask about or see in the shortcut's text, never by printing a key:
+
+- **Subagents use the same model.** It sets `ANTHROPIC_DEFAULT_OPUS_MODEL`, `ANTHROPIC_DEFAULT_SONNET_MODEL`,
+  `ANTHROPIC_DEFAULT_HAIKU_MODEL` and `CLAUDE_CODE_SUBAGENT_MODEL`, or `ollama launch` does it. Without
+  them a subagent asks Ollama for a Claude model and fails.
+- **Lanes do not sit at permission prompts.** Ask which permission mode the operator wants for lanes, and
+  add it when the shortcut has none. Add `--settings <absolute path of this skill>/lane-settings.json`
+  too: it turns a call that would wait on a prompt into a refusal, so the lane rewrites the command and
+  goes on. Claude Code asks even in bypass mode when it cannot read a shell line for certain. Keep it on
+  lane lines only: in `~/.claude/settings.json` it would refuse your own prompts as well. Needs Claude
+  Code 2.1.319.
+
+## Per session
+
+Every session asks, before its first plan: one `AskUserQuestion` call in the operator's language, three
+questions: **Builder** (`launch.build`),
+**Reviewer** (`launch.review`), **Risk reviewer** (`launch.review.risk`). Always three, even when one
+command answers two. Another session's brief, a continued plan or a request that is already clear answers
+none of them. Suggest the machine file's line first. Label each option with its model and put the full command
+in its description. Write the three answers to the brief; they hold for this session, a compaction and a
+resume included. In away mode, write the machine file's lines and name them in the digest.
+
+Model names change: take them from the operator, the machine file or the
+[cloud model list](https://ollama.com/search?c=cloud), and pick one that supports tools.

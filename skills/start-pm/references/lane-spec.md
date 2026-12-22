@@ -1,0 +1,70 @@
+# The lane spec
+
+A lane knows only its spec and the ticket it names. Write what it must deliver, what is already decided
+and how it proves the result; leave the method to the lane and the skill named.
+
+## Sending it
+
+Write the spec with your file tool to `~/.local/state/start-pm/sessions/$CLAUDE_CODE_SESSION_ID/spec-<lane>.md`:
+
+```
+scripts/dispatch.py --name <lane> --repo <repo> --base <base> --job <build|review|review.risk> \
+  --run <run> --title <title> --spec-file <the spec file> [--issue <n>] [--keep-open] \
+  [--allow-overlap "<reason>"]
+scripts/dispatch.py --retry-of <dispatch> --task <task> --worktree <path> --job <job> --run <run>
+```
+
+Orca then holds the one copy (`orca orchestration brief --dispatch <id>`).
+
+## The template
+
+Drop a line the ticket does not need. `dispatch.py` appends the lines every lane carries, `BAR:` to
+`REPORT:`, from `lane-rules.md` beside `SKILL.md`. A spec that writes one of them itself replaces that one
+only, and `STOPS:` always goes along.
+
+```
+TICKET: <path, issue link or the text itself>
+GOAL: <one sentence: the rule that holds on every path when this lane is done, not the files that change>
+START: <the files, docs or past PR to read first, so the lane does not search for them>
+DECISIONS: <choices already made, each with its reason; they win over the ticket>
+NOT THIS: <work a reader may expect here that belongs to another ticket>
+FIXES: <fix round only: each open finding with its command, and the cause of any that failed
+before. Run the command first; if it does not fail, change nothing for it and report the output>
+CHECKPOINT: plan        <- ask tickets only, with § Plan checkpoint copied in
+TEST: <new|run|none>    <- references/tests.md; on new, the CHECK lines are the agreed test seams
+STEPS: Call the Skill tool: <a skill you chose for this ticket; one line each, in order>
+RULES: <the brief's rules: lines>
+CHECK: <command> -> <the printed line that proves one criterion>
+SCOPE:
+<each file or directory this lane owns, one per line; a directory ends in />
+
+FINISH: Commit on your branch, rebase onto the base once, push and open a ready PR with `--base <base>`
+<with `Closes #<n>` or `Part of #<n>` in its body, when the ticket is an issue>
+<and `--label <the labels references/tracker.md gives this PR>`>; the PM merges.
+```
+
+The report's labels carry the reading order: `RESULT:` says whether to read on, `EVIDENCE:` whether to believe it,
+`DANGER:` how carefully to merge, and it is what the PR template's danger part repeats. A two-way door can be
+undone by a revert; a one-way door cannot (data, a message sent, a published contract).
+
+Every criterion is a `CHECK`; one that no command can prove goes back to the ticket first. When a user
+can see the change, one `CHECK` drives the running page, command or endpoint and reads the result back;
+unit tests alone do not prove it. The `CHECK` lines name every suite that exercises the touched path, e2e
+included, and run its affected tests. A lockfile a lane changes is always in its SCOPE. Replacing something
+removes the old one with its callers, tests and docs, and one `CHECK` proves it gone (`git grep '<old key>'` -> exit=1).
+
+## Plan checkpoint
+
+Copy this into an ask ticket's spec:
+
+```
+Read the ticket and the code it touches. Before any edit, send `orca orchestration ask --question` with
+the five lines below, then end your turn. Start on APPROVE. On REVISE, change the plan or argue your case
+with evidence, and send it again, for as many rounds as it takes.
+PLAN: <the approach, at most five lines>
+TOUCHES: <what you expect to touch>
+PATHS: <each place that reads, writes, copies, logs or exports what this ticket governs, and each test that
+asserts the old behaviour> - <covered | needs the PM, and why>; found with <the search you ran>
+RISKS: <what could break> - <the fact that makes it safe> - <how you checked that fact>
+QUESTIONS: <what the ticket leaves open, or none>
+```
