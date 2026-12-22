@@ -51,7 +51,12 @@ npx -y skills update -g
 
 ## ช่วยแก้
 
-1. Fork แล้วแตก branch จาก `main` ถ้าจะเพิ่ม skill ใหม่ ให้เปิด issue คุยก่อน เพราะทุก skill เพิ่ม token ให้ทุกคน
+อยากแก้หรือเสนออะไรใน skill เปิด [issue](https://github.com/veePumin01/skills/issues) หรือ PR มาได้เลย
+ยกเว้น skill ใหม่ทั้งตัว ให้เปิด issue คุยก่อน เพราะทุก skill เพิ่ม token ให้ทุกคน
+
+วิธีส่ง PR:
+
+1. Fork แล้วแตก branch จาก `main`
 2. แก้ใน `skills/<ชื่อ>/` เนื้อหา skill เขียนเป็นภาษาอังกฤษ ถ้าแก้ script ให้เพิ่ม test ที่แดงกับโค้ดเก่า
 3. รัน `python3 scripts/test.py` ให้ผ่านทุกไฟล์
 4. เพิ่มหนึ่งบรรทัดบนสุดของ `CHANGELOG.md` แล้วเปิด PR

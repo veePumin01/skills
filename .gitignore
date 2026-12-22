@@ -1,3 +1,5 @@
 __pycache__/
 *.pyc
 .DS_Store
+# A contributor's global gitignore may skip SKILL.md, which would publish an empty skill.
+!SKILL.md
