@@ -10,6 +10,7 @@ if sys.platform == "win32":
     print("skip this fixture is POSIX-only (a /bin/sh fake orca, symlinks); the scripts it checks run on Windows")
     sys.exit(0)
 
+os.environ.update({f"GIT_{r}_{k}": v for r in ("AUTHOR", "COMMITTER") for k, v in (("NAME", "t"), ("EMAIL", "t@t"))})
 HERE = pathlib.Path(__file__).parent
 # the installed sweep is lane_close.py's default; LANE_CLOSE_SWEEP points the fixtures at a staged one
 SWEEP = os.environ.get("LANE_CLOSE_SWEEP")

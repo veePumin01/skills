@@ -9,6 +9,8 @@ root, then proves no path carrying this run's identity reached a real root.
 import atexit, hashlib, json, os, pathlib, subprocess, sys, tempfile, threading, time
 
 HERE = pathlib.Path(__file__).parent
+sys.path.insert(0, str(HERE))
+from fake_cli import fake_cli  # noqa: E402
 HOME = os.path.expanduser("~")
 fails = 0
 
@@ -129,9 +131,7 @@ with tempfile.TemporaryDirectory() as tmp:
     open(os.path.join(d, "brief.md"), "w").write("session: s\nrun: run_done\n")
     t = time.time() - 10 * 86400
     os.utime(os.path.join(d, "brief.md"), (t, t))
-    fake = os.path.join(tmp, "orca")
-    open(fake, "w").write(FAKE)
-    os.chmod(fake, 0o755)
+    fake = fake_cli(os.path.join(tmp, "orca"), FAKE)
     env = dict(os.environ, ORCA_CLI_COMMAND=fake, START_PM_HOME=home,
                CLAUDE_CODE_SESSION_ID="cur00000-0000-0000-0000-000000000000")
     writer.go.set()
@@ -141,34 +141,37 @@ with tempfile.TemporaryDirectory() as tmp:
     check("the sweep ran its PM-state path and moved the temp session",
           r.returncode == 0 and not os.path.isdir(d) and "deleted=1" in r.stdout, r.stdout + r.stderr)
 
-    # lane_close's destructive path: a throwaway repo, its worktree and transcript, a temp HOME
-    remote, repo = os.path.join(tmp, "remote.git"), os.path.join(tmp, "repo")
-    sh("git", "init", "-q", "--bare", remote)
-    sh("git", "init", "-q", "-b", "main", repo)
-    sh("git", "-C", repo, "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q", "--allow-empty", "-m", "base")
-    sh("git", "-C", repo, "remote", "add", "origin", remote)
-    sh("git", "-C", repo, "push", "-q", "origin", "main")
-    wt = os.path.join(tmp, "lane-guard")
-    sh("git", "-C", repo, "worktree", "add", "-q", "-b", "lane-guard", wt, "main")
-    open(os.path.join(wt, "work.txt"), "w").write("x\n")
-    sh("git", "-C", wt, "add", "work.txt")
-    sh("git", "-C", wt, "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q", "-m", "work")
-    sh("git", "-C", wt, "push", "-q", "origin", "lane-guard")
-    sh("git", "-C", repo, "merge", "-q", "--ff-only", "lane-guard")
-    sh("git", "-C", repo, "push", "-q", "origin", "main")
-    slug = wt.replace("/", "-").replace(".", "-")
-    proj = os.path.join(home, ".claude/projects", slug)
-    os.makedirs(proj)
-    tr = os.path.join(proj, "grd00000-0000-0000-0000-000000000001.jsonl")
-    open(tr, "w").write('{"type":"user","cwd":"%s","entrypoint":"cli","message":{"content":"Your task ID is: task_grd\\n"}}\n'
-                        '{"type":"assistant","message":{"id":"m","usage":{"input_tokens":1,"output_tokens":2}}}\n' % wt)
-    os.utime(tr, (time.time() - 7200,) * 2)
-    env.update(GUARD_WT=wt)
-    r = subprocess.run([sys.executable, str(HERE / "lane_close.py"), "--run", "run_1", "--worktree", wt],
-                       capture_output=True, text=True, env=env)
-    check("lane_close ran its destructive close inside the temp HOME",
-          r.returncode == 0 and not os.path.exists(wt) and not os.path.exists(tr)
-          and f"CLOSED {wt}" in r.stdout, r.stdout + r.stderr)
+    if sys.platform == "win32":
+        print("skip lane_close part is POSIX-only (its fake orca removes a worktree in sh)")
+    else:
+        # lane_close's destructive path: a throwaway repo, its worktree and transcript, a temp HOME
+        remote, repo = os.path.join(tmp, "remote.git"), os.path.join(tmp, "repo")
+        sh("git", "init", "-q", "--bare", remote)
+        sh("git", "init", "-q", "-b", "main", repo)
+        sh("git", "-C", repo, "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q", "--allow-empty", "-m", "base")
+        sh("git", "-C", repo, "remote", "add", "origin", remote)
+        sh("git", "-C", repo, "push", "-q", "origin", "main")
+        wt = os.path.join(tmp, "lane-guard")
+        sh("git", "-C", repo, "worktree", "add", "-q", "-b", "lane-guard", wt, "main")
+        open(os.path.join(wt, "work.txt"), "w").write("x\n")
+        sh("git", "-C", wt, "add", "work.txt")
+        sh("git", "-C", wt, "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q", "-m", "work")
+        sh("git", "-C", wt, "push", "-q", "origin", "lane-guard")
+        sh("git", "-C", repo, "merge", "-q", "--ff-only", "lane-guard")
+        sh("git", "-C", repo, "push", "-q", "origin", "main")
+        slug = wt.replace("/", "-").replace(".", "-")
+        proj = os.path.join(home, ".claude/projects", slug)
+        os.makedirs(proj)
+        tr = os.path.join(proj, "grd00000-0000-0000-0000-000000000001.jsonl")
+        open(tr, "w").write('{"type":"user","cwd":"%s","entrypoint":"cli","message":{"content":"Your task ID is: task_grd\\n"}}\n'
+                            '{"type":"assistant","message":{"id":"m","usage":{"input_tokens":1,"output_tokens":2}}}\n' % wt)
+        os.utime(tr, (time.time() - 7200,) * 2)
+        env.update(GUARD_WT=wt)
+        r = subprocess.run([sys.executable, str(HERE / "lane_close.py"), "--run", "run_1", "--worktree", wt],
+                           capture_output=True, text=True, env=env)
+        check("lane_close ran its destructive close inside the temp HOME",
+              r.returncode == 0 and not os.path.exists(wt) and not os.path.exists(tr)
+              and f"CLOSED {wt}" in r.stdout, r.stdout + r.stderr)
 
 after = real_view()
 writer.stop()

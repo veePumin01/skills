@@ -6,6 +6,8 @@ A lane's Claude seeds a `projects[<worktree>]` trust entry for its worktree, and
 """
 import json, os, pathlib, stat, subprocess, sys, tempfile
 
+for _k in ("XDG_CONFIG_HOME", "APPDATA"):  # app_support() reads them before the fixture's home
+    os.environ.pop(_k, None)
 HERE = pathlib.Path(__file__).parent
 sys.path.insert(0, str(HERE))
 import sweep_husks  # noqa: E402  its app_support() is where Orca keeps the profile homes
@@ -53,7 +55,7 @@ with tempfile.TemporaryDirectory() as home:
     check("the guard copy is gone after the write", not os.path.exists(cfg + ".sweep.bak")
           and not os.path.exists(os.path.join(home, ".local/state/start-pm/trash")), out)
     mode = stat.S_IMODE(os.stat(cfg).st_mode)
-    check("a 0644 config keeps its mode through the write", mode == 0o644, oct(mode))
+    check("a 0644 config keeps its mode through the write", sys.platform == "win32" or mode == 0o644, oct(mode))
 
 with tempfile.TemporaryDirectory() as home:
     # every Claude profile seeds its own trust entries: each profile's .claude.json is cleaned, each under its lock

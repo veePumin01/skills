@@ -8,8 +8,8 @@ work, and lane_close releases the worker, removes the worktree, sweeps the trans
 import json, os, pathlib, subprocess, sys, tempfile, time
 
 if sys.platform == "win32":
-    print("FAIL this fixture is POSIX-only (fake orca script, git worktrees); the scripts it checks run on Windows")
-    sys.exit(1)
+    print("skip this fixture is POSIX-only (fake orca script, git worktrees); the scripts it checks run on Windows")
+    sys.exit(0)
 
 HERE = pathlib.Path(__file__).parent
 fails = 0

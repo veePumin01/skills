@@ -154,7 +154,8 @@ def holder(repo, issue):
         rows = None
     if rows is None:
         return f"lane {rec.get('name')} in run {rec.get('run')} (Orca did not answer: {out[:150]})"
-    mine = [w for w in rows if str(w.get("workspace", "")).rstrip("/").endswith("/" + rec.get("name", "?"))]
+    import verify
+    mine = [w for w in rows if verify.lane_of(w) == rec.get("name", "?")]
     live = [w for w in mine if w.get("outcome") == "in_progress" and w.get("liveness") == "live"]
     if live:
         return f"live lane {rec.get('name')} in run {rec.get('run')} (dispatch {live[0].get('dispatchId')}): leave it"
@@ -196,7 +197,7 @@ def overlap():
         theirs = verify.scope_paths(body.split("=== TASK ===", 1)[1])
         both = [p for p in mine if verify.in_scope(p, theirs)] + [p for p in theirs if verify.in_scope(p, mine)]
         if both:
-            lane = str(w.get("workspace", "")).rstrip("/").rsplit("/", 1)[-1]
+            lane = verify.lane_of(w)
             hits.append(f"{lane} ({d}): {' '.join(dict.fromkeys(both))}")
     if not hits:
         return

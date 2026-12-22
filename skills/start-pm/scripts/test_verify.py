@@ -7,6 +7,8 @@ against them, and reads the lines it printed. No network and no real repo are to
 import os, pathlib, subprocess, sys, tempfile
 
 HERE = pathlib.Path(__file__).parent
+sys.path.insert(0, str(HERE))
+from fake_cli import fake_cli  # noqa: E402
 fails = 0
 
 
@@ -125,10 +127,9 @@ with tempfile.TemporaryDirectory() as tmp:
           rc == 0 and "OUTSCOPE b.txt" in out and "OUTSCOPE a.txt" not in out, out)
     # Orca's brief: the preamble, then the spec verbatim under `=== TASK ===` (measured 2026-12-08)
     fake = os.path.join(tmp, "orca")
-    open(fake, "w").write("#!/bin/sh\necho \"$@\" > \"$0.args\"\nprintf 'preamble SCOPE:\\nb.txt\\n\\n"
+    orca = fake_cli(fake, "#!/bin/sh\necho \"$@\" > \"$0.args\"\nprintf 'preamble SCOPE:\\nb.txt\\n\\n"
                           "=== TASK ===\\nTICKET: inline\\nSCOPE:\\na.txt\\n\\n===\\n'\n")
-    os.chmod(fake, 0o755)
-    rc, out = verify(d, "--dispatch", "ctx_1", env={"ORCA_CLI_COMMAND": fake})
+    rc, out = verify(d, "--dispatch", "ctx_1", env={"ORCA_CLI_COMMAND": orca})
     args = open(fake + ".args").read() if os.path.exists(fake + ".args") else ""
     check("--dispatch reads the spec from Orca's brief, the TASK block only",
           rc == 0 and "OUTSCOPE b.txt" in out and "OUTSCOPE a.txt" not in out

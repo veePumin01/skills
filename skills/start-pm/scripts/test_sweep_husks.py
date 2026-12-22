@@ -6,6 +6,8 @@ if sys.platform == "win32":
     print("skip this fixture is POSIX-only (a /bin/sh fake orca, symlinks); the scripts it checks run on Windows")
     sys.exit(0)
 
+for _k in ("XDG_CONFIG_HOME", "APPDATA"):  # app_support() reads them before the fixture's home
+    os.environ.pop(_k, None)
 HERE = pathlib.Path(__file__).parent
 sys.path.insert(0, str(HERE))
 import sweep_husks  # noqa: E402
@@ -96,7 +98,7 @@ with tempfile.TemporaryDirectory() as h:
     # side stores: per-session leftovers whose transcript is gone
     dead, own = "ded00000-0000-0000-0000-000000000000", "own00000-0000-0000-0000-000000000000"
     cl = os.path.join(home, ".claude")
-    prof = os.path.join(home, "Library/Application Support/orca/claude-profiles/p1/home")
+    prof = os.path.join(sweep_husks.app_support(home), "orca/claude-profiles/p1/home")
     os.makedirs(prof)
     def side(p, young=False):
         os.makedirs(os.path.dirname(p), exist_ok=True)

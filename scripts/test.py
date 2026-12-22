@@ -33,6 +33,8 @@ with ThreadPoolExecutor(4) as pool:
         # a test that crashes prints no FAIL line, and one that prints FAIL may still exit 0: read both
         bad = code != 0 or re.search(r"^FAIL", out, re.M)
         print(f"{'FAIL' if bad else 'ok  '} {test.relative_to(ROOT).as_posix()}", flush=True)
+        for line in re.findall(r"^skip.*", out, re.M):
+            print("     " + line)
         if bad:
             failed.append(test.name)
             lines = [l for l in out.splitlines() if l.startswith("FAIL")] + out.splitlines()[-25:]
