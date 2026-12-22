@@ -6,9 +6,12 @@ A session dir now stays while it changed within a day, or while its transcript c
 """
 import contextlib, io, os, pathlib, subprocess, sys, tempfile, time
 
+for _k in ("XDG_CONFIG_HOME", "APPDATA"):  # app_support() reads them before the fixture's home
+    os.environ.pop(_k, None)
 HERE = pathlib.Path(__file__).parent
 sys.path.insert(0, str(HERE))
 import sweep_husks  # noqa: E402
+from fake_cli import fake_cli  # noqa: E402
 
 fails = 0
 
@@ -26,7 +29,7 @@ def session(home, sid, age_days, skill="start-pm"):
     open(f, "w").write("session: s\nrun: run_done\n")
     t = time.time() - age_days * 86400
     os.utime(f, (t, t))
-    return d
+    return os.path.normpath(d)
 
 
 with tempfile.TemporaryDirectory() as home:
@@ -37,17 +40,19 @@ with tempfile.TemporaryDirectory() as home:
     os.makedirs(prof)
     open(os.path.join(prof, "talking.jsonl"), "w").write("{}\n")
     # Orca's worker-list is the record: the fixture answers every run as settled
-    fake = os.path.join(home, "orca")
-    open(fake, "w").write('#!/bin/sh\necho \'{"ok":true,"result":{"workers":[{"state":"succeeded"}]}}\'\n')
-    os.chmod(fake, 0o755)
-    os.environ["ORCA_CLI_COMMAND"] = fake
+    fake = fake_cli(os.path.join(home, "orca"), '#!/bin/sh\necho \'{"ok":true,"result":{"workers":[{"state":"succeeded"}]}}\'\n')
+    sweep_husks.ORCA = fake  # read at import: the variable would come too late
 
     found = [d for d, _, _ in sweep_husks.pm_state(home, days=0)]
     check("--days 0 keeps a dir written today", fresh not in found, found)
     check("a session whose transcript moved within 24 h stays", talking not in found, found)
     check("an idle session with no live transcript is still swept", old in found, found)
 
+    os.environ["CLAUDE_CODE_SESSION_ID"] = "old"
+    found = [d for d, _, _ in sweep_husks.pm_state(home, days=0)]
+    check("the current session's dir always stays", old not in found, found)
     env = dict(os.environ, ORCA_CLI_COMMAND=fake, CLAUDE_CODE_SESSION_ID="")
+    os.environ["CLAUDE_CODE_SESSION_ID"] = ""
     r = subprocess.run([sys.executable, str(HERE / "sweep_husks.py"), "--home", home, "--temp-store",
                         os.path.join(home, "tmp"), "--delete-pm-state", "--days", "0"],
                        capture_output=True, text=True, env=env)
@@ -68,11 +73,9 @@ with tempfile.TemporaryDirectory() as home:
     for d in (live, kept, gone, waiting):
         t = time.time() - 3 * 86400
         os.utime(os.path.join(d, "brief.md"), (t, t))
-    fake = os.path.join(home, "fake-orca")
-    open(fake, "w").write('#!/bin/sh\ncase "$*" in *run_live*) echo \'{"ok":true,"result":{"workers":'
+    fake = fake_cli(os.path.join(home, "fake-orca"), '#!/bin/sh\ncase "$*" in *run_live*) echo \'{"ok":true,"result":{"workers":'
                           '[{"state":"running"},{"state":"ready"},{"state":"succeeded"}]}}\';; *) echo \'{"ok":true,'
                           '"result":{"workers":[{"state":"released"}]}}\';; esac\n')
-    os.chmod(fake, 0o755)
     env = dict(os.environ, ORCA_CLI_COMMAND=fake, CLAUDE_CODE_SESSION_ID="")
     cli = lambda *a: subprocess.run([sys.executable, str(HERE / "sweep_husks.py"), "--home", home, "--temp-store",  # noqa: E731
                                      os.path.join(home, "tmp"), "--days", "1", *a], capture_output=True, text=True, env=env)

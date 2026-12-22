@@ -131,6 +131,11 @@ def read_input(path):
     return sys.stdin.read() if path == "-" else open(path, encoding="utf-8", errors="replace").read()
 
 
+def lane_of(worker):
+    """The lane's folder name, from a workspace path in either separator (Windows writes backslashes)."""
+    return str(worker.get("workspace", "")).replace("\\", "/").rstrip("/").rsplit("/", 1)[-1]
+
+
 def orca_brief(dispatch):
     """The spec Orca holds for a Dispatch: the text under its brief's `=== TASK ===` line (measured 2026-12-08)."""
     orca = os.environ.get("ORCA_CLI_COMMAND") or shutil.which("orca") or "orca"

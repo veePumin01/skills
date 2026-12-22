@@ -18,7 +18,7 @@ def check(label, ok, got=""):
 
 
 def run(home, sid, transcript, cwd):
-    env = dict(os.environ, HOME=home)
+    env = dict(os.environ, HOME=home, USERPROFILE=home)
     r = subprocess.run([sys.executable, str(HERE / "session_name.py")],
                        input=json.dumps({"session_id": sid, "transcript_path": transcript, "cwd": cwd}),
                        capture_output=True, text=True, env=env)
