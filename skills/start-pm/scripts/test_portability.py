@@ -155,6 +155,13 @@ with tempfile.TemporaryDirectory() as t:
     title = json.loads(out)["hookSpecificOutput"]["sessionTitle"] if rc == 0 and out.strip() else None
     ok("session_name reads a CRLF brief with a non-ASCII name", title == "ไฟล์ งาน", out[-300:])
 
+# ---------------------------------------------------------------- Windows separators in path matching
+gone = "C:\\no\\orca\\workspaces\\r\\gone"
+ok("a gone lane written with backslashes is under its root", sh.gone_lane(gone, ("C:\\no\\orca/workspaces",), None))
+ok("a gone folder outside the root is not", not sh.gone_lane("C:\\no\\other\\gone", ("C:\\no\\orca/workspaces",), None))
+check("a lane's name from a Windows workspace", v.lane_of({"workspace": "id::C:\\ws\\repo\\lane-1"}), "lane-1")
+check("a lane's name from a POSIX workspace", v.lane_of({"workspace": "id::/ws/repo/lane-1/"}), "lane-1")
+
 # ---------------------------------------------------------------- each script starts with no ARP at all
 with tempfile.TemporaryDirectory() as t:
     for name in ("verify", "sweep_husks", "lane_close"):

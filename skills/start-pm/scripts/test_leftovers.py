@@ -3,6 +3,8 @@
 import json, os, pathlib, shutil, subprocess, sys, tempfile, time
 
 HERE = pathlib.Path(__file__).parent
+sys.path.insert(0, str(HERE))
+from fake_cli import fake_cli  # noqa: E402
 fails = 0
 
 
@@ -25,8 +27,8 @@ with tempfile.TemporaryDirectory() as tmp:
     open(brief, "w").write("run: run_1\n")
     rows = os.path.join(tmp, "workers.json")
     fake = os.path.join(tmp, "orca")
-    open(fake, "w").write(f'#!/bin/sh\n[ -f {rows} ] || exit 1\ncat {rows}\n')
-    os.chmod(fake, 0o755)
+    sh_rows = rows.replace("\\", "/")
+    fake = fake_cli(fake, f'#!/bin/sh\n[ -f "{sh_rows}" ] || exit 1\ncat "{sh_rows}"\n')
     env = dict(os.environ, START_PM_HOME=home, ORCA_CLI_COMMAND=fake, CLAUDE_CODE_SESSION_ID="me")
 
     def orca(*ws):
@@ -122,26 +124,29 @@ with tempfile.TemporaryDirectory() as tmp:
     open(os.path.join(state, "sessions", "quiet", "brief.md"), "a").write(f"repo: {repo}\n")
     json.dump({"issue": "7", "repo": repo, "run": "run_x", "name": "lane-7"},
               open(os.path.join(state, "claims", "shop-7.json"), "w"))
-    bindir = os.path.join(tmp, "bin")
-    os.makedirs(bindir)
-    open(os.path.join(bindir, "gh"), "w").write(
-        "#!/bin/sh\ncase \"$*\" in *\"--state closed\"*) echo '[{\"number\":1},{\"number\":2}]'; exit 0;; esac\n"
-        "echo '[{\"number\":5,\"state\":\"CLOSED\"},{\"number\":6,\"state\":\"OPEN\"},"
-        "{\"number\":7,\"state\":\"OPEN\"}]'\n")
-    os.chmod(os.path.join(bindir, "gh"), 0o755)
-    env["PATH"] = bindir + os.pathsep + env.get("PATH", "")
-    rc, out = run("--all")
-    check("--all: a closed issue still labelled in-lane is LEFT, with the command that clears it",
-          "LEFT label #5" in out and "--remove-label in-lane" in out, out)
-    check("--all: an open label with no claim record is a CHECK line, not counted",
-          "CHECK label #6" in out and "#7" not in out.split("LEFT label #5")[1].split("left=")[0].replace("CHECK label #6", ""), out)
-    check("--all: closed issues that keep a status label are one LEFT status line, with the command",
-          "LEFT status" in out and "2 closed issue(s)" in out and "--remove-label ready-for-agent" in out, out)
-    os.remove(os.path.join(bindir, "gh"))
-    open(os.path.join(bindir, "gh"), "w").write("#!/bin/sh\nexit 1\n")
-    os.chmod(os.path.join(bindir, "gh"), 0o755)
-    rc, out = run("--all")
-    check("--all: gh failing is a SKIP line, never a crash", "SKIP label" in out and "left=" in out, out)
+    if sys.platform == "win32":
+        print("skip the label checks are POSIX-only (a fake gh on PATH)")
+    else:
+        bindir = os.path.join(tmp, "bin")
+        os.makedirs(bindir)
+        open(os.path.join(bindir, "gh"), "w").write(
+            "#!/bin/sh\ncase \"$*\" in *\"--state closed\"*) echo '[{\"number\":1},{\"number\":2}]'; exit 0;; esac\n"
+            "echo '[{\"number\":5,\"state\":\"CLOSED\"},{\"number\":6,\"state\":\"OPEN\"},"
+            "{\"number\":7,\"state\":\"OPEN\"}]'\n")
+        os.chmod(os.path.join(bindir, "gh"), 0o755)
+        env["PATH"] = bindir + os.pathsep + env.get("PATH", "")
+        rc, out = run("--all")
+        check("--all: a closed issue still labelled in-lane is LEFT, with the command that clears it",
+              "LEFT label #5" in out and "--remove-label in-lane" in out, out)
+        check("--all: an open label with no claim record is a CHECK line, not counted",
+              "CHECK label #6" in out and "#7" not in out.split("LEFT label #5")[1].split("left=")[0].replace("CHECK label #6", ""), out)
+        check("--all: closed issues that keep a status label are one LEFT status line, with the command",
+              "LEFT status" in out and "2 closed issue(s)" in out and "--remove-label ready-for-agent" in out, out)
+        os.remove(os.path.join(bindir, "gh"))
+        open(os.path.join(bindir, "gh"), "w").write("#!/bin/sh\nexit 1\n")
+        os.chmod(os.path.join(bindir, "gh"), 0o755)
+        rc, out = run("--all")
+        check("--all: gh failing is a SKIP line, never a crash", "SKIP label" in out and "left=" in out, out)
     os.remove(os.path.join(state, "claims", "shop-7.json"))
 
     os.remove(rows)
