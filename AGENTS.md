@@ -13,3 +13,7 @@ GitHub Issues on `veePumin01/skills`, through `gh`. See `docs/agents/issue-track
 ### Domain docs
 
 Single-context: `GLOSSARY.md` and `docs/adr/`. See `docs/agents/domain.md`.
+
+### Changing this repo
+
+Follow the checklist for your case in `docs/updating.md` before you open a PR.

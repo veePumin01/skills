@@ -4,6 +4,7 @@ Newest first, one line per PR.
 
 ## 2026-12-23
 
+- `docs/updating.md`: a checklist for every kind of change to this repo, in Thai.
 - `proof.md`: declined and timed-out charges, private caching, restoring dropped data, and `NOT NULL` columns, from
   addyosmani/agent-skills 0.6.21.
 - `companions.py --stack` adds 49 skills for web projects on Nuxt and Go, each from its own upstream, and
