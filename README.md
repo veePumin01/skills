@@ -43,7 +43,7 @@ python "$HOME\.claude\skills\start-pm\scripts\companions.py"
 
 ### Skill ตาม stack (ไม่บังคับ)
 
-ถ้าทำเว็บด้วย Nuxt หรือ Go ให้เติม `--stack` ท้ายคำสั่ง `companions.py` จะได้เพิ่ม 49 ตัว ดึงจากต้นทางของแต่ละเจ้า
+ถ้าทำเว็บด้วย Nuxt หรือ Go ให้เติม `--stack` ท้ายคำสั่ง `companions.py` จะได้เพิ่ม 72 ตัว ดึงจากต้นทางของแต่ละเจ้า
 
 | Skill | ใช้เมื่อ |
 |---|---|
@@ -64,12 +64,18 @@ python "$HOME\.claude\skills\start-pm\scripts\companions.py"
 | `golang-code-style`, `golang-naming`, `golang-design-patterns`, `golang-data-structures`, `golang-documentation` | เขียน Go ให้อ่านง่ายและเป็นแบบเดียวกัน |
 | `golang-refactoring`, `golang-modernize` | จัดโค้ดใหม่และใช้ความสามารถของ Go รุ่นใหม่ |
 | `golang-safety`, `golang-concurrency`, `golang-context` | กัน panic, เลขล้น, goroutine ค้าง และงานที่ไม่มี timeout |
-| `golang-troubleshooting` | หาสาเหตุเมื่อโปรแกรม Go พังหรือค้าง |
+| `golang-troubleshooting`, `golang-gopls` | หาสาเหตุเมื่อโปรแกรม Go พังหรือค้าง และค้นโค้ดด้วย gopls |
+| `golang-performance`, `golang-benchmark`, `golang-observability` | วัดและเพิ่มความเร็ว, log, metric และ trace |
+| `golang-lint`, `golang-structs-interfaces`, `golang-dependency-injection` | ตั้งค่า linter และออกแบบ struct กับ dependency |
+| `golang-grpc`, `golang-graphql`, `golang-cli` | ทำ gRPC, GraphQL และโปรแกรม command line |
+| `golang-stretchr-testify`, `golang-spf13-cobra`, `golang-spf13-viper`, `golang-google-wire`, `golang-uber-dig`, `golang-uber-fx`, `golang-samber-do`, `golang-samber-hot`, `golang-samber-lo`, `golang-samber-mo`, `golang-samber-oops`, `golang-samber-ro`, `golang-samber-slog` | ใช้ library ชื่อนั้นที่โปรเจกต์มีอยู่แล้ว ไม่ใช่เหตุผลให้ลง library เพิ่ม |
 | `docker-build-strategies`, `docker-compose-patterns` | เขียน Dockerfile และ `compose.yaml` |
 | `docker-destructive-guardrails` | ให้ agent ถามก่อนรันคำสั่ง Docker ที่ลบของ |
 | `playwright-cli` | เขียนและรัน e2e test |
 | `saas-authorization` | กำหนดว่าใครเห็นหรือแก้ข้อมูลอะไรได้ |
 | `transactional-email` | ส่งอีเมลจากระบบโดยไม่ซ้ำและไม่หาย |
+
+skill ของ Go ทุกตัวยกเว้น `golang-how-to` จะโผล่เมื่อ Claude แตะไฟล์ `.go` เท่านั้น จึงไม่กินที่ใน repo ที่ไม่มี Go
 
 ถ้า skill แนะนำไม่ตรงกับกฎใน repo ที่ทำอยู่ ให้ยึดกฎของ repo
 
@@ -98,7 +104,7 @@ npx -y skills update -g
 ## ช่วยแก้
 
 อยากแก้หรือเสนออะไรใน skill เปิด [issue](https://github.com/veePumin01/skills/issues) หรือ PR มาได้เลย
-ยกเว้น skill ใหม่ทั้งตัว ให้เปิด issue คุยก่อน เพราะทุก skill เพิ่ม token ให้ทุกคน
+ยกเว้น skill ใหม่ทั้งตัว ให้เปิด issue คุยก่อน เพราะ skill ส่วนใหญ่เพิ่ม token ให้ทุก session ของทุกคน
 
 วิธีส่ง PR:
 

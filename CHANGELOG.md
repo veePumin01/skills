@@ -4,6 +4,8 @@ Newest first, one line per PR.
 
 ## 2026-12-23
 
+- `companions.py --stack` adds 23 more Go skills, 72 skills in all. They stay hidden until Claude touches a `.go` file.
+  Run it again to get them.
 - `docs/updating.md`: a checklist for every kind of change to this repo, in Thai.
 - `proof.md`: declined and timed-out charges, private caching, restoring dropped data, and `NOT NULL` columns, from
   addyosmani/agent-skills 0.6.21.
