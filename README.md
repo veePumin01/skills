@@ -43,7 +43,7 @@ python "$HOME\.claude\skills\start-pm\scripts\companions.py"
 
 ### Skill ตาม stack (ไม่บังคับ)
 
-ถ้าทำเว็บด้วย Nuxt หรือ Go ให้เติม `--stack` ท้ายคำสั่ง `companions.py` จะได้เพิ่ม 41 ตัว ดึงจากต้นทางของแต่ละเจ้า
+ถ้าทำเว็บด้วย Nuxt หรือ Go ให้เติม `--stack` ท้ายคำสั่ง `companions.py` จะได้เพิ่ม 49 ตัว ดึงจากต้นทางของแต่ละเจ้า
 
 | Skill | ใช้เมื่อ |
 |---|---|
@@ -59,7 +59,10 @@ python "$HOME\.claude\skills\start-pm\scripts\companions.py"
 | `nuxtjs-seo` | ตั้งค่า robots, sitemap และ OG image ด้วย `@nuxtjs/seo` |
 | `seo-audit`, `schema`, `ai-seo` | ตรวจ SEO, ทำ JSON-LD และทำให้ AI ค้นเจอ |
 | `domain-migration` | ย้ายโดเมนหรือเปลี่ยน URL จำนวนมาก |
-| `golang-security`, `golang-error-handling`, `golang-swagger`, `golang-database`, `golang-testing` | เขียน API ด้วย Go |
+| `golang-how-to` | เลือก skill ของ Go ให้ตรงงาน |
+| `golang-database`, `golang-swagger`, `golang-error-handling`, `golang-security`, `golang-testing` | เขียน API ด้วย Go |
+| `golang-code-style`, `golang-naming`, `golang-design-patterns`, `golang-data-structures`, `golang-documentation` | เขียน Go ให้อ่านง่ายและเป็นแบบเดียวกัน |
+| `golang-refactoring`, `golang-modernize` | จัดโค้ดใหม่และใช้ความสามารถของ Go รุ่นใหม่ |
 | `golang-safety`, `golang-concurrency`, `golang-context` | กัน panic, เลขล้น, goroutine ค้าง และงานที่ไม่มี timeout |
 | `golang-troubleshooting` | หาสาเหตุเมื่อโปรแกรม Go พังหรือค้าง |
 | `docker-build-strategies`, `docker-compose-patterns` | เขียน Dockerfile และ `compose.yaml` |
@@ -78,9 +81,10 @@ python "$HOME\.claude\skills\start-pm\scripts\companions.py"
 - ถ้า import จาก `nuxt/server` ให้ import ทั้ง handler และ helper จากที่เดียวกัน อย่าปนกับตัวที่ auto-import ในไฟล์เดียว
 - อย่า import จาก `nitro/...` เพราะ Nuxt 4 ยังใช้ `nitropack` v2
 
-อีก 2 ตัวมีคำแนะนำที่ไม่ควรทำตามตรงๆ
+อีก 3 ตัวมีคำแนะนำที่ไม่ควรทำตามตรงๆ
 
 - `golang-troubleshooting` ให้รัน `env | grep API_KEY` ซึ่งพิมพ์ค่าลับออกมาในแชต ให้ดูแค่ชื่อตัวแปร และอย่าใช้ `go mod edit -go=1.21` เพราะจะลดเวอร์ชัน Go ของโปรเจกต์
+- `golang-documentation` กำหนดโครง README และไฟล์อย่าง `llms.txt` เอง ใช้เฉพาะเรื่อง doc comment ส่วน README ให้ตามแบบของ repo
 - `mobile-native` ให้ใส่ `overscroll-behavior: none` ที่ `html` ซึ่งปิดการดึงหน้าเพื่อรีเฟรช เว็บทั่วไปไม่ต้องใส่
 
 ## อัปเดต

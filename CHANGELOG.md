@@ -6,7 +6,7 @@ Newest first, one line per PR.
 
 - `proof.md`: declined and timed-out charges, private caching, restoring dropped data, and `NOT NULL` columns, from
   addyosmani/agent-skills 0.6.21.
-- `companions.py --stack` adds 41 skills for web projects on Nuxt and Go, each from its own upstream, and
+- `companions.py --stack` adds 49 skills for web projects on Nuxt and Go, each from its own upstream, and
   `skills_fresh.py` reports when one of them changes.
 - `companions.md` says how a lane uses a stack skill, and which browser tool checks a page.
 
