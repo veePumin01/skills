@@ -14,6 +14,11 @@ import json, os, shutil, subprocess, sys, urllib.request
 
 HOME = os.path.expanduser("~")
 SOURCES = ("veePumin01/skills", "mattpocock/skills", "stablyai/orca")
+# companions.py --stack: checked when installed, with no NEW line, since the list is short on purpose.
+# ui.nuxt.com is missing: the lock keeps no GitHub hash for a skill served by a website.
+STACK = ("harlan-zw/nuxt-seo", "onmax/nuxt-skills", "vuejs-ai/skills", "coreyhaines31/marketingskills",
+         "Illyism/seo-skills", "samber/cc-skills-golang", "docker/skills", "ueberdosis/tiptap",
+         "greensock/gsap-skills", "microsoft/playwright-cli", "phuryn/product-engineering")
 
 
 def api(path):
@@ -51,7 +56,7 @@ def report(source, mine, update):
                                      or "no commit named since the install"))
     for name in gone:
         print(f"GONE {name}: not at {mine[name]['skillPath']} any more")
-    if new:
+    if new and source not in STACK:
         print(f"NEW {source}: {', '.join(new)}")
     if not changed:
         print(f"CURRENT {source}: {len(mine) - len(gone)} skills match upstream")
@@ -73,9 +78,12 @@ if __name__ == "__main__":
             lock = json.load(f)["skills"]
     except (OSError, ValueError, KeyError) as e:
         sys.exit(f"UNKNOWN: no readable skill lock ({e}); install as references/companions.md says")
-    for source in SOURCES:
+    for source in SOURCES + STACK:
+        mine = {k: v for k, v in lock.items() if v.get("source") == source}
+        if source in STACK and not mine:
+            continue
         try:
-            report(source, {k: v for k, v in lock.items() if v.get("source") == source}, "--update" in sys.argv[1:])
+            report(source, mine, "--update" in sys.argv[1:])
         except (OSError, ValueError, KeyError, subprocess.SubprocessError) as e:
             print(f"UNKNOWN {source}: {e}")
             rc = 3
