@@ -24,10 +24,14 @@ STACK = tuple((*SKILLS, source, *(x for name in names for x in ("--skill", name)
     # No longer maintained. Its `nuxt` and `nitro` teach Nuxt 5: README.md says what differs on Nuxt 4.
     ("onmax/nuxt-skills", ("nuxt", "nuxt-i18n", "pinia", "nitro", "reka-ui", "vitest")),
     ("vuejs-ai/skills", ("vue-best-practices", "vue-debug-guides")),  # the maintained original of onmax's copies
+    ("amElnagdy/guard-skills", ("test-guard",)),
+    ("jakubkrehel/skills", ("better-accessibility", "better-layout")),
+    ("emilkowalski/skills", ("mobile-native",)),
     ("coreyhaines31/marketingskills", ("seo-audit", "schema", "ai-seo")),
     ("Illyism/seo-skills", ("domain-migration",)),
     ("samber/cc-skills-golang", ("golang-security", "golang-error-handling", "golang-swagger", "golang-safety",
-                                  "golang-concurrency", "golang-testing", "golang-database")),
+                                  "golang-concurrency", "golang-testing", "golang-database", "golang-context",
+                                  "golang-troubleshooting")),
     ("docker/skills", ("docker-destructive-guardrails", "docker-build-strategies", "docker-compose-patterns")),
     ("ueberdosis/tiptap", ("tiptap",)),
     ("greensock/gsap-skills", ("gsap-core", "gsap-frameworks", "gsap-scrolltrigger", "gsap-timeline", "gsap-plugins",

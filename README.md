@@ -43,7 +43,7 @@ python "$HOME\.claude\skills\start-pm\scripts\companions.py"
 
 ### Skill ตาม stack (ไม่บังคับ)
 
-ถ้าทำเว็บด้วย Nuxt หรือ Go ให้เติม `--stack` ท้ายคำสั่ง `companions.py` จะได้เพิ่ม 35 ตัว ดึงจากต้นทางของแต่ละเจ้า
+ถ้าทำเว็บด้วย Nuxt หรือ Go ให้เติม `--stack` ท้ายคำสั่ง `companions.py` จะได้เพิ่ม 41 ตัว ดึงจากต้นทางของแต่ละเจ้า
 
 | Skill | ใช้เมื่อ |
 |---|---|
@@ -51,14 +51,17 @@ python "$HOME\.claude\skills\start-pm\scripts\companions.py"
 | `nuxt-ui`, `reka-ui` | สร้างหน้าเว็บด้วย Nuxt UI และ component ที่อยู่ข้างใต้ |
 | `nuxt-i18n` | ทำเว็บหลายภาษาด้วย `@nuxtjs/i18n` |
 | `vue-best-practices`, `vue-debug-guides`, `pinia` | เขียนและแก้ปัญหา Vue |
+| `better-accessibility`, `better-layout`, `mobile-native` | ตรวจการใช้งานด้วยคีย์บอร์ด, layout และหน้าจอมือถือ |
 | `vitest` | เขียนเทสต์ฝั่งหน้าเว็บ |
+| `test-guard` | ตัดเทสต์ที่ซ้ำหรือ mock มากเกินไป |
 | `gsap-core`, `gsap-frameworks`, `gsap-scrolltrigger`, `gsap-timeline`, `gsap-plugins`, `gsap-utils`, `gsap-performance` | ทำ animation ด้วย GSAP |
 | `tiptap` | ทำช่องแก้ไขข้อความ |
 | `nuxtjs-seo` | ตั้งค่า robots, sitemap และ OG image ด้วย `@nuxtjs/seo` |
 | `seo-audit`, `schema`, `ai-seo` | ตรวจ SEO, ทำ JSON-LD และทำให้ AI ค้นเจอ |
 | `domain-migration` | ย้ายโดเมนหรือเปลี่ยน URL จำนวนมาก |
 | `golang-security`, `golang-error-handling`, `golang-swagger`, `golang-database`, `golang-testing` | เขียน API ด้วย Go |
-| `golang-safety`, `golang-concurrency` | กัน panic, เลขล้น และ goroutine ค้าง |
+| `golang-safety`, `golang-concurrency`, `golang-context` | กัน panic, เลขล้น, goroutine ค้าง และงานที่ไม่มี timeout |
+| `golang-troubleshooting` | หาสาเหตุเมื่อโปรแกรม Go พังหรือค้าง |
 | `docker-build-strategies`, `docker-compose-patterns` | เขียน Dockerfile และ `compose.yaml` |
 | `docker-destructive-guardrails` | ให้ agent ถามก่อนรันคำสั่ง Docker ที่ลบของ |
 | `playwright-cli` | เปิด browser ตรวจหน้าเว็บ |
@@ -72,6 +75,11 @@ python "$HOME\.claude\skills\start-pm\scripts\companions.py"
 - `nuxt/server` มีตั้งแต่ Nuxt 4.6 ถ้าเก่ากว่านั้นใช้ helper ที่ auto-import ให้
 - ถ้า import จาก `nuxt/server` ให้ import ทั้ง handler และ helper จากที่เดียวกัน อย่าปนกับตัวที่ auto-import ในไฟล์เดียว
 - อย่า import จาก `nitro/...` เพราะ Nuxt 4 ยังใช้ `nitropack` v2
+
+อีก 2 ตัวมีคำแนะนำที่ไม่ควรทำตามตรงๆ
+
+- `golang-troubleshooting` ให้รัน `env | grep API_KEY` ซึ่งพิมพ์ค่าลับออกมาในแชต ให้ดูแค่ชื่อตัวแปร และอย่าใช้ `go mod edit -go=1.21` เพราะจะลดเวอร์ชัน Go ของโปรเจกต์
+- `mobile-native` ให้ใส่ `overscroll-behavior: none` ที่ `html` ซึ่งปิดการดึงหน้าเพื่อรีเฟรช เว็บทั่วไปไม่ต้องใส่
 
 ## อัปเดต
 
