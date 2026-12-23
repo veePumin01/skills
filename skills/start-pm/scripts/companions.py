@@ -2,8 +2,8 @@
 """Install the companions start-pm works with, each from its own upstream: python3 companions.py [--stack] [--dry-run]
 
 Matt Pocock's skills, Orca's two skills for lanes, and the caveman and ponytail plugins of Claude Code.
---stack adds a short list for web projects on Nuxt and Go. Every installed skill puts
-its description in every session: add one only for a library most of the team's projects share.
+--stack adds a set for web projects on Nuxt and Go. An installed skill puts its description in every
+session, unless it sets `paths`: then it waits for a matching file. docs/updating.md says which to add.
 Safe to run again. A failed step does not stop the others; any failure exits 1.
 """
 import shutil, subprocess, sys
@@ -29,12 +29,19 @@ STACK = tuple((*SKILLS, source, *(x for name in names for x in ("--skill", name)
     ("emilkowalski/skills", ("mobile-native",)),
     ("coreyhaines31/marketingskills", ("seo-audit", "schema", "ai-seo")),
     ("Illyism/seo-skills", ("domain-migration",)),
-    # The 14 its author recommends installing together, then three this stack needs.
-    ("samber/cc-skills-golang", ("golang-how-to", "golang-code-style", "golang-data-structures", "golang-database",
-                                 "golang-design-patterns", "golang-documentation", "golang-error-handling",
-                                 "golang-modernize", "golang-naming", "golang-refactoring", "golang-safety",
-                                 "golang-security", "golang-testing", "golang-troubleshooting",
-                                 "golang-concurrency", "golang-context", "golang-swagger")),
+    # golang-how-to picks among the rest, which set `paths` and stay out of sessions that touch no .go file.
+    # Left out: the six others without `paths`, which would sit in every session.
+    ("samber/cc-skills-golang", ("golang-how-to", "golang-benchmark", "golang-cli", "golang-code-style",
+                                 "golang-concurrency", "golang-context", "golang-data-structures", "golang-database",
+                                 "golang-dependency-injection", "golang-design-patterns", "golang-documentation",
+                                 "golang-error-handling", "golang-google-wire", "golang-gopls", "golang-graphql",
+                                 "golang-grpc", "golang-lint", "golang-modernize", "golang-naming",
+                                 "golang-observability", "golang-performance", "golang-refactoring", "golang-safety",
+                                 "golang-samber-do", "golang-samber-hot", "golang-samber-lo", "golang-samber-mo",
+                                 "golang-samber-oops", "golang-samber-ro", "golang-samber-slog", "golang-security",
+                                 "golang-spf13-cobra", "golang-spf13-viper", "golang-stretchr-testify",
+                                 "golang-structs-interfaces", "golang-swagger", "golang-testing",
+                                 "golang-troubleshooting", "golang-uber-dig", "golang-uber-fx")),
     ("docker/skills", ("docker-destructive-guardrails", "docker-build-strategies", "docker-compose-patterns")),
     ("ueberdosis/tiptap", ("tiptap",)),
     ("greensock/gsap-skills", ("gsap-core", "gsap-frameworks", "gsap-scrolltrigger", "gsap-timeline", "gsap-plugins",
