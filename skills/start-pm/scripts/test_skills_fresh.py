@@ -34,6 +34,15 @@ check("a changed skill names what changed upstream", "CHANGED spec: spec: ask fi
 check("without --update it only says how to", "rerun with --update" in out and "UPDATED" not in out, out)
 check("a source with a change is never called current", "CURRENT" not in out, out)
 
+buf = io.StringIO()
+with contextlib.redirect_stdout(buf):
+    s.report(s.STACK[0], mine, False)
+check("a stack source reports changes but lists no new skill", "CHANGED spec" in buf.getvalue()
+      and "NEW" in out and "NEW" not in buf.getvalue(), buf.getvalue())
+import companions
+stack = {step[len(companions.SKILLS)] for step in companions.STACK}
+check("every GitHub source of companions.py --stack is checked", stack - {"https://ui.nuxt.com"} == set(s.STACK), stack)
+
 with tempfile.TemporaryDirectory() as home:
     r = subprocess.run([sys.executable, s.__file__], env={**os.environ, "HOME": home, "USERPROFILE": home},
                        capture_output=True, text=True)

@@ -74,6 +74,8 @@ work needs it. `UNKNOWN` does not hold the wave: name it in the digest.
    `orchestration` and `orca-cli`, and two Claude Code plugins, each from its own upstream:
    **caveman** (short replies) and **ponytail** (the smallest working change). The map's Precondition says
    what prepares a repo.
+   `--stack` adds a short list for web projects on Nuxt and Go; offer it only when this machine builds on
+   that stack. Where one of these skills and the repo's own rules disagree, the repo wins.
 2. A new plugin loads in the next session: ask the operator to restart Claude Code once.
 3. Ask the operator first, since this edits their user settings; then set `"attribution": {"commit": "", "pr": ""}` in the user settings, so no lane signs its commits.
 4. Write `setup: <date>` in `~/.claude/start-pm.md`.

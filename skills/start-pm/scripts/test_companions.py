@@ -15,19 +15,23 @@ def check(label, ok, got=""):
     fails += not ok
 
 
-def run(which, code, dry_run=False):
+def run(which, code, dry_run=False, stack=False):
     """(exit code, output, commands run) with no real command started"""
     ran, out = [], io.StringIO()
     c.shutil = SimpleNamespace(which=which)
     c.subprocess = SimpleNamespace(run=lambda a: ran.append(a) or SimpleNamespace(returncode=code(a)))
     with contextlib.redirect_stdout(out):
-        rc = c.main(dry_run)
+        rc = c.main(dry_run, stack)
     return rc, out.getvalue(), ran
 
 
 found = lambda name: "/bin/" + name
 rc, out, ran = run(found, lambda a: 0)
 check("every step runs and exits 0", rc == 0 and len(ran) == len(c.STEPS), (rc, ran))
+check("the stack list is left out unless asked for", not any("tiptap" in a for a in ran), ran)
+rc, out, ran = run(found, lambda a: 0, stack=True)
+check("--stack adds its sources after the companions", rc == 0 and len(ran) == len(c.STEPS) + len(c.STACK)
+      and any("tiptap" in a for a in ran), ran)
 rc, out, ran = run(found, lambda a: 0, dry_run=True)
 check("--dry-run starts nothing", rc == 0 and not ran and "mattpocock/skills" in out, (rc, ran))
 rc, out, ran = run(found, lambda a: int("stablyai/orca" in a))

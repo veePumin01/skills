@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-"""Install the companions start-pm works with, each from its own upstream: python3 companions.py [--dry-run]
+"""Install the companions start-pm works with, each from its own upstream: python3 companions.py [--stack] [--dry-run]
 
 Matt Pocock's skills, Orca's two skills for lanes, and the caveman and ponytail plugins of Claude Code.
+--stack adds a short list for web projects on Nuxt and Go. Every installed skill puts
+its description in every session: add one only for a library most of the team's projects share.
 Safe to run again. A failed step does not stop the others; any failure exits 1.
 """
 import shutil, subprocess, sys
@@ -16,11 +18,28 @@ STEPS = (
     (*PLUGIN, "marketplace", "add", "DietrichGebert/ponytail"),
     (*PLUGIN, "install", "ponytail@ponytail"),
 )
+STACK = tuple((*SKILLS, source, *(x for name in names for x in ("--skill", name)), "-g", "-y") for source, names in (
+    ("https://ui.nuxt.com", ("nuxt-ui",)),  # the site's own copy: cloning nuxt/ui runs past a minute
+    ("harlan-zw/nuxt-seo", ("nuxtjs-seo",)),
+    # No longer maintained. Its `nuxt` and `nitro` teach Nuxt 5: README.md says what differs on Nuxt 4.
+    ("onmax/nuxt-skills", ("nuxt", "nuxt-i18n", "pinia", "nitro", "reka-ui", "vitest")),
+    ("vuejs-ai/skills", ("vue-best-practices", "vue-debug-guides")),  # the maintained original of onmax's copies
+    ("coreyhaines31/marketingskills", ("seo-audit", "schema", "ai-seo")),
+    ("Illyism/seo-skills", ("domain-migration",)),
+    ("samber/cc-skills-golang", ("golang-security", "golang-error-handling", "golang-swagger", "golang-safety",
+                                  "golang-concurrency", "golang-testing", "golang-database")),
+    ("docker/skills", ("docker-destructive-guardrails", "docker-build-strategies", "docker-compose-patterns")),
+    ("ueberdosis/tiptap", ("tiptap",)),
+    ("greensock/gsap-skills", ("gsap-core", "gsap-frameworks", "gsap-scrolltrigger", "gsap-timeline", "gsap-plugins",
+                               "gsap-utils", "gsap-performance")),
+    ("microsoft/playwright-cli", ("playwright-cli",)),
+    ("phuryn/product-engineering", ("saas-authorization", "transactional-email")),
+))
 
 
-def main(dry_run=False):
+def main(dry_run=False, stack=False):
     failed = []
-    for step in STEPS:
+    for step in STEPS + (STACK if stack else ()):
         print("$ " + " ".join(step), flush=True)
         if dry_run:
             continue
@@ -33,4 +52,4 @@ def main(dry_run=False):
 
 
 if __name__ == "__main__":
-    sys.exit(main("--dry-run" in sys.argv[1:]))
+    sys.exit(main("--dry-run" in sys.argv[1:], "--stack" in sys.argv[1:]))

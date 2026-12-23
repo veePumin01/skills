@@ -41,6 +41,38 @@ python "$HOME\.claude\skills\start-pm\scripts\companions.py"
 | [caveman](https://github.com/JuliusBrussee/caveman) | plugin ให้ agent ตอบสั้น |
 | [ponytail](https://github.com/DietrichGebert/ponytail) | plugin ให้ agent แก้โค้ดเท่าที่จำเป็น |
 
+### Skill ตาม stack (ไม่บังคับ)
+
+ถ้าทำเว็บด้วย Nuxt หรือ Go ให้เติม `--stack` ท้ายคำสั่ง `companions.py` จะได้เพิ่ม 35 ตัว ดึงจากต้นทางของแต่ละเจ้า
+
+| Skill | ใช้เมื่อ |
+|---|---|
+| `nuxt`, `nitro` | เขียนหน้าเว็บและ server route ด้วย Nuxt |
+| `nuxt-ui`, `reka-ui` | สร้างหน้าเว็บด้วย Nuxt UI และ component ที่อยู่ข้างใต้ |
+| `nuxt-i18n` | ทำเว็บหลายภาษาด้วย `@nuxtjs/i18n` |
+| `vue-best-practices`, `vue-debug-guides`, `pinia` | เขียนและแก้ปัญหา Vue |
+| `vitest` | เขียนเทสต์ฝั่งหน้าเว็บ |
+| `gsap-core`, `gsap-frameworks`, `gsap-scrolltrigger`, `gsap-timeline`, `gsap-plugins`, `gsap-utils`, `gsap-performance` | ทำ animation ด้วย GSAP |
+| `tiptap` | ทำช่องแก้ไขข้อความ |
+| `nuxtjs-seo` | ตั้งค่า robots, sitemap และ OG image ด้วย `@nuxtjs/seo` |
+| `seo-audit`, `schema`, `ai-seo` | ตรวจ SEO, ทำ JSON-LD และทำให้ AI ค้นเจอ |
+| `domain-migration` | ย้ายโดเมนหรือเปลี่ยน URL จำนวนมาก |
+| `golang-security`, `golang-error-handling`, `golang-swagger`, `golang-database`, `golang-testing` | เขียน API ด้วย Go |
+| `golang-safety`, `golang-concurrency` | กัน panic, เลขล้น และ goroutine ค้าง |
+| `docker-build-strategies`, `docker-compose-patterns` | เขียน Dockerfile และ `compose.yaml` |
+| `docker-destructive-guardrails` | ให้ agent ถามก่อนรันคำสั่ง Docker ที่ลบของ |
+| `playwright-cli` | เปิด browser ตรวจหน้าเว็บ |
+| `saas-authorization` | กำหนดว่าใครเห็นหรือแก้ข้อมูลอะไรได้ |
+| `transactional-email` | ส่งอีเมลจากระบบโดยไม่ซ้ำและไม่หาย |
+
+ถ้า skill แนะนำไม่ตรงกับกฎใน repo ที่ทำอยู่ ให้ยึดกฎของ repo
+
+`nuxt` และ `nitro` สอนตาม Nuxt 5 ถ้าโปรเจกต์ใช้ Nuxt 4 ให้ระวัง 3 เรื่อง
+
+- `nuxt/server` มีตั้งแต่ Nuxt 4.6 ถ้าเก่ากว่านั้นใช้ helper ที่ auto-import ให้
+- ถ้า import จาก `nuxt/server` ให้ import ทั้ง handler และ helper จากที่เดียวกัน อย่าปนกับตัวที่ auto-import ในไฟล์เดียว
+- อย่า import จาก `nitro/...` เพราะ Nuxt 4 ยังใช้ `nitropack` v2
+
 ## อัปเดต
 
 ```sh
