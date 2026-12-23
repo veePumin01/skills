@@ -15,6 +15,9 @@ When a ticket is mostly about one of these, its `START:` line also gives the ful
 - An update writes only the fields this caller may change, never the request body whole: a test sends an
   owner field and sees it ignored.
 - Money moves once: a retried request claims its idempotency key atomically, shown by a repeated run.
+- A declined charge is a final answer, recorded and replayed on retry. A timeout is an unknown one: it stays
+  open until the provider says what happened, never "failed".
+- A response that differs by viewer is cached `private` or not at all; a test asks as two users.
 - A path built from data is resolved, then checked for root and owner, before any delete, move or write.
 - Personal data has a purpose, a retention limit, and a deletion that reaches caches and backups.
 - State shared between requests holds with the processes run apart, as they are deployed.
@@ -24,7 +27,9 @@ When a ticket is mostly about one of these, its `START:` line also gives the ful
 
 - Expand, backfill, contract: old and new code both run at every step, and the destructive step ships
   last, on its own.
-- Up, down and up again on a copy of real-shaped data, output shown.
+- Up, down and up again on a copy of real-shaped data, output shown. A `down` restores the shape, not the
+  data: before a drop, back up what it deletes and show the restore.
+- A `NOT NULL` column is made nullable before the code stops writing it, or every insert fails until the drop.
 - A second run changes nothing; a run killed midway completes when run again.
 - Before a removal: usage measured from logs, and a search on the fresh base finds no reference.
 
