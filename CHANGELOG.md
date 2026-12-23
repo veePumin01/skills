@@ -2,6 +2,11 @@
 
 Newest first, one line per PR.
 
+## 2026-12-23
+
+- `proof.md`: declined and timed-out charges, private caching, restoring dropped data, and `NOT NULL` columns, from
+  addyosmani/agent-skills 0.6.21.
+
 ## 2026-12-22
 
 - `AGENTS.md` and `docs/agents/` tell agents where issues, triage labels and domain docs live.
