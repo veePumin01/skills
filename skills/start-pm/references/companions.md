@@ -55,6 +55,21 @@ Whatever skill does a step, the step must give you this:
 | Review | findings on the repo's standards and on the ticket, each with the run that shows it |
 | Land | a PR body a reader can judge the change from |
 
+## Stack skills in a lane
+
+A stack skill (`companions.py --stack`, or one the repo names) holds knowledge about a library, not a step.
+
+- When the ticket's risk sits in one library, name its skill on a `STEPS:` line after the step's own skill:
+  two at most, picked by description. Otherwise name none: the lane sees the installed descriptions itself.
+- The lane takes the knowledge only. Where the skill would spawn agents, install a tool, add a gate or
+  interview someone, the lane skips that part.
+- A decision the repo made against a skill's advice goes in `RULES:`, so the lane does not reopen it.
+
+## Checking a page
+
+Drive the page with the browser tool the repo or the operator names; with none named, BrowserOS neo when
+its tools are connected. Playwright is for the e2e suite a repo already has, not for a one-off look.
+
 ## Orca
 
 Lanes, waits, messages and recovery: `orca skills get orchestration`, printed by the installed app, so it

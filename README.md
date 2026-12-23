@@ -64,11 +64,13 @@ python "$HOME\.claude\skills\start-pm\scripts\companions.py"
 | `golang-troubleshooting` | หาสาเหตุเมื่อโปรแกรม Go พังหรือค้าง |
 | `docker-build-strategies`, `docker-compose-patterns` | เขียน Dockerfile และ `compose.yaml` |
 | `docker-destructive-guardrails` | ให้ agent ถามก่อนรันคำสั่ง Docker ที่ลบของ |
-| `playwright-cli` | เปิด browser ตรวจหน้าเว็บ |
+| `playwright-cli` | เขียนและรัน e2e test |
 | `saas-authorization` | กำหนดว่าใครเห็นหรือแก้ข้อมูลอะไรได้ |
 | `transactional-email` | ส่งอีเมลจากระบบโดยไม่ซ้ำและไม่หาย |
 
 ถ้า skill แนะนำไม่ตรงกับกฎใน repo ที่ทำอยู่ ให้ยึดกฎของ repo
+
+การเปิดหน้าเว็บตรวจงานใช้ [BrowserOS neo](https://browseros.com/agents) เป็นหลัก ลงแอปแล้วกด Connect ให้ agent ในหน้า Connected agents ตัวนี้ `--stack` ไม่ได้ลงให้
 
 `nuxt` และ `nitro` สอนตาม Nuxt 5 ถ้าโปรเจกต์ใช้ Nuxt 4 ให้ระวัง 3 เรื่อง
 
