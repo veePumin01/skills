@@ -109,6 +109,8 @@ npx -y skills update -g
 
 test ต้องผ่านทั้ง Linux, Windows และ macOS และ Vee เป็นคนอนุมัติ
 
+รายละเอียดของแต่ละกรณี เช่น เพิ่ม skill ในชุด stack หรือย้อนกลับ อยู่ใน [วิธีอัปเดต repo นี้](docs/updating.md)
+
 Repo นี้เป็น public: ห้ามใส่ token, ชื่อลูกค้า, ชื่อ repo ภายใน หรือ path ในเครื่องตัวเอง
 
 ## License
