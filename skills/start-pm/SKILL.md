@@ -16,9 +16,15 @@ above all (`references/tests.md`). Fixed are **The six stops**, the start questi
 plainly what was not checked.
 
 This skill points; the skill it names owns the method. Orca's `orchestration` skill owns workers, waits,
-messages and recovery: load it before the first dispatch (`orca skills get orchestration`). Matt Pocock's
-skills own each step's method; choose freely from his map (`references/companions.md`). When sources
-disagree, the repo's rules win, then this skill, then the chosen one. Paths are relative to this folder.
+messages and recovery: load it before the first dispatch (`orca skills get orchestration`). Matt
+Pocock's skills own each step's method; choose freely from his map (`references/companions.md`). Paths
+are relative to this folder.
+
+**When sources disagree**, the operator's word wins, their own CLAUDE.md included; then this skill, then
+the repo's rules, then the skill you chose. That order is soft: when this skill and a repo rule would
+have you do different things, ask the operator which to follow, with the rule, what each choice costs
+and your recommendation. Put it in the start question when you can see it by then. Their answer is a
+`rules:` line, so it is asked once and every lane carries it. Until they answer, the repo's rule holds.
 
 ## Two habits that keep a wave moving
 

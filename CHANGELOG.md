@@ -5,8 +5,10 @@ Newest first, one line per PR.
 ## 2026-12-24
 
 - Tests are optional and the PM's call, per ticket: writing them, running them, and the run on the merged base. e2e is
-  off unless a `CHECK` or the repo's rules name it, and a missing test is a NOTE that sends nothing back. Any step may be
+  off unless a `CHECK` names it, and a missing test is a NOTE that sends nothing back. Any step may be
   left out; what stays fixed is the six stops, the start question, and saying what was not tested.
+- start-pm now ranks above a repo's rules, softly: where the two collide the PM asks the operator, keeps the answer as a
+  `rules:` line, and follows the repo until then.
 - Fewer repeated test runs: a lane runs the one test that covers its edit and the slow set, e2e above all, once at the
   end; a result holds for its sha, so a reviewer runs what the evidence leaves out. `leftovers.py` finds a worktree
   on disk after Orca forgot its run, and no longer calls that lane's claim left over.

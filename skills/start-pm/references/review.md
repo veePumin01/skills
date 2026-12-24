@@ -44,7 +44,7 @@ An agent with no Skill tool opens the skill's SKILL.md under `~/.agents/skills/`
   `base`.
 - **NOT CHECKED** is a gap, never a pass: send it to a subagent, or name it in the digest. An UNPROVEN
   `SAFE BECAUSE:` on an ask ticket holds the merge.
-- A missing test is a NOTE, unless the spec or the repo's rules asked for one. The wrong behaviour it would
+- A missing test is a NOTE, unless the spec asked for one. The wrong behaviour it would
   have caught is the finding.
 - Style with no repo rule behind it is left out. "No findings" is a good review.
 
