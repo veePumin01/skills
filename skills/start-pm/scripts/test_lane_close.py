@@ -439,6 +439,13 @@ with tempfile.TemporaryDirectory() as tmp:
               rc != 0 and "did not answer ok true with a terminals list" in out and os.path.isdir(wt6)
               and "worker-release" not in calls and "terminal close" not in calls, out + calls)
 
+
+def tool(kind, tid, at, name=None):
+    block = {"type": kind, "id": tid, "name": name} if name else {"type": kind, "tool_use_id": tid}
+    return {"type": "assistant" if name else "user", "timestamp": f"2026-01-01T00:{at}.000Z",
+            "message": {"content": [block]}}
+
+
 with tempfile.TemporaryDirectory() as tmp:
     # wave C, C6: a lane's tokens are counted while its transcripts are still here and printed for the digest
     tmp = os.path.realpath(tmp)
@@ -457,7 +464,11 @@ with tempfile.TemporaryDirectory() as tmp:
         m1, m1, m1,                                        # one message on three lines: counted once
         "this line is not json",                           # skipped
         {"type": "user", "message": {"content": "hello"}},  # no usage: skipped
-        assistant("msg_b", 10, 20, 30, 40)])
+        assistant("msg_b", 10, 20, 30, 40),
+        tool("tool_use", "t1", "00:00", "mcp__browser-x__run"), tool("tool_result", "t1", "00:30"),
+        tool("tool_use", "t2", "01:00", "mcp__browser-x__read"), tool("tool_result", "t2", "01:05"),
+        tool("tool_use", "t3", "02:00", "Bash"), tool("tool_result", "t3", "02:07"),
+        tool("tool_use", "t4", "03:00", "Read")])          # never answered: no time, not counted
     sub = os.path.join(os.path.dirname(tr), sid, "subagents")
     os.makedirs(sub)
     open(os.path.join(sub, "agent-1.jsonl"), "w").write(json.dumps(assistant("msg_c", 100, 200)) + "\n")
@@ -470,7 +481,8 @@ with tempfile.TemporaryDirectory() as tmp:
     done = os.path.join(notes, "done.md")
     kept = open(done).read() if os.path.exists(done) else ""
     check("the tokens and turns stay in the PM's done.md after the transcripts go",
-          kept == "lane: tokens tok-a: in=111 out=222 cache_write=33 cache_read=44 turns=3\n", kept)
+          kept == "lane: tokens tok-a: in=111 out=222 cache_write=33 cache_read=44 turns=3\n"
+                  "lane: tools tok-a: browser-x=2/35s Bash=1/7s\n", kept)
     check("the tokens line is printed before the sweep moves the lane's transcripts",
           rc == 0 and not os.path.exists(tr)
           and "tokens tok-a: in=111 out=222 cache_write=33 cache_read=44" in out, out)

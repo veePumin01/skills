@@ -2,6 +2,16 @@
 
 Newest first, one line per PR. Each version is a [release](https://github.com/veePumin01/skills/releases).
 
+## 1.7.0 - 2026-12-25
+
+- A way to debug and tune the skill itself: `references/tune.md`, for when you report that it was slow or wrong. It starts
+  from `scripts/look_back.py`, which prints the fix rounds and causes, the costliest lanes and the slowest tools of the
+  last 14 days from notes that are kept anyway. It writes no file, and the notes still clear after 7 to 30 idle days.
+- `lane_close.py` also keeps the calls and seconds per tool of each lane in `done.md`, slowest first, so a slow tool
+  still shows after the lane's transcripts are gone.
+- `references/companions.md` has lines a PM can give a lane that checks a page in BrowserOS neo: batch the steps, read
+  the URL before waiting for a login form, keep waits short and check that they matched.
+
 ## 1.6.0 - 2026-12-25
 
 - A lane on a non-Claude model now compacts at your own auto-compact window: the number you saved for the PM's model, else

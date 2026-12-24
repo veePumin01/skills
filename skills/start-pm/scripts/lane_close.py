@@ -20,7 +20,7 @@ Dispatches and terminals by its worktree. Then:
      after the merge closes both;
   3. otherwise removes the worktree, then the local and origin branches;
   4. counts the lane's tokens before deleting its transcripts, and prints one digest line
-     `tokens <lane>: in= out= cache_write= cache_read=`;
+     `tokens <lane>: in= out= cache_write= cache_read=`, then `tools <lane>: <tool>=<calls>/<seconds>s`, slowest first;
   5. deletes the lane's transcripts, husks, side stores and ~/.claude.json entry for good through
      sweep_husks.py, which refuses anything the usage sheet still counts; then prints the traces left.
   6. on CLOSED only, removes a `--spec` file a failed start kept (a started lane's spec lives in Orca), and
@@ -34,6 +34,7 @@ Every delete is a hard delete, nothing restorable (owner decision 2026-12-12). T
 so gitignored local files that look like data or secrets keep it; a branch it keeps for a fix round prints KEPT with the proof it lacks.
 """
 import argparse, glob, json, os, re, shutil, subprocess, sys, time
+from datetime import datetime
 for _s in (sys.stdout, sys.stderr):  # a cp1252 console must not crash on a non-ASCII path
     try:
         _s.reconfigure(errors="replace")
@@ -133,6 +134,36 @@ def tokens_of(paths):
                     v = m["usage"].get(field)
                     sums[k] += v if isinstance(v, int) else 0
     return sums
+
+
+def tool_times(paths, top=6):
+    """`<tool>=<calls>/<seconds>s` for the slowest tools, an MCP server counted as one; calls that ran side by side
+    each count in full. "" when no call has both its times."""
+    sums = {}
+    for p in paths:
+        started = {}
+        try:
+            f = open(p, encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        with f:
+            for line in f:
+                try:
+                    r = json.loads(line)
+                    at = datetime.fromisoformat(r["timestamp"].replace("Z", "+00:00")).timestamp()
+                    blocks = [b for b in r["message"]["content"] if isinstance(b, dict)]
+                except (ValueError, KeyError, TypeError, AttributeError):
+                    continue
+                for b in blocks:
+                    if b.get("type") == "tool_use":
+                        name = str(b.get("name"))
+                        started[b.get("id")] = (name.split("__")[1] if name.startswith("mcp__") else name, at)
+                    elif b.get("type") == "tool_result" and b.get("tool_use_id") in started:
+                        name, since = started.pop(b["tool_use_id"])
+                        calls, secs = sums.get(name, (0, 0))
+                        sums[name] = (calls + 1, secs + at - since)
+    slowest = sorted(sums.items(), key=lambda kv: -kv[1][1])[:top]
+    return " ".join(f"{name}={calls}/{secs:.0f}s" for name, (calls, secs) in slowest)
 
 
 def subagents(transcript, sid):
@@ -245,8 +276,16 @@ def tokens_line(found=None):
     return line
 
 
+def tools_line(found):
+    times = tool_times([p for r in found for p in [r["path"]] + subagents(r["path"], r["id"])])
+    line = f"tools {os.path.basename(wt)}: {times}" if times else ""
+    if line:
+        print(f"{'DRY ' if a.dry_run else ''}{line}")
+    return line
+
+
 def keep_line(line):
-    """The tokens line, in this session's done.md: a look-back needs it once the transcripts are gone."""
+    """A tokens or tools line, in this session's done.md: a look-back needs it once the transcripts are gone."""
     folder = os.path.join(HOME, ".local/state/start-pm/sessions", os.environ.get("CLAUDE_CODE_SESSION_ID") or "-")
     if not a.dry_run and os.path.isdir(folder):
         with open(os.path.join(folder, "done.md"), "a", encoding="utf-8", newline="") as f:
@@ -542,8 +581,10 @@ if os.path.exists(a.sweep):
     base = [sys.executable, a.sweep, "--home", HOME] + (["--temp-store", a.temp_store] if a.temp_store else [])
     found = lane_sessions()
     ids = [r["id"] for r in found]
-    # 4a. the lane's tokens, counted before the sweep moves the transcripts, printed for the digest
+    # 4a. the lane's tokens and tool times, counted before the sweep moves the transcripts, printed for the digest
     keep_line(tokens_line(found))
+    if times := tools_line(found):
+        keep_line(times)
     if ids:
         print(run(*base, "--delete-sessions", "--ids", ",".join(ids),
                   *(["--tasks", ",".join(sorted(t for t in tasks if t))] if tasks else []))[1].splitlines()[-1:])

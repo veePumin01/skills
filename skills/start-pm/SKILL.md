@@ -260,6 +260,11 @@ Done when the operator has the digest, no `open:` line is unsettled and the clea
 When the operator asks that, or wants to close the session, follow `references/closing.md`: live state
 first, then an answer that ends in whether the session can close.
 
+## When this skill is the problem
+
+When the operator reports that the skill was slow, wrong or in the way, or wants it tuned, follow
+`references/tune.md`: real use first, then the smallest change, as a PR.
+
 ## Away mode
 
 When the operator says they are away, write `ok: away <date>`, use the models already picked, else the
