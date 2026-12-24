@@ -58,6 +58,20 @@ with tempfile.TemporaryDirectory() as tmp:
     run(brief, "--wave")
     check("a second run changes nothing", (read(brief), read(done)) == before)
     import trim_brief
+    keep, moved = trim_brief.split("ticket: #1 show lane=docs state=merged\nticket: #2 show lane=pay state=building\n"
+                                   "note: #1 kept the old icon\nnote: #1 and #2 share a helper\nnote: docs stay short\n", False)
+    check("mid-wave a finished ticket's note goes with it, by id only, unless a live ticket shares it",
+          [l[:8] for l in moved] == ["ticket: ", "note: #1"] and len(keep) == 3 and "docs stay" in keep[-1], (keep, moved))
+    keep, moved = trim_brief.split(BRIEF, True, True)
+    check("--handed-on moves the open lines", "open: rotate the key - operator\n" in moved, moved)
+    check("a brief, folder and scratchpad under their ceilings warn nothing", trim_brief.ceilings("x\n" * 150, d, d) == [])
+    check("a brief past 150 lines or 16 KB warns", all("WARN size brief" in trim_brief.ceilings(t)[0] for t in ("x\n" * 151, "x" * 17000)))
+    open(os.path.join(d, "shot.png"), "wb").write(b"0" * 1_100_000)
+    w = trim_brief.ceilings("x", d)
+    check("a session folder past 1 MB warns with its path", len(w) == 1 and d in w[0] and "1MB" in w[0], w)
+    rc, out = run(None, "--dry-run", sid="s1", home=tmp)
+    check("the script prints the warning and still exits 0", rc == 0 and "WARN size" in out, out)
+    os.remove(os.path.join(d, "shot.png"))
     check("a line with no state= is settled once it says merged",
           trim_brief.settled("ticket: #3100 merged qa 133396e0 (PR #3103)") and not trim_brief.settled("ticket: #5 building"))
     check("state= decides when it is there, whatever else the line says",

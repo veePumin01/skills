@@ -2,6 +2,17 @@
 
 Newest first, one line per PR. Each version is a [release](https://github.com/veePumin01/skills/releases).
 
+## 1.3.0 - 2026-12-24
+
+- A PM's notes have one home and a ceiling. Handoffs go in `~/.claude/handoffs`; shots, logs and clones stay in the
+  scratchpad. `trim_brief.py` also moves a finished ticket's notes, and prints `WARN size` when the brief, its folder or
+  the scratchpad is past its ceiling. The sweep now clears a finished session's folder after 7 idle days when Orca forgot its run,
+  and copies any `open:` line to `open.md` first, where the next PM of that repo picks it up. `leftovers.py --all` names
+  stray files and handoffs idle for 30 days.
+- Labels: `risk/data` marks a PR that migrates, rewrites or deletes stored data. `blocked` also covers waiting on someone
+  outside the team, and `test-failing` covers a red test on the base or in a lane.
+- The changelog is numbered by release, and `docs/updating.md` says when to cut one.
+
 ## 1.2.0 - 2026-12-24
 
 - Fewer lanes that only wait: a chain of small tickets usually goes to one lane, in order. After a wave that built one
