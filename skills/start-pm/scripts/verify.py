@@ -13,14 +13,16 @@ Prints one line per fact and judges nothing. The PM reads the lines and decides;
   OUTSCOPE <file>               a changed file no SCOPE path line names
   STRAY <file>                  an untracked file in the worktree
   MIGRATION <old> -> <new>      a migration renamed to a different number
-A SCOPE line is a path only when it is one token holding a /, a backslash or a .; a directory entry ends in /.
+A SCOPE line is a path when it is one word holding a /, a backslash or a dot, or named like Makefile. In backticks,
+any one word is a path, and so is a name with spaces that starts with a folder or ends in / or a file extension.
+A directory entry ends in /.
 """
 import argparse, os, re, shutil, subprocess, sys
 
 TXT = dict(text=True, encoding="utf-8", errors="replace")
 for _s in (sys.stdout, sys.stderr):  # a cp1252 console must not crash on a non-ASCII path
     try:
-        _s.reconfigure(errors="replace")
+        _s.reconfigure(encoding="utf-8", errors="replace")
     except (AttributeError, ValueError):
         pass
 TESTISH = re.compile(r"(_test\.go|\.(?:test|spec)\.[cm]?[jt]sx?|(^|/)test_[^/]+\.py|_test\.py)$")
@@ -39,7 +41,7 @@ NUM_IN_NAME = re.compile(r"(?:^|/)(\d+)[_-]")
 
 
 def git(repo, *args):
-    r = subprocess.run(["git", "-C", repo, *args], capture_output=True, **TXT)
+    r = subprocess.run(["git", "-C", repo, "-c", "core.quotePath=false", *args], capture_output=True, **TXT)
     if r.returncode:
         sys.exit(f"verify.py: git {' '.join(args)} failed: {r.stderr.strip()[:300]}")
     return r.stdout
@@ -52,7 +54,8 @@ SCOPE_KEY = re.compile(r"^(?:Parallel lanes:|[A-Z]{3,}[A-Z0-9 ().,/#-]*(?::| \()
 
 def scope_paths(text):
     """The PATH LINES of the task's `SCOPE:` block: the header's own tail and the lines under it up to the
-    next KEY: header or a blank line, each after its list marker and backticks. Prose lines are skipped."""
+    next KEY: header or a blank line, each after its list marker and backticks. Prose lines are skipped,
+    and Thai prose is often one word: a bare word needs backticks unless it looks like a path."""
     head, lines, on = "", [], False
     for line in (text or "").splitlines():
         if not on:
@@ -63,10 +66,11 @@ def scope_paths(text):
             break
         lines.append(line)
     paths = []
-    for line in ([head] if head else []) + lines:
-        t = LIST_MARKER.sub("", line).replace("`", "").strip()
-        m = re.fullmatch(r"(\S+?)(?: \(new\))?", t, re.I)
-        if m and ("/" in m.group(1) or "\\" in m.group(1) or "." in m.group(1)):
+    for line in [head] + lines:
+        t = LIST_MARKER.sub("", line).strip()
+        quoted = re.fullmatch(r"`(\S+|[^\s`]*[/\\][^`]*|[^`]*(?:[/\\]|\.\w+))`(?: \(new\))?", t, re.I)
+        m = quoted or re.fullmatch(r"(\S+?)(?: \(new\))?", t.replace("`", ""), re.I)
+        if m and (quoted or re.search(r"[/\\.]|^[A-Za-z]+file$", m.group(1))):
             paths.append(m.group(1))
     return list(dict.fromkeys(paths))
 
@@ -128,7 +132,7 @@ def scan(diff):
 
 
 def read_input(path):
-    return sys.stdin.read() if path == "-" else open(path, encoding="utf-8", errors="replace").read()
+    return sys.stdin.buffer.read().decode("utf-8", "replace") if path == "-" else open(path, encoding="utf-8", errors="replace").read()
 
 
 def lane_of(worker):
@@ -164,7 +168,7 @@ def main(argv):
     rng = f"{mb}..{head}"
 
     status = name_status(git(repo, "diff", "--name-status", "-M", "-z", mb, head))
-    changed = git(repo, "diff", "--name-only", "--no-renames", rng).split()
+    changed = git(repo, "diff", "--name-only", "--no-renames", "-z", rng).split("\0")[:-1]
     diff = git(repo, "diff", "--unified=0", rng)
     numstat = git(repo, "diff", "--numstat", "--no-renames", rng).splitlines()
 
@@ -211,7 +215,7 @@ def main(argv):
         for p in changed:
             if paths and not in_scope(p, paths):
                 say(f"OUTSCOPE {p}")
-    for line in git(repo, "status", "--porcelain", "--untracked-files=all").splitlines():
+    for line in git(repo, "status", "--porcelain", "-z", "--untracked-files=all").split("\0"):
         if line.startswith("?? "):
             say(f"STRAY {line[3:]}")
     return 0

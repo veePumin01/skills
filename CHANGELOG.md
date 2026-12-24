@@ -6,6 +6,10 @@ Newest first, one line per PR.
 
 - `companions.py --stack` drops seven Go library skills, 61 skills in all. To remove them:
   `npx -y skills remove golang-graphql golang-google-wire golang-uber-dig golang-uber-fx golang-samber-do golang-samber-mo golang-samber-ro -g -y`
+- start-pm's flow runs end to end as written: § 3 creates the Orca run, § 5 names a merge method, and the route follows
+  `tracker.md`. A lane Orca cannot see is no longer called STALE, a failed mail read no longer prints `none`,
+  `--help` on `trim_brief.py` and `companions.py` changes nothing, and `verify.py` reads `Makefile`, names with spaces
+  and Thai names in SCOPE.
 - `companions.py --stack` now holds 68 skills and adds the MCP servers of Nuxt and Nuxt UI. New: `security-audit`,
   `blast-radius`, `variant-analysis`, `supabase-postgres-best-practices`, `cloudflare`. Out: the six from
   `onmax/nuxt-skills`, which its author discontinued (`vitest` now comes from `antfu/skills`), and `vue-debug-guides`, `better-accessibility`, `better-layout`,

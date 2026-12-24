@@ -96,9 +96,10 @@ Cut the work into tickets that can each be checked alone. One lane is the defaul
 share no files, fixtures or lockfile, up to 4 live. Chain the rest.
 
 Each ticket runs in a session of its own, so two or more tickets are what the map calls a multi-session
-build, and one ticket is its same-session branch. The map's main flow for that case is the default. The
-route is your call, not the operator's: before you skip a step, read that step's skill, then write the
-route on one brief line, which `dispatch.py` looks for:
+build, and one ticket is its same-session branch. The map's main flow for that case is the default;
+`references/tracker.md` says when its spec and ticket steps are worth running. The route is your call,
+not the operator's: before you skip a step, read that step's skill, then write the route on one brief
+line, which `dispatch.py` looks for:
 `note: route <steps taken; steps skipped> - <why>`.
 Your table adds class, files and proof to the tickets the flow wrote; their blocking edges are the chain.
 
@@ -128,11 +129,13 @@ start question.
 
 ## 3. Dispatch
 
+The wave needs a run, its id on the brief's `run:` line:
+`orca orchestration run-create --objective "<the brief's name>" --environment local`.
 Write the spec from `references/lane-spec.md`, then start it with `scripts/dispatch.py`. One ticket per
 lane; Builder, Reviewer and Risk reviewer are separate lanes; `references/review.md` says when a
-subagent reviews instead. Builders of show and ask tickets start with
-`--keep-open`, so a fix returns to the lane that knows the code. Then end the turn: Orca wakes you for a
-question, a finish and a lane that went silent.
+subagent reviews instead. Builders of show and ask tickets start with `--keep-open`, so a fix returns to
+the lane that knows the code. Then end the turn: Orca wakes you for a question, a finish and a lane that
+went silent.
 
 **One reader for the mail.** On a wake, run `scripts/messages.py --run <run>` in place of the `check` the
 wake names, until it prints `none`, and answer every message. A read hands each message out once,
@@ -184,7 +187,8 @@ Done when every ticket is verified, or its blocker is written on its `ticket:` l
 
 Under `merge: standing`, merge each verified ticket into a non-production base yourself; under `ask`, the
 operator says yes to each. Check that `gh pr view --json baseRefName` names your base, then merge with
-`gh pr merge --match-head-commit <the sha you checked>`; it landed when
+`gh pr merge --match-head-commit <the sha you checked>` and the repo's method (`--squash`, `--merge` or
+`--rebase`; without one, `gh` stops and asks); it landed when
 `gh pr view --json state,baseRefName` shows MERGED on your base. After a rebase, compare
 `git diff <base>..<head> | git patch-id --stable` before and after: equal keeps the review; different
 needs `verify.py` again and a review of what changed. Tell running lanes that share files to rebase.

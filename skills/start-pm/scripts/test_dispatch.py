@@ -524,8 +524,10 @@ def test_issue_record(tmp):
           rc == 0 and rec.get("run") == "run_1" and rec.get("name") == "lane-1" and rec.get("issue") == "7",
           (rc, recs, rec, out))
     for live, outcome, want in ((None, None, "no claim record"), ("live", "in_progress", "live lane lane-1"),
+                                ("unverifiable", "in_progress", "still in progress"),
+                                ("exited", "in_progress", "STALE claim"),
                                 ("unverifiable", "failed", "STALE claim")):
-        g = Fixture(os.path.join(tmp, want.split()[0]))
+        g = Fixture(os.path.join(tmp, f"{want.split()[0]}-{live}"))
         env = gh_fixture(g, GH_LABELS="in-lane")
         if live:
             os.makedirs(os.path.join(g.home, ".local", "state", "start-pm", "claims"))
@@ -536,8 +538,9 @@ def test_issue_record(tmp):
                 {"dispatchId": "ctx_h", "outcome": outcome, "liveness": live,
                  "workspace": "id::" + os.path.join(tmp, "workspaces", "old-lane-7" if outcome == "failed" else "lane-1")}]}})
         rc, out, calls = g.dispatch("--issue", "7", env=env)
-        check(f"a held issue names its holder: {want}",
-              rc != 0 and want in out and not any("worktree create" in c for c in calls), (rc, out))
+        check(f"a held issue names its holder: {live} {want}",
+              rc != 0 and want in out and ("STALE" in out) == want.startswith("STALE")
+              and not any("worktree create" in c for c in calls), (rc, out))
     rc, out, calls = f.dispatch("--issue", "8", env=gh_fixture(f, ORCA_START_RC="1"))
     check("a failed worker-start keeps its claim record for a --retry-of",
           rc != 0 and any(r.endswith("-8.json") for r in claim_record(f)), (claim_record(f), out))
@@ -596,10 +599,17 @@ def test_overlap(tmp):
     f.write("spec-ov.md", "TICKET: x\nSCOPE:\n- src/a.go\n")
     rc, out, calls = f.dispatch(spec=spec, env=env)
     check("disjoint SCOPEs start without a word", rc == 0 and "overlap" not in out, out)
+    for label, change in (("worker-list", dict(ORCA_WORKERS=f.json("bad.json", {"ok": False}))),
+                          ("a lane's brief", dict(ORCA_BRIEF=f.path("none.txt")))):
+        f.write("none.txt", "no task here\n")
+        f.write("spec-ov.md", "TICKET: x\nSCOPE:\n- src/a.go\n")  # a started lane took the last one
+        rc, out, calls = f.dispatch(spec=spec, env={**env, **change})
+        check(f"an overlap check that cannot read {label} says so and still starts",
+              rc == 0 and "WARN overlap not checked" in out, (rc, out))
 
 
 def test_ticket_note(tmp):
-    """retro 2026-12-21: specs with a free-text TICKET started silently; warn and note, never refuse."""
+    """references/tracker.md decides which work gets an issue, so a free-text TICKET is a normal one."""
     f = Fixture(tmp)
     sid, spec = "s2", f.path("spec-t.md")
     brief = os.path.join(f.home, ".local/state/start-pm/sessions", sid, "brief.md")
@@ -608,10 +618,8 @@ def test_ticket_note(tmp):
     env = dict(ORCA_TERMS=f.terminals(), ORCA_SCREEN=f.screen(*PROMPT), CLAUDE_CODE_SESSION_ID=sid)
     f.write("spec-t.md", "TICKET: migrate the dashboard\n")
     rc, out, calls = f.dispatch(spec=spec, env=env)
-    check("a free-text TICKET still dispatches, warns, and leaves a note in the brief",
-          rc == 0 and "WARN TICKET is not an issue" in out
-          and "note: ticket lane-1 names no issue (migrate the dashboard)" in open(brief).read(), (out, open(brief).read()))
-    open(brief, "w").write("name: t\nlaunch.build: hro\nnote: route x - y\n")
+    check("a free-text TICKET passes without a word",
+          rc == 0 and "WARN" not in out and "note: ticket" not in open(brief).read(), (out, open(brief).read()))
     f.write("spec-t.md", "TICKET: https://github.com/o/r/issues/12\n")
     rc, out, calls = f.dispatch(spec=spec, env=env)
     check("an issue link passes without a word", rc == 0 and "WARN" not in out and "note: ticket" not in open(brief).read(), out)

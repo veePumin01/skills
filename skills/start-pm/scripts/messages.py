@@ -3,7 +3,8 @@
 Runs `orca orchestration check <args> --json` and prints, per message:
   <id> <type> from=<sender> <subject, or the body's first line when there is none>
   then the body, indented. Keepalive lines (`--wait`) and other non-JSON output are skipped.
-Prints `none` when no message came; exits with orca's code when orca fails.
+Prints `none` when no message came. When orca fails, or its answer holds no message list, exits non-zero:
+a read that failed is never `none`.
 """
 import json, os, subprocess, sys
 
@@ -26,7 +27,9 @@ def parse(out):
 
 
 def show(d):
-    msgs = (d.get("result") or {}).get("messages") or []
+    msgs = (d.get("result") or {}).get("messages")
+    if d.get("ok") is False or not isinstance(msgs, list):
+        sys.exit(f"messages: orca answered without a message list: {json.dumps(d)[:300]}")
     if not msgs:
         print("none")
     for m in msgs:

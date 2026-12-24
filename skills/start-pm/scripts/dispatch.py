@@ -28,14 +28,13 @@ label once per repo), so a second PM, or this PM's old session, cannot start a l
 An issue already carrying the label refuses, nothing made. A refusal after the claim removes the label
 again; `lane_close.py` removes it when the lane closes. A retry keeps the original claim.
 Each claim is also recorded on this machine (~/.local/state/start-pm/claims/<repo>-<n>.json: run, lane),
-so the refusal can say whether the holder is a live lane here, a STALE claim whose lane is gone (with the
+so the refusal can say whether the holder is a lane still in progress here, a STALE claim whose lane is gone (with the
 lane_close line that frees it), or a claim from another machine (ask the operator before removing the label).
 
 Before the claim, the spec's SCOPE path lines are compared with every live lane's in the run (read back with
 `orca orchestration brief`). A meeting path refuses, naming the lanes and paths; `--allow-overlap "<reason>"`
 starts the lane anyway and writes `note: overlap <lane> <paths> - <reason>` to the session brief.
-A spec whose `TICKET:` names no issue (`#<n>` or an issue link) still starts, with a WARN and a
-`note: ticket <lane> names no issue` line in the brief for the PM to finish with the reason.
+A check that cannot read the live lanes, or one lane's spec, prints WARN and starts the lane.
 
 Every `{{SCRATCH}}` in the spec becomes the lane's scratch folder as an absolute path, made before the
 lane starts, so a lane never rebuilds it with `$(git rev-parse ...)` inside a compound command: Claude Code
@@ -156,7 +155,12 @@ def holder(repo, issue):
         return f"lane {rec.get('name')} in run {rec.get('run')} (Orca did not answer: {out[:150]})"
     import verify
     mine = [w for w in rows if verify.lane_of(w) == rec.get("name", "?")]
-    live = [w for w in mine if w.get("outcome") == "in_progress" and w.get("liveness") == "live"]
+    live = sorted((w for w in mine if w.get("outcome") == "in_progress" and w.get("liveness") != "exited"),
+                  key=lambda w: w.get("liveness") != "live")
+    if live and live[0].get("liveness") != "live":  # Orca cannot see its process, which is not proof it ended
+        d = live[0].get("dispatchId")
+        return (f"lane {rec.get('name')} in run {rec.get('run')} is still in progress (dispatch {d}, "
+                f"{live[0].get('liveness')}): read it with `orca orchestration worker-read --dispatch {d}` before you free it")
     if live:
         return f"live lane {rec.get('name')} in run {rec.get('run')} (dispatch {live[0].get('dispatchId')}): leave it"
     seen = ", ".join(f"{w.get('dispatchId')} {w.get('outcome')}" for w in mine) or "no worker row"
@@ -183,16 +187,19 @@ def overlap():
         return
     rc, out = run(ORCA, "orchestration", "worker-list", "--run", a.run, "--json", *ENV)
     try:
-        rows = json.loads(out)["result"]["workers"] if rc == 0 else []
+        rows = json.loads(out)["result"]["workers"] if rc == 0 else None
     except (ValueError, KeyError, TypeError):
-        rows = []
+        rows = None
+    if rows is None and not a.dry_run:
+        print(f"WARN overlap not checked: Orca did not list the run's lanes ({out[:150]}); compare SCOPE yourself")
     hits = []
-    for w in rows:
+    for w in rows or []:
         d = w.get("dispatchId")
         if w.get("outcome") != "in_progress" or not d:
             continue
         rc, body = run(ORCA, "orchestration", "brief", "--dispatch", d, *ENV)
         if rc or "=== TASK ===" not in body:
+            print(f"WARN overlap not checked against {verify.lane_of(w)} ({d}): Orca gave no spec for it")
             continue
         theirs = verify.scope_paths(body.split("=== TASK ===", 1)[1])
         both = [p for p in mine if verify.in_scope(p, theirs)] + [p for p in theirs if verify.in_scope(p, mine)]
@@ -227,16 +234,11 @@ def route_note():
 
 
 def ticket_note(text):
-    """Warn, never refuse, when TICKET names no issue: tiny work may have none, but the choice shows."""
+    """Warn when --issue names an issue the spec does not. Whether work has one at all is references/tracker.md's."""
     m = re.search(r"(?m)^TICKET:[ \t]*(.*)$", text)
     t = m.group(1).strip() if m else ""
-    if re.search(r"#\d+\b|/issues/\d+", t) or (a.issue and a.issue in t):
-        return
-    if a.issue:
+    if a.issue and a.issue not in t:
         print(f"WARN TICKET does not name issue #{a.issue}: write it as #{a.issue} in the spec")
-    else:
-        print("WARN TICKET is not an issue; if this ticket has one, name it and pass --issue")
-    to_brief(f"note: ticket {a.name} names no issue ({t[:60] or 'no TICKET line'}) - say why on this line\n")
 
 
 def claim():

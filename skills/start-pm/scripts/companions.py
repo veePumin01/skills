@@ -6,7 +6,7 @@ Matt Pocock's skills, Orca's two skills for lanes, and the caveman and ponytail 
 session, unless it sets `paths`: then it waits for a matching file. docs/updating.md says which to add.
 Safe to run again. A failed step does not stop the others; any failure exits 1.
 """
-import shutil, subprocess, sys
+import argparse, shutil, subprocess, sys
 
 SKILLS = ("npx", "-y", "skills", "add")
 PLUGIN = ("claude", "plugin")
@@ -79,4 +79,8 @@ def main(dry_run=False, stack=False):
 
 
 if __name__ == "__main__":
-    sys.exit(main("--dry-run" in sys.argv[1:], "--stack" in sys.argv[1:]))
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--stack", action="store_true")
+    ap.add_argument("--dry-run", action="store_true")
+    a = ap.parse_args()
+    sys.exit(main(a.dry_run, a.stack))
