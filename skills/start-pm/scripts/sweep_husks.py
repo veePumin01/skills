@@ -23,7 +23,8 @@ Modes (all read-only unless a --delete flag is given):
   sweep_husks.py --delete-claude-json remove project entries and repo paths of gone lane worktrees, in ~/.claude.json and every Orca profile,
                                       each file under its own lock (a copy guards the write, gone after it)
   sweep_husks.py --delete-pm-state    settled PM session dirs (their open: lines go to open.md first); in the idle ones that stay,
-                                      files that are no note move to /tmp; plus the old kit's trash/, retire/ and
+                                      files that are no note move to the temp store; PM scratch untouched
+                                      for 3 days; plus the old kit's trash/, retire/ and
                                       settings.json.bak-<YYYYMMDD>T<HHMMSS>-<micro> backups beside every
                                       settings.json it read
 
@@ -668,6 +669,14 @@ def drop_repo_paths(d, roots, match):
     return n
 
 
+def remove_tree(path):
+    """rmtree that also takes the read-only files of a git clone, which Windows refuses to delete as they are."""
+    def retry(call, p, _):
+        os.chmod(p, 0o700)
+        call(p)
+    shutil.rmtree(path, **{"onexc" if sys.version_info >= (3, 12) else "onerror": retry})
+
+
 class Deleted:
     """One delete run: removes each path for good and counts what went."""
 
@@ -678,7 +687,7 @@ class Deleted:
         if not os.path.lexists(path):
             return
         if os.path.isdir(path) and not os.path.islink(path):
-            shutil.rmtree(path)
+            remove_tree(path)
         else:
             os.remove(path)
         self.items.append({"from": path})
@@ -750,8 +759,34 @@ def carry_open(home, d):
         print(f"CARRIED {len(lines)} open: lines of {d} to open.md")
 
 
+def clear_scratch(home, temp_store, days=3, now=None):
+    """Delete PM scratch untouched for `days`: what macOS does to /tmp by itself, done here for every system.
+    Only scratchpads of sessions with a folder in start-pm's state, and the folders shed_extras made. A session
+    that is running, spoke within `days` or has a live lane keeps its scratch."""
+    now, gone = now or time.time(), 0
+    old = lambda p: now - max([os.path.getmtime(p)] + [os.lstat(os.path.join(d, n)).st_mtime  # noqa: E731
+                              for d, _, fs in os.walk(p) for n in fs]) > days * 86400
+    paths = [p for p in glob.glob(os.path.join(glob.escape(temp_store), "start-pm-*"))
+             if now - os.path.getmtime(p) > days * 86400]
+    for d in glob.glob(os.path.join(home, ".local/state/start-pm/sessions/*/")):
+        sid = os.path.basename(os.path.normpath(d))
+        if sid == os.environ.get("CLAUDE_CODE_SESSION_ID") or transcript_age(home, sid, now) < days * 86400:
+            continue
+        pads = [p for p in glob.glob(os.path.join(glob.escape(temp_store), "*", sid, "scratchpad")) if old(p)]
+        if pads and not open_workers(d)[1]:
+            paths += pads
+    for p in paths:
+        try:
+            remove_tree(p)
+            gone += 1
+            print(f"DELETED {p}")
+        except OSError as e:  # on Windows a file another program holds open
+            print(f"SKIP {p} ({e.strerror}: {e.filename})")
+    return gone
+
+
 def shed_extras(home, temp_store, days, now=None):
-    """Move what is not a note out of quiet session folders into the temp store: the system empties /tmp by itself.
+    """Move what is not a note out of quiet session folders into the temp store, where clear_scratch() takes it.
     A session with a live lane keeps all of it. Stays: brief.md, done.md, a spec, and a file the brief names. Returns how many entries moved."""
     now, moved = now or time.time(), 0
     for d in glob.glob(os.path.join(home, ".local/state/start-pm/sessions/*/")):
@@ -774,6 +809,7 @@ def shed_extras(home, temp_store, days, now=None):
 
 
 def cmd_delete_pm_state(home, temp_store, days):
+    clear_scratch(home, temp_store)  # first: a session's folder is what says the scratchpad is a PM's
     found = pm_state(home, 7 if days is None else days)
     gone = Deleted(quiet=True)
     for d, _, _ in found:

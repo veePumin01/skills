@@ -7,12 +7,18 @@ stay few and scratch clears itself.
 |---|---|---|
 | the brief, `done.md`, a waiting spec, an undo list the brief names | the session's folder | `sweep_husks.py --delete-pm-state`, once the work is settled and idle for 7 days, or after 30 idle days |
 | a handoff the operator asks for | `~/.claude/handoffs/<YYYY-MM-DD>-<repo>-<topic>.md`, with what it needs in a folder of that name | the PM that takes it over |
-| shots, logs, clones, drafts, probe scripts | your scratchpad, or `/tmp` | macOS, after 3 untouched days or a restart |
+| shots, logs, clones, drafts, probe scripts | your scratchpad | the same sweep, after 3 untouched days, on every system |
 | a lane's logs and report | its `{{SCRATCH}}` folder | `lane_close.py`, with the worktree |
-| what a lane's tests and builds drop | `/tmp`, through `TMPDIR` in `lane-settings.json` | macOS, as above |
+| what a lane's tests and builds drop | the system's temp folder; `lane-settings.json` makes that `/tmp` on macOS and Linux | the test itself, then the system, as below |
 
-macOS's per-user temp folder (`$TMPDIR` by default, under `/var/folders`) waits for a restart, so name `/tmp`
-when you make a temp folder yourself.
+Systems differ in what they clear, so count on the sweep and on tests that tidy up:
+
+- **macOS**: `/tmp` after 3 untouched days and at a restart. The per-user `$TMPDIR` under `/var/folders` was seen
+  to keep files longer, which is why lanes use `/tmp`.
+- **Linux**: `/tmp` after 10 days where systemd's default rule is on; some distributions change it, and a container
+  may have none.
+- **Windows**: `%TEMP%` has no such rule; Storage Sense clears it only when it is on. Tools there read `TEMP`, so
+  `TMPDIR` changes nothing for most of them.
 
 ## What a line asks of you
 

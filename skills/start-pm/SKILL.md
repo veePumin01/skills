@@ -83,8 +83,8 @@ too. Everything else is your call, closing your own merged lanes included.
   These keys only. `ok:` lines only grow: one approval each, under 120 characters.
 - **Note or scratch**: of every file you write, ask whether losing it to a restart would cost you. A
   **note** would: it lives beside the brief (`done.md`, a waiting spec, an undo list the brief names).
-  **Scratch** would not: shots, logs, clones, drafts and probes go in your scratchpad or `/tmp`, where
-  the system clears what you forget.
+  **Scratch** would not: shots, logs, clones, drafts and probes go in your scratchpad, where the
+  sweep clears what you forget.
 - **Trim**: you reread the whole brief after every compaction, so keep it to what is still live. Run
   `scripts/trim_brief.py` each time a ticket lands. On a `WARN size` line, or before you write or take
   over a handoff: `references/files.md`.

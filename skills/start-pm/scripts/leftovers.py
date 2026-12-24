@@ -24,8 +24,8 @@ Read-only. Each line names the leftover, its size and the command or step that c
   CHECK label      (--all) an open issue labelled `in-lane` with no claim record here: added by hand, or a
                    lane on another machine; not counted, ask its PM
   CHECK temp       temp folders by the dozen that a file of the session's repo makes and leaves; not counted
-  CHECK home       (--run) an entry at the top of the home folder newer than this session (where the system
-                   records creation times); not counted
+  CHECK home       (--run) an entry at the top of the home folder newer than this session, where the file system
+                   records creation times; not counted
 The last line is `left=<n> kept=<n> disk_free=<n>GB`. Exit 1 while anything is left, 2 when Orca could not say.
 It does not see containers, volumes, test records or files a lane made elsewhere: the lane's CLEAN line does.
 """
@@ -98,13 +98,32 @@ def temp_makers(repos, roots, least=20):
     return out
 
 
+def born(paths):
+    """{path: creation time}, without the paths whose file system does not say."""
+    out = {}
+    for p in paths:
+        try:
+            s = os.lstat(p)
+        except OSError:
+            continue
+        # macOS and BSD, and Windows from Python 3.12; an older Python on Windows keeps it in st_ctime
+        out[p] = getattr(s, "st_birthtime", None) or (s.st_ctime if os.name == "nt" else 0)
+    if sys.platform.startswith("linux") and out:  # Python does not read it there; GNU stat prints 0 for unknown
+        try:
+            r = subprocess.run(["stat", "-c", "%W", "--", *out], capture_output=True, text=True)
+            out = dict(zip(out, map(int, r.stdout.split()))) if r.returncode == 0 else {}
+        except (OSError, ValueError):
+            out = {}
+    return {p: t for p, t in out.items() if t > 0}
+
+
 def new_in_home(since):
-    """Visible entries at the top of the home folder created after `since`; none where creation time is unknown."""
+    """Visible entries at the top of the home folder created after `since`."""
     try:
-        return sorted(e.path for e in os.scandir(HOME) if not e.name.startswith(".")
-                      and getattr(e.stat(follow_symlinks=False), "st_birthtime", 0) > since)
+        names = [e.path for e in os.scandir(HOME) if not e.name.startswith(".")]
     except OSError:
         return []
+    return sorted(p for p, t in born(names).items() if t > since)
 
 
 def size(path):
@@ -346,7 +365,7 @@ def main():
         folder = os.path.join(STATE, "sessions", sid)
         m = re.search(r"(?m)^repo:\s*(.+?)\s*$", husks.read_brief(folder)) if sid else None
         repos = {m.group(1)} if m else set()
-        began = getattr(os.stat(folder), "st_birthtime", None) if sid and os.path.isdir(folder) else None
+        began = born([folder]).get(folder) if sid else None
         for p in new_in_home(began) if began else ():
             print(f"CHECK home {p}: new since this session began; yours or a lane's goes to its own home")
     for prefix, n, root, repo, f in temp_makers({r for r in repos if os.path.isdir(r)}, temp_roots()):

@@ -4,9 +4,9 @@ Newest first, one line per PR. Each version is a [release](https://github.com/ve
 
 ## 1.4.0 - 2026-12-24
 
-- Temporary files clear themselves. Lanes started with `lane-settings.json` use `/tmp`, which macOS empties after 3
-  untouched days or a restart, in place of its per-user folder, which waits for a restart. The PM keeps shots, logs and clones there or in its
-  scratchpad, and the sweep moves such files out of idle session folders. Notes, waiting specs and undo lists stay.
+- Temporary files clear themselves on macOS, Linux and Windows: `sweep_husks.py --delete-pm-state` deletes PM scratch
+  untouched for 3 days, and moves files that are no note out of idle session folders. Notes, waiting specs and undo
+  lists stay. Lanes started with `lane-settings.json` use `/tmp` on macOS and Linux, which most systems empty.
 - `leftovers.py` names what leaves files behind: `CHECK temp` is a test or script of the repo that makes temp folders
   by the dozen, `CHECK home` is anything new at the top of the home folder. `references/files.md` holds where each
   file lives, what clears it, what each line asks of the PM, and how one PM takes over from another.
