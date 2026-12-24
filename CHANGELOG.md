@@ -2,6 +2,14 @@
 
 Newest first, one line per PR.
 
+## 2026-12-24
+
+- `companions.py --stack` now holds 67 skills and adds the MCP servers of Nuxt and Nuxt UI. New: `security-audit`,
+  `blast-radius`, `variant-analysis`, `supabase-postgres-best-practices`, `cloudflare`. Out: the six from
+  `onmax/nuxt-skills`, which its author discontinued, and `vue-debug-guides`, `better-accessibility`, `better-layout`,
+  `mobile-native`. Run it again to get the new ones, then remove the old ones:
+  `npx -y skills remove nuxt nuxt-i18n pinia nitro reka-ui vitest vue-debug-guides better-accessibility better-layout mobile-native -g -y`
+
 ## 2026-12-23
 
 - `companions.py --stack` adds 23 more Go skills, 72 skills in all. They stay hidden until Claude touches a `.go` file.

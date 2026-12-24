@@ -43,16 +43,17 @@ python "$HOME\.claude\skills\start-pm\scripts\companions.py"
 
 ### Skill ตาม stack (ไม่บังคับ)
 
-ถ้าทำเว็บด้วย Nuxt หรือ Go ให้เติม `--stack` ท้ายคำสั่ง `companions.py` จะได้เพิ่ม 72 ตัว ดึงจากต้นทางของแต่ละเจ้า
+ถ้าทำเว็บด้วย Nuxt หรือ Go ให้เติม `--stack` ท้ายคำสั่ง `companions.py` จะได้เพิ่ม 67 ตัว ดึงจากต้นทางของแต่ละเจ้า
 
 | Skill | ใช้เมื่อ |
 |---|---|
-| `nuxt`, `nitro` | เขียนหน้าเว็บและ server route ด้วย Nuxt |
-| `nuxt-ui`, `reka-ui` | สร้างหน้าเว็บด้วย Nuxt UI และ component ที่อยู่ข้างใต้ |
-| `nuxt-i18n` | ทำเว็บหลายภาษาด้วย `@nuxtjs/i18n` |
-| `vue-best-practices`, `vue-debug-guides`, `pinia` | เขียนและแก้ปัญหา Vue |
-| `better-accessibility`, `better-layout`, `mobile-native` | ตรวจการใช้งานด้วยคีย์บอร์ด, layout และหน้าจอมือถือ |
-| `vitest` | เขียนเทสต์ฝั่งหน้าเว็บ |
+| `nuxt-ui` | สร้างหน้าเว็บด้วย Nuxt UI |
+| `vue-best-practices` | เขียน Vue |
+| `security-audit` | ตรวจช่องโหว่ทั้ง repo หรือเฉพาะ diff |
+| `variant-analysis` | เจอบั๊กหนึ่งจุดแล้วหาจุดอื่นที่ผิดแบบเดียวกัน |
+| `blast-radius` | ดูว่าการแก้จะทำให้ส่วนไหนพัง และรันพิสูจน์ก่อน merge |
+| `supabase-postgres-best-practices` | เขียน query, index และ schema ของ PostgreSQL |
+| `cloudflare` | เลือกบริการและแก้ปัญหา Cloudflare |
 | `test-guard` | ตัดเทสต์ที่ซ้ำหรือ mock มากเกินไป |
 | `gsap-core`, `gsap-frameworks`, `gsap-scrolltrigger`, `gsap-timeline`, `gsap-plugins`, `gsap-utils`, `gsap-performance` | ทำ animation ด้วย GSAP |
 | `tiptap` | ทำช่องแก้ไขข้อความ |
@@ -81,17 +82,14 @@ skill ของ Go ทุกตัวยกเว้น `golang-how-to` จะ�
 
 การเปิดหน้าเว็บตรวจงานใช้ [BrowserOS neo](https://browseros.com/agents) เป็นหลัก ลงแอปแล้วกด Connect ให้ agent ในหน้า Connected agents ตัวนี้ `--stack` ไม่ได้ลงให้
 
-`nuxt` และ `nitro` สอนตาม Nuxt 5 ถ้าโปรเจกต์ใช้ Nuxt 4 ให้ระวัง 3 เรื่อง
+เรื่อง Nuxt, Nitro และ Nuxt UI ใช้ MCP ของผู้ทำแทน skill คำสั่งเดียวกันนี้เพิ่ม `nuxt-remote` และ `nuxt-ui-remote` ให้ เวลาถามให้บอกเวอร์ชัน Nuxt ของโปรเจกต์ด้วย เช่น 4.x
 
-- `nuxt/server` มีตั้งแต่ Nuxt 4.6 ถ้าเก่ากว่านั้นใช้ helper ที่ auto-import ให้
-- ถ้า import จาก `nuxt/server` ให้ import ทั้ง handler และ helper จากที่เดียวกัน อย่าปนกับตัวที่ auto-import ในไฟล์เดียว
-- อย่า import จาก `nitro/...` เพราะ Nuxt 4 ยังใช้ `nitropack` v2
+`blast-radius` ไม่เริ่มเอง ให้พิมพ์ `/blast-radius` หรือให้ PM เปิดอ่านแล้วทำตาม
 
-อีก 3 ตัวมีคำแนะนำที่ไม่ควรทำตามตรงๆ
+มี 2 ตัวที่มีคำแนะนำที่ไม่ควรทำตามตรงๆ
 
 - `golang-troubleshooting` ให้รัน `env | grep API_KEY` ซึ่งพิมพ์ค่าลับออกมาในแชต ให้ดูแค่ชื่อตัวแปร และอย่าใช้ `go mod edit -go=1.21` เพราะจะลดเวอร์ชัน Go ของโปรเจกต์
 - `golang-documentation` กำหนดโครง README และไฟล์อย่าง `llms.txt` เอง ใช้เฉพาะเรื่อง doc comment ส่วน README ให้ตามแบบของ repo
-- `mobile-native` ให้ใส่ `overscroll-behavior: none` ที่ `html` ซึ่งปิดการดึงหน้าเพื่อรีเฟรช เว็บทั่วไปไม่ต้องใส่
 
 ## อัปเดต
 
