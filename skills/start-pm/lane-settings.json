@@ -1,4 +1,7 @@
 {
+  "env": {
+    "TMPDIR": "/tmp"
+  },
   "permissions": {
     "denyInsteadOfPrompting": true
   }

@@ -2,6 +2,12 @@
 
 Newest first, one line per PR. Each version is a [release](https://github.com/veePumin01/skills/releases).
 
+## 1.4.0 - 2026-12-24
+
+- Temporary files clear themselves. Lanes started with `lane-settings.json` use `/tmp`, which macOS empties after 3
+  untouched days or a restart, in place of its per-user folder, which waits for a restart. The PM keeps shots, logs and clones there or in its
+  scratchpad, and the sweep moves such files out of idle session folders. Notes, waiting specs and undo lists stay.
+
 ## 1.3.0 - 2026-12-24
 
 - A PM's notes have one home and a ceiling. Handoffs go in `~/.claude/handoffs`; shots, logs and clones stay in the

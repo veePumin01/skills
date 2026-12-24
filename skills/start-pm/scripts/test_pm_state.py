@@ -106,10 +106,28 @@ with tempfile.TemporaryDirectory() as home:
     check("a run Orca cannot list: kept at 20 idle days, swept at 31", young not in dirs and aged in dirs, dirs)
     check("Orca forgot the run and every ticket is settled: swept at 8 idle days, kept at 6",
           over in dirs and early not in dirs, dirs)
-    sweep_husks.cmd_delete_pm_state(home, None)
+    sweep_husks.cmd_delete_pm_state(home, os.path.join(home, "tmp"), None)
     left = open(os.path.join(home, ".local/state/start-pm/open.md")).read()
     check("a swept session's open: line is carried to open.md with its repo", left == "shop aged: rotate the key\n"
           and not os.path.exists(aged), left)
+
+with tempfile.TemporaryDirectory() as home:
+    # a quiet session's folder keeps its notes; what is no note goes to the temp folder the system empties
+    quiet, busy = session(home, "quietone", 8), session(home, "busyone", 2)
+    for d, days in ((quiet, 8), (busy, 2)):
+        for n in ("shot.png", "spec-a.md", "undo.tsv"):
+            open(os.path.join(d, n), "w").write("x")
+        open(os.path.join(d, "brief.md"), "w").write("open: undo with undo.tsv\n")
+        for n in os.listdir(d):
+            os.utime(os.path.join(d, n), (time.time() - days * 86400,) * 2)
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        n = sweep_husks.shed_extras(home, os.path.join(home, "tmp"), 7)
+    to = buf.getvalue().strip().rsplit(" to ", 1)[-1]
+    check("an idle session sheds only the file its brief does not name", n == 1
+          and sorted(os.listdir(quiet)) == ["brief.md", "spec-a.md", "undo.tsv"]
+          and os.path.isfile(os.path.join(to, "shot.png")), buf.getvalue())
+    check("a session active this week sheds nothing", "shot.png" in os.listdir(busy), os.listdir(busy))
 
 with tempfile.TemporaryDirectory() as home:
     # legacy state an older kit left: trash and retire folders, and its timestamped settings backups

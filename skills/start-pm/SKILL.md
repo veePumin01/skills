@@ -81,9 +81,13 @@ too. Everything else is your call, closing your own merged lanes included.
   kept: <worktree> <why it stays open>
   ```
   These keys only. `ok:` lines only grow: one approval each, under 120 characters. The folder holds the
-  brief, its `done.md` and a spec waiting to start. Shots, logs, clones and drafts go in your
-  scratchpad. A handoff the operator asks for is one file,
-  `~/.claude/handoffs/<YYYY-MM-DD>-<repo>-<topic>.md`, with what it needs in a folder of that name.
+  brief, its `done.md` and a spec waiting to start.
+- **Temporary files** (shots, logs, clones, drafts, probe scripts) go in your scratchpad or `/tmp`, so
+  the system clears what you forget: macOS after 3 untouched days or a restart. Never in a repo, the home
+  folder or beside the brief. Whatever must outlive a restart is not temporary: the brief, a waiting
+  spec, a list that undoes a change (name it in the brief), a handoff. A handoff the operator asks for
+  is one file, `~/.claude/handoffs/<YYYY-MM-DD>-<repo>-<topic>.md`, with what it needs in
+  a folder of that name.
 - **Trim**: you reread the whole brief after every compaction, so keep it to what is still live. Each
   time a ticket lands, `scripts/trim_brief.py` moves the settled ones and their notes to `done.md`, and
   prints `WARN size` for what is past its ceiling: the brief (150 lines, 16 KB), its folder (1 MB) or

@@ -30,7 +30,8 @@ it must also do, which you ask about or see in the shortcut's text, never by pri
 - **Lanes do not sit at permission prompts.** Ask which permission mode the operator wants for lanes, and
   add it when the shortcut has none. Add `--settings <absolute path of this skill>/lane-settings.json`
   too: it turns a call that would wait on a prompt into a refusal, so the lane rewrites the command and
-  goes on. Claude Code asks even in bypass mode when it cannot read a shell line for certain. Keep it on
+  goes on. It also sets `TMPDIR` to `/tmp`, which macOS empties by itself; its own per-user temp folder
+  waits for a restart. Claude Code asks even in bypass mode when it cannot read a shell line for certain. Keep it on
   lane lines only: in `~/.claude/settings.json` it would refuse your own prompts as well. Needs Claude
   Code 2.1.319.
 

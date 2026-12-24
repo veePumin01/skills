@@ -22,7 +22,8 @@ Modes (all read-only unless a --delete flag is given):
   sweep_husks.py --verify-ids ID,ID   every remaining path named by those ids; exit 1 when any is left
   sweep_husks.py --delete-claude-json remove project entries and repo paths of gone lane worktrees, in ~/.claude.json and every Orca profile,
                                       each file under its own lock (a copy guards the write, gone after it)
-  sweep_husks.py --delete-pm-state    settled PM session dirs (their open: lines go to open.md first), plus the old kit's trash/, retire/ and
+  sweep_husks.py --delete-pm-state    settled PM session dirs (their open: lines go to open.md first); in the idle ones that stay,
+                                      files that are no note move to /tmp; plus the old kit's trash/, retire/ and
                                       settings.json.bak-<YYYYMMDD>T<HHMMSS>-<micro> backups beside every
                                       settings.json it read
 
@@ -749,12 +750,36 @@ def carry_open(home, d):
         print(f"CARRIED {len(lines)} open: lines of {d} to open.md")
 
 
-def cmd_delete_pm_state(home, days):
+def shed_extras(home, temp_store, days, now=None):
+    """Move what is not a note out of quiet session folders into the temp store: the system empties /tmp by itself.
+    A session with a live lane keeps all of it. Stays: brief.md, done.md, a spec, and a file the brief names. Returns how many entries moved."""
+    now, moved = now or time.time(), 0
+    for d in glob.glob(os.path.join(home, ".local/state/start-pm/sessions/*/")):
+        d = os.path.normpath(d)
+        sid, text = os.path.basename(d), read_brief(d)
+        files = [os.path.join(dp, f) for dp, _, fs in os.walk(d) for f in fs]
+        if (not files or sid == os.environ.get("CLAUDE_CODE_SESSION_ID")
+                or now - max(map(os.path.getmtime, files)) < max(days, 1) * 86400
+                or transcript_age(home, sid, now) < 86400 or open_workers(d)[1]):
+            continue
+        for n in os.listdir(d):
+            if n in ("brief.md", "done.md") or n.startswith("spec") or n in text:
+                continue
+            os.makedirs(temp_store, exist_ok=True)
+            to = tempfile.mkdtemp(prefix=f"start-pm-{sid[:8]}-", dir=temp_store)
+            shutil.move(os.path.join(d, n), to)
+            print(f"MOVED {os.path.join(d, n)} to {to}")
+            moved += 1
+    return moved
+
+
+def cmd_delete_pm_state(home, temp_store, days):
     found = pm_state(home, 7 if days is None else days)
     gone = Deleted(quiet=True)
     for d, _, _ in found:
         carry_open(home, d)
         gone.put(d)
+    shed_extras(home, temp_store, 7 if days is None else days)
     # state the old kit left: trash and retire folders, and its settings.json.bak-<YYYYMMDD>T<HHMMSS>-<micro> copies
     legacy = [os.path.join(home, ".local/state/start-pm", n) for n in ("trash", "retire")]
     for s in settings_paths(home):
@@ -881,7 +906,7 @@ def main():
     if a.verify_ids:
         return cmd_verify_ids(home, a.temp_store, [i for i in a.verify_ids.split(",") if i])
     if a.delete_pm_state:
-        return cmd_delete_pm_state(home, a.days)
+        return cmd_delete_pm_state(home, a.temp_store, a.days)
     if a.delete_claude_json:
         return cmd_delete_claude_json(home, roots, a.match)
     if a.delete_sessions:
