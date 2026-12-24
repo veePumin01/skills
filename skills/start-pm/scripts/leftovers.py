@@ -23,10 +23,13 @@ Read-only. Each line names the leftover, its size and the command or step that c
                    `ready-for-human`, `needs-triage`, `needs-info`): one line per repo, counted once
   CHECK label      (--all) an open issue labelled `in-lane` with no claim record here: added by hand, or a
                    lane on another machine; not counted, ask its PM
+  CHECK temp       temp folders by the dozen that a file of the session's repo makes and leaves; not counted
+  CHECK home       (--run) an entry at the top of the home folder newer than this session (where the system
+                   records creation times); not counted
 The last line is `left=<n> kept=<n> disk_free=<n>GB`. Exit 1 while anything is left, 2 when Orca could not say.
 It does not see containers, volumes, test records or files a lane made elsewhere: the lane's CLEAN line does.
 """
-import argparse, glob, json, os, re, shutil, subprocess, sys, time
+import argparse, collections, glob, json, os, re, shutil, subprocess, sys, tempfile, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import trim_brief  # noqa: E402  the ceilings
@@ -62,6 +65,46 @@ def strays(now=None):
         if now - max(os.lstat(f).st_mtime for f in files) > 30 * 86400:
             out.append((p, "a handoff idle for 30 days: carry on what is still open, then delete it"))
     return out
+
+
+def temp_roots():
+    """The temp folders tools use here: the current one, /tmp, and macOS's per-user one."""
+    roots = [tempfile.gettempdir(), "/tmp"]
+    try:
+        roots.append(subprocess.run(["getconf", "DARWIN_USER_TEMP_DIR"], capture_output=True, text=True).stdout.strip())
+    except OSError:
+        pass
+    return sorted({os.path.realpath(r) for r in roots if r and os.path.isdir(r)})
+
+
+MAKES_TEMP = ["-e", "mkdtemp", "--or", "-e", "mkdirtemp", "--or", "-e", "mktemp", "--or", "-e", "createtemp"]
+
+
+def temp_makers(repos, roots, least=20):
+    """[(name prefix, count, root, repo, file)]: temp entries by the dozen whose prefix stands on a line that makes a temp folder."""
+    out = []
+    for root in roots:
+        try:
+            tails = [re.match(r"(.{4,}[-_.])\w{6,12}$", n) for n in os.listdir(root)]
+        except OSError:
+            continue
+        for prefix, n in sorted(collections.Counter(m.group(1) for m in tails if m).items()):
+            for repo in sorted(repos) if n >= least else ():
+                r = subprocess.run(["git", "grep", "-liF", "-e", prefix, "--and", "(", *MAKES_TEMP, ")"], cwd=repo, capture_output=True, text=True,
+                                   encoding="utf-8", errors="replace")
+                if r.returncode == 0 and r.stdout.strip():
+                    out.append((prefix, n, root, repo, r.stdout.splitlines()[0]))
+                    break
+    return out
+
+
+def new_in_home(since):
+    """Visible entries at the top of the home folder created after `since`; none where creation time is unknown."""
+    try:
+        return sorted(e.path for e in os.scandir(HOME) if not e.name.startswith(".")
+                      and getattr(e.stat(follow_symlinks=False), "st_birthtime", 0) > since)
+    except OSError:
+        return []
 
 
 def size(path):
@@ -299,6 +342,15 @@ def main():
             print(f"-- session {s} {run}")
         n = check(s, run, transcripts, scratch, not a.all)
         left, kept, unknown = left + n[0], kept + n[1], unknown + n[2]
+    if a.run:
+        folder = os.path.join(STATE, "sessions", sid)
+        m = re.search(r"(?m)^repo:\s*(.+?)\s*$", husks.read_brief(folder)) if sid else None
+        repos = {m.group(1)} if m else set()
+        began = getattr(os.stat(folder), "st_birthtime", None) if sid and os.path.isdir(folder) else None
+        for p in new_in_home(began) if began else ():
+            print(f"CHECK home {p}: new since this session began; yours or a lane's goes to its own home")
+    for prefix, n, root, repo, f in temp_makers({r for r in repos if os.path.isdir(r)}, temp_roots()):
+        print(f"CHECK temp {n} x {prefix}* in {root}: {os.path.join(repo, f)} leaves them; propose a ticket")
     free = shutil.disk_usage(HOME).free / 1e9
     print(f"left={left} kept={kept}" + (f" unknown={unknown}" if unknown else "") + f" disk_free={free:.0f}GB")
     return 1 if left else 2 if unknown else 0

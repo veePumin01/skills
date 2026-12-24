@@ -7,6 +7,9 @@ Newest first, one line per PR. Each version is a [release](https://github.com/ve
 - Temporary files clear themselves. Lanes started with `lane-settings.json` use `/tmp`, which macOS empties after 3
   untouched days or a restart, in place of its per-user folder, which waits for a restart. The PM keeps shots, logs and clones there or in its
   scratchpad, and the sweep moves such files out of idle session folders. Notes, waiting specs and undo lists stay.
+- `leftovers.py` names what leaves files behind: `CHECK temp` is a test or script of the repo that makes temp folders
+  by the dozen, `CHECK home` is anything new at the top of the home folder. `references/files.md` holds where each
+  file lives, what clears it, what each line asks of the PM, and how one PM takes over from another.
 
 ## 1.3.0 - 2026-12-24
 

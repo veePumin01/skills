@@ -226,4 +226,25 @@ with tempfile.TemporaryDirectory() as home:
     check("strays: a loose folder and an old handoff, never the state's own files or a fresh handoff",
           got == ["handoff-shots", "old.md"], got)
 
+with tempfile.TemporaryDirectory() as tmp:
+    repo, root = os.path.join(tmp, "repo"), os.path.join(tmp, "t")
+    for p in (repo, root):
+        os.makedirs(p)
+    open(os.path.join(repo, "theme.test.ts"), "w").write("mkdtempSync(join(tmpdir(), 'shop-fonts-'))\n")
+    open(os.path.join(repo, "a.md"), "w").write("shop-fonts- folders and some-tool- are mentioned here\n")
+    for cmd in (["init", "-q"], ["add", "."]):
+        subprocess.run(["git", *cmd], cwd=repo, check=True)
+    for i in range(20):
+        os.makedirs(os.path.join(root, f"shop-fonts-aB{i:04}"))
+        os.makedirs(os.path.join(root, f"some-tool-aB{i:04}"))
+    got = leftovers.temp_makers({repo}, [root])
+    check("temp: names the repo file that leaves folders, and no other tool's", got == [("shop-fonts-", 20, root, repo, "theme.test.ts")], got)
+    shutil.rmtree(os.path.join(root, "shop-fonts-aB0000"))
+    check("temp: under 20 is not a habit", leftovers.temp_makers({repo}, [root]) == [])
+    leftovers.HOME = tmp
+    open(os.path.join(tmp, ".hidden"), "w").write("x")
+    want = [repo, root] if hasattr(os.stat(tmp), "st_birthtime") else []
+    check("home: visible entries newer than the session, where creation time is known",
+          leftovers.new_in_home(1) == want and leftovers.new_in_home(time.time() + 60) == [], leftovers.new_in_home(1))
+
 sys.exit(1 if fails else 0)
