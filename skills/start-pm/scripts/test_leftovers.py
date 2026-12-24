@@ -212,9 +212,18 @@ good = "name: r fix\nrun: run_1\nlaunch.review.risk: x\nticket: T1 ship lane=a s
 check("brief: defined keys and a small brief warn nothing", leftovers.brief_warnings(good) == [], leftovers.brief_warnings(good))
 w = leftovers.brief_warnings(good + "followup: ask Miw\njudgment: x\n")
 check("brief: each undefined key warns once", [x.split()[3].rstrip(":") for x in w] == ["followup", "judgment"], w)
-w = leftovers.brief_warnings("note: x\n" * 151)
-check("brief: past 150 lines warns about size", len(w) == 1 and "WARN brief size 151 lines" in w[0], w)
-w = leftovers.brief_warnings("note: " + "x" * 17000 + "\n")
-check("brief: past 16 KB warns about size", len(w) == 1 and "WARN brief size" in w[0], w)
+with tempfile.TemporaryDirectory() as home:
+    leftovers.HOME, leftovers.STATE = home, os.path.join(home, ".local/state/start-pm")
+    hand = os.path.join(home, ".claude/handoffs")
+    for p in (os.path.join(leftovers.STATE, "sessions"), os.path.join(leftovers.STATE, "handoff-shots"), hand):
+        os.makedirs(p)
+    for n, days in (("old.md", 31), ("new.md", 3)):
+        p = os.path.join(hand, n)
+        open(p, "w").write("x")
+        os.utime(p, (time.time() - days * 86400,) * 2)
+    open(os.path.join(leftovers.STATE, "open.md"), "w").write("r s1: x\n")
+    got = [os.path.basename(p) for p, _ in leftovers.strays()]
+    check("strays: a loose folder and an old handoff, never the state's own files or a fresh handoff",
+          got == ["handoff-shots", "old.md"], got)
 
 sys.exit(1 if fails else 0)

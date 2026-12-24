@@ -14,8 +14,10 @@ Read-only. Each line names the leftover, its size and the command or step that c
   LEFT process     a process still running inside a lane's worktree or this session's scratch
   LEFT state       a file beside brief.md in this session's folder
   LEFT scratch     this session's scratchpad is not empty
-  WARN brief       (--run) a brief key SKILL.md does not define, or a brief past 150 lines or 16 KB; not
-                   counted
+  WARN brief       (--run) a brief key SKILL.md does not define; not counted
+  WARN size        (--run) the brief, this session's folder or its scratchpad is past its ceiling; not counted
+  LEFT stray       (--all) a file or folder beside `sessions/` in start-pm's state, or a handoff nobody has
+                   touched for 30 days
   LEFT label       (--all) a closed issue that still carries `in-lane`
   LEFT status      (--all) closed issues that still carry a status label (`ready-for-agent`,
                    `ready-for-human`, `needs-triage`, `needs-info`): one line per repo, counted once
@@ -27,6 +29,7 @@ It does not see containers, volumes, test records or files a lane made elsewhere
 import argparse, glob, json, os, re, shutil, subprocess, sys, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import trim_brief  # noqa: E402  the ceilings
 import sweep_husks as husks  # noqa: E402  one reader for briefs, transcripts and the temp store
 for _s in (sys.stdout, sys.stderr):  # a cp1252 console must not crash on a non-ASCII path
     try:
@@ -39,28 +42,31 @@ STATE = os.path.join(HOME, ".local", "state", "start-pm")
 key = lambda p: os.path.normcase(os.path.realpath(p))  # noqa: E731
 BRIEF_KEYS = {"name", "repo", "base", "run", "launch.build", "launch.review", "launch.review.risk", "merge",
               "ticket", "ok", "open", "note", "rules", "kept"}  # SKILL.md § 1 Set up, the brief block
-BRIEF_MAX_LINES, BRIEF_MAX_BYTES = 150, 16 * 1024
+OWN_STATE = {"sessions", "claims", "open.md", "trash", "retire"}  # sweep_husks.py clears the last two
 
 def brief_warnings(text):
-    """WARN lines for one brief: keys SKILL.md does not define, and a size past the cap."""
+    """WARN lines for one brief: keys SKILL.md does not define."""
     lines = [ln for ln in text.splitlines() if ln.strip()]
     odd = sorted({ln.split(":", 1)[0] for ln in lines if ":" in ln} - BRIEF_KEYS)
-    out = [f"WARN brief key {k}: not a brief key; fold it into open:, note: or rules:" for k in odd]
-    if len(lines) > BRIEF_MAX_LINES or len(text.encode()) > BRIEF_MAX_BYTES:
-        out.append(f"WARN brief size {len(lines)} lines {len(text.encode())} B: run trim_brief.py; still over, "
-                   "offer a fresh session (/start-pm continue <brief>)")
+    return [f"WARN brief key {k}: not a brief key; fold it into open:, note: or rules:" for k in odd]
+
+
+def strays(now=None):
+    """Entries nothing else clears: beside sessions/ in the state folder, and handoffs idle for 30 days."""
+    now, out = now or time.time(), []
+    for p in sorted(glob.glob(os.path.join(STATE, "*"))):
+        if os.path.basename(p) not in OWN_STATE:
+            out.append((p, "a handoff belongs in ~/.claude/handoffs; delete the rest once nobody reads it"))
+    for p in sorted(glob.glob(os.path.join(HOME, ".claude", "handoffs", "*"))):
+        files = [os.path.join(d, n) for d, _, fs in os.walk(p) for n in fs] or [p]
+        if now - max(os.lstat(f).st_mtime for f in files) > 30 * 86400:
+            out.append((p, "a handoff idle for 30 days: carry on what is still open, then delete it"))
     return out
 
 
 def size(path):
     """Megabytes on disk; a file that goes away mid-read counts nothing."""
-    total = 0
-    for f in [path] if os.path.isfile(path) else (os.path.join(d, n) for d, _, fs in os.walk(path) for n in fs):
-        try:
-            total += os.lstat(f).st_size
-        except OSError:
-            pass
-    return f"{total / 1e6:.1f}MB"
+    return f"{trim_brief.on_disk(path) / 1e6:.1f}MB"
 
 
 def lane_tree(path):
@@ -186,7 +192,8 @@ def check(sid, run, transcripts, scratch, own):
     # a kept lane is stopped work: nothing should still run in it
     for pid, cmd, cwd in processes([key(p) for p in [*trees, *mine] if p and p not in working]):
         say("process", f"{pid} {cmd} {cwd}", "stop it, if this session or its lane started it")
-    for w in brief_warnings(husks.read_brief(folder)) if own else ():
+    text = husks.read_brief(folder)
+    for w in brief_warnings(text) + trim_brief.ceilings(text, folder, scratch) if own else ():
         print(w)
     for n in sorted(os.listdir(folder)) if own and os.path.isdir(folder) else ():
         if n not in ("brief.md", "done.md"):  # trim_brief.py's archive goes with the folder
@@ -284,6 +291,9 @@ def main():
             except (OSError, ValueError, KeyError, TypeError):
                 pass
         left += labels({key(r) for r in repos if os.path.isdir(r)})
+        for path, fix in strays():
+            print(f"LEFT stray {path} {size(path)} -> {fix}")
+            left += 1
     for s, run, scratch in jobs:
         if a.all:
             print(f"-- session {s} {run}")

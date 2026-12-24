@@ -95,9 +95,21 @@ with tempfile.TemporaryDirectory() as home:
 with tempfile.TemporaryDirectory() as home:
     # a brief no Orca run can vouch for stays a month, then goes: nothing else would ever remove it
     young, aged = session(home, "young", 20), session(home, "aged", 31)
+    over, early = session(home, "over", 8), session(home, "early", 6)
+    for d, state in ((young, "building"), (aged, "building"), (over, "merged"), (early, "merged")):
+        t = os.path.getmtime(os.path.join(d, "brief.md"))
+        with open(os.path.join(d, "brief.md"), "a") as f:
+            f.write(f"repo: /x/shop\nticket: #1 show lane=a state={state}\n" + ("open: rotate the key\n" if d == aged else ""))
+        os.utime(os.path.join(d, "brief.md"), (t, t))
     sweep_husks.ORCA = "/usr/bin/false"
     dirs = [d for d, _, _ in sweep_husks.pm_state(home, quiet=True)]
     check("a run Orca cannot list: kept at 20 idle days, swept at 31", young not in dirs and aged in dirs, dirs)
+    check("Orca forgot the run and every ticket is settled: swept at 8 idle days, kept at 6",
+          over in dirs and early not in dirs, dirs)
+    sweep_husks.cmd_delete_pm_state(home, None)
+    left = open(os.path.join(home, ".local/state/start-pm/open.md")).read()
+    check("a swept session's open: line is carried to open.md with its repo", left == "shop aged: rotate the key\n"
+          and not os.path.exists(aged), left)
 
 with tempfile.TemporaryDirectory() as home:
     # legacy state an older kit left: trash and retire folders, and its timestamped settings backups

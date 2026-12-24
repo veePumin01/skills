@@ -22,7 +22,7 @@ Modes (all read-only unless a --delete flag is given):
   sweep_husks.py --verify-ids ID,ID   every remaining path named by those ids; exit 1 when any is left
   sweep_husks.py --delete-claude-json remove project entries and repo paths of gone lane worktrees, in ~/.claude.json and every Orca profile,
                                       each file under its own lock (a copy guards the write, gone after it)
-  sweep_husks.py --delete-pm-state    settled PM session dirs, plus the old kit's trash/, retire/ and
+  sweep_husks.py --delete-pm-state    settled PM session dirs (their open: lines go to open.md first), plus the old kit's trash/, retire/ and
                                       settings.json.bak-<YYYYMMDD>T<HHMMSS>-<micro> backups beside every
                                       settings.json it read
 
@@ -42,6 +42,9 @@ import sys
 import tempfile
 import time
 import urllib.parse
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import trim_brief  # noqa: E402  one rule for "settled"
 for _s in (sys.stdout, sys.stderr):  # a cp1252 console must not crash on a non-ASCII path
     try:
         _s.reconfigure(errors="replace")
@@ -431,7 +434,8 @@ def pm_state(home, days=7, now=None, quiet=False):
     """PM state start-pm leaves behind (a brief, reports, artifacts): a session dir once nothing in it
     changed for `days` and every lane of its Orca run has ended. The current session's dir always stays,
     and so does one whose brief names a `kept: <worktree> <reason>` that is still on disk, or holds an
-    `open:` line and has been idle under 30 days."""
+    `open:` line and has been idle under 30 days. When Orca forgot the run, a brief with no unsettled ticket
+    goes at `days` too, and any other at 30."""
     now = now or time.time()
     root = os.path.join(home, ".local/state")
     current = os.environ.get("CLAUDE_CODE_SESSION_ID", "")
@@ -462,8 +466,9 @@ def pm_state(home, days=7, now=None, quiet=False):
             continue
         # a session dir is settled when Orca's worker-list says every lane of its run has ended
         run, live = open_workers(d)
-        # a brief with no run: line, or a run Orca forgot, proves nothing; after 30 idle days that stops mattering
-        if live or (live is None and idle < 30):
+        # Orca forgets old runs, and then only the brief can say the work ended; one that does not waits 30 days
+        ended = not any(l.startswith("ticket:") and not trim_brief.settled(l) for l in read_brief(d).splitlines())
+        if live or (live is None and idle < 30 and not ended):
             if not quiet:
                 print(f"SKIP {d} (" + (f"run {run}: {live} live workers)" if live else
                                        f"run {run}: Orca named no settled worker list)" if run else
@@ -732,10 +737,23 @@ def cmd_verify_ids(home, temp_store, ids):
     return 1 if hits else 0
 
 
+def carry_open(home, d):
+    """Copy a leaving session's `open:` lines to start-pm/open.md, so nothing still waiting goes with its folder."""
+    text = read_brief(d)
+    lines = re.findall(r"(?m)^open:\s*(.+?)\s*$", text)
+    if lines:
+        repo = re.search(r"(?m)^repo:\s*(.+?)\s*$", text)
+        repo = re.split(r"[\\/]", repo.group(1).rstrip("\\/"))[-1] if repo else "?"
+        with open(os.path.join(home, ".local/state/start-pm/open.md"), "a", encoding="utf-8") as f:
+            f.writelines(f"{repo} {os.path.basename(d)[:8]}: {l}\n" for l in lines)
+        print(f"CARRIED {len(lines)} open: lines of {d} to open.md")
+
+
 def cmd_delete_pm_state(home, days):
     found = pm_state(home, 7 if days is None else days)
     gone = Deleted(quiet=True)
     for d, _, _ in found:
+        carry_open(home, d)
         gone.put(d)
     # state the old kit left: trash and retire folders, and its settings.json.bak-<YYYYMMDD>T<HHMMSS>-<micro> copies
     legacy = [os.path.join(home, ".local/state/start-pm", n) for n in ("trash", "retire")]

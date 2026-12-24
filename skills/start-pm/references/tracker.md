@@ -43,9 +43,9 @@ Add what a lane's report or a review shows, and take each off when its cause is 
 | When | Issue label |
 |---|---|
 | it worked before, and a change broke it | `regression` |
-| a test is red and its cause is not fixed yet | `test-failing` |
+| a test is red, on the base or in a lane, and its cause is not fixed yet | `test-failing` |
 | a shortcut left on purpose, or debt found outside the ticket | `tech-debt`, on its own issue |
-| it waits on another issue | `blocked`, with a line naming that issue |
+| it waits on another issue, or on someone outside the team | `blocked`, with a line naming which |
 | the operator parks it | `hold` |
 
 Closing an issue removes its status labels: a merge with `Closes` leaves them, so `lane_close.py` drops them
@@ -64,6 +64,7 @@ A PR carries the labels that change how someone handles it. The lane sets them w
 | When | PR label |
 |---|---|
 | the ticket is an ask ticket on money, or on access or personal data | `risk/money`, `risk/access` |
+| it migrates, rewrites or deletes stored data | `risk/data` |
 | it changes a contract others use, so they must be told | `breaking-change` |
 | it fixes something broken in production now | `hotfix` |
 | the PM: a stop, an open Critical or Required finding, or an `open:` line holds it | `do-not-merge` |

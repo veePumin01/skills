@@ -81,10 +81,16 @@ too. Everything else is your call, closing your own merged lanes included.
   kept: <worktree> <why it stays open>
   ```
   These keys only. `ok:` lines only grow: one approval each, under 120 characters. The folder holds the
-  brief, its `done.md` and a spec waiting to start; anything else you write goes in your scratchpad.
+  brief, its `done.md` and a spec waiting to start. Shots, logs, clones and drafts go in your
+  scratchpad. A handoff the operator asks for is one file,
+  `~/.claude/handoffs/<YYYY-MM-DD>-<repo>-<topic>.md`, with what it needs in a folder of that name.
 - **Trim**: you reread the whole brief after every compaction, so keep it to what is still live. Each
-  time a ticket lands, `scripts/trim_brief.py` moves the settled ones to `done.md`. Still past
-  150 lines or 16 KB, offer the operator a fresh session (§ 6).
+  time a ticket lands, `scripts/trim_brief.py` moves the settled ones and their notes to `done.md`, and
+  prints `WARN size` for what is past its ceiling: the brief (150 lines, 16 KB), its folder (1 MB) or
+  your scratchpad (500 MB). It is a nudge: clear what is spent. Is the brief still over? Offer the
+  operator a fresh session (§ 6).
+- **Left open**: `~/.local/state/start-pm/open.md`, when it exists, holds what swept sessions left
+  waiting. Take this repo's lines: drop the ones already done, move the rest to your `open:` lines.
 
 After a compaction or on resume, read the brief first, then `orca orchestration run-use --id <run>`,
 `orca orchestration task-list --environment local` and the mail (§ 3), handled mail included. The brief
@@ -227,13 +233,15 @@ Done when verified tickets are merged or wait with a reason, and `leftovers.py` 
 
 One message the operator reads in thirty seconds: what merged (ticket, sha), what did not and why, the
 rulings you made that they may want to overturn, what waits on them, and the last line `leftovers.py`
-printed. Settle every `open:` line: done, still open, or a ticket. Name in one line what was not tested.
+printed. Settle every `open:` line: done, a ticket, or still open and handed on. Name in one line what
+was not tested.
 
 Propose at most one of the wave's `rules:` lines for the repo's own docs, where every PM reads it; the
 operator decides. When the wave went sideways, the map's look-back step may be worth it before the
 session clears. Suggest a fresh session for the next wave: `/start-pm continue <brief path>`. A fresh PM
-copies `repo:`, `base:`, the `rules:` and every unsettled line into its own brief, and asks the
-questions of § 1 and § 2 anew.
+copies `repo:`, `base:`, the `rules:` and every unsettled line into its own brief, runs
+`scripts/trim_brief.py <old brief> --wave --handed-on` so one session owns them, and asks the questions
+of § 1 and § 2 anew. It deletes a handoff once it has carried all of it on.
 
 **Clean up once the work has ended**, after the digest, in the background: `scripts/trim_brief.py --wave`
 (the settled notes and the route go too), `scripts/sweep_husks.py --delete-pm-state` (other sessions'

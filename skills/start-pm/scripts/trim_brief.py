@@ -1,16 +1,20 @@
 #!/usr/bin/env python3
-"""Move a brief's settled lines to done.md beside it: python3 trim_brief.py [brief.md] [--wave] [--dry-run]
+"""Move a brief's settled lines to done.md beside it: python3 trim_brief.py [brief.md] [--wave] [--handed-on] [--dry-run]
 A PM reads its whole brief after every compaction, so a settled line costs tokens for the rest of the session.
 Without a path it trims this session's brief. Nothing is deleted: done.md keeps every moved line, in order.
   always   a `ticket:` line whose state is merged, done, closed or dropped (or, with no `state=`, that says
-           merged), unless it still says it waits
+           merged), unless it still says it waits; and a `note:` that names such a ticket and no live one
   --wave   after the digest: the `note:` lines too, `note: route` included, since the next wave picks its own;
            a note that names a ticket or lane still in the brief stays
+  --handed-on  the `open:` lines too, once the next session's brief or a handoff carries them
+A line `WARN size` names what is past its ceiling: the brief, the session's folder or its scratchpad. It stops
+nothing: clear what is spent, or say why it stays.
 Every other key stays as written: `ok:` is the approval record, and `open:`, `rules:` and `kept:` still bind.
 """
-import argparse, os, re, sys
+import argparse, glob, os, re, sys
 
 SETTLED = re.compile(r"(merged|done|closed|dropped)\b", re.I)
+MAX_LINES, MAX_BRIEF, MAX_FOLDER, MAX_SCRATCH = 150, 16 * 1024, 10**6, 500 * 10**6
 WAITS = re.compile(r"\b(wait(?:s|ing)?|pending|until|unmerged|not yet)\b", re.I)
 
 
@@ -30,21 +34,56 @@ def names(ticket):
     return first + ([lane.group(1)] if lane else [])
 
 
-def split(text, wave):
+def mentions(words):
+    """A pattern for a note that uses one of these words, or None."""
+    return re.compile(r"(?<![\w-])(" + "|".join(map(re.escape, words)) + r")(?![\w-])") if words else None
+
+
+def split(text, wave, handed_on=False):
     """(kept lines, moved lines)"""
     lines = text.splitlines(keepends=True)
     over = {i for i, l in enumerate(lines) if settled(l)}
     live = [n for i, l in enumerate(lines) if l.startswith("ticket:") and i not in over for n in names(l)]
-    named = re.compile(r"(?<![\w-])(" + "|".join(map(re.escape, live)) + r")(?![\w-])") if live else None
-    if wave:
-        over |= {i for i, l in enumerate(lines) if l.startswith("note:") and not (named and named.search(l))}
+    named = mentions(live)
+    # mid-wave by ticket id only: a lane called `docs` would match an unrelated note
+    gone = mentions([n for i in sorted(over) for n in names(lines[i])[:1]])
+    over |= {i for i, l in enumerate(lines) if l.startswith("note:") and not (named and named.search(l))
+             and (wave or (gone and gone.search(l)))}
+    if handed_on:
+        over |= {i for i, l in enumerate(lines) if l.startswith("open:")}
     return ([l for i, l in enumerate(lines) if i not in over], [l for i, l in enumerate(lines) if i in over])
+
+
+def on_disk(path):
+    """Bytes under a file or folder; a file that goes away mid-read counts nothing."""
+    total = 0
+    for f in [path] if os.path.isfile(path) else (os.path.join(d, n) for d, _, fs in os.walk(path) for n in fs):
+        try:
+            total += os.lstat(f).st_size
+        except OSError:
+            pass
+    return total
+
+
+def ceilings(text, folder=None, scratch=None):
+    """WARN lines for a brief, session folder or scratchpad past its ceiling."""
+    out, lines, size = [], sum(bool(l.strip()) for l in text.splitlines()), len(text.encode())
+    if lines > MAX_LINES or size > MAX_BRIEF:
+        out.append(f"WARN size brief {lines} lines {size} B: run trim_brief.py and shorten what is left; still over, "
+                   "offer a fresh session (/start-pm continue <brief>)")
+    for path, top, fix in ((folder, MAX_FOLDER, "move anything but brief.md, done.md and waiting specs to the scratchpad"),
+                           (scratch, MAX_SCRATCH, "delete the clones, logs and shots you are done with")):
+        n = on_disk(path) if path and os.path.isdir(path) else 0
+        if n > top:
+            out.append(f"WARN size {path} {n / 1e6:.0f}MB, ceiling {top / 1e6:.0f}MB: {fix}")
+    return out
 
 
 def main(argv):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("brief", nargs="?")
     ap.add_argument("--wave", action="store_true")
+    ap.add_argument("--handed-on", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args(argv)
     sid = os.environ.get("CLAUDE_CODE_SESSION_ID", "")
@@ -56,7 +95,7 @@ def main(argv):
             text = f.read()
     except OSError as e:
         sys.exit(f"trim_brief: cannot read {brief}: {e.strerror}")
-    keep, moved = split(text, a.wave)
+    keep, moved = split(text, a.wave, a.handed_on)
     if moved and not a.dry_run:
         moved[-1] = moved[-1].rstrip("\r\n") + "\n"
         with open(os.path.join(os.path.dirname(brief), "done.md"), "a", encoding="utf-8", newline="") as f:
@@ -67,6 +106,14 @@ def main(argv):
     size = lambda ls: len("".join(ls).encode())  # noqa: E731
     print(f"{'DRY ' if a.dry_run else ''}trimmed {len(moved)} lines to done.md: "
           f"{size(keep + moved)} -> {size(keep)} B, {len(keep)} lines left")
+    folder = os.path.dirname(os.path.abspath(brief))
+    scratch = None
+    if sid and os.path.basename(folder) == sid:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import sweep_husks  # here, because it reads this module too
+        scratch = next(iter(glob.glob(os.path.join(glob.escape(sweep_husks.default_temp_store()), "*", sid, "scratchpad"))), None)
+    for w in ceilings("".join(keep), folder, scratch):
+        print(w)
 
 
 if __name__ == "__main__":
