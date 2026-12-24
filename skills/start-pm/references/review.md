@@ -18,6 +18,9 @@ FIRST: `git rev-parse HEAD` prints <head sha> and `git status --short` prints no
 report.
 TICKET: <the ticket and its CHECK lines, also written to <file>>
 STEPS: Call the Skill tool: <the review skill> (<base sha>, spec: <file>)
+TABLE: <optional, the default for money, access or personal data: before reading case by case, generate a
+table by script: each place that writes or shows the data x each state x each action, the expected result
+from the ticket's rule and not from the code. Run it; a place that skips the rule is a finding>
 EVIDENCE: <the builder's runs: command, sha, printed lines>
 Skip one of those runs only when its sha is <head sha> and its output names the tests and fits the diff.
 Rerun any you doubt or a finding needs, then run what they leave out.

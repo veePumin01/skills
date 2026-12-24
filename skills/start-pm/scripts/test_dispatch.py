@@ -690,8 +690,43 @@ def test_settings_warning(tmp):
     check("a launch line with it starts without the warning", rc == 0 and "warning" not in out, out)
 
 
+def test_compact_window(tmp):
+    f = Fixture(tmp)
+    env = {"ORCA_TERMS": f.terminals(), "ORCA_SCREEN": f.screen(*PROMPT), "CLAUDE_CODE_SESSION_ID": "s1"}
+    brief = os.path.join(f.home, ".local", "state", "start-pm", "sessions", "s1")
+    logs = os.path.join(f.home, ".claude", "projects", "p")
+    os.makedirs(brief)
+    os.makedirs(logs)
 
-for test in (test_ticket_note, test_lane_rules, test_scratch_filled, test_settings_warning, test_overlap, test_issue_claim, test_issue_held, test_issue_record, test_issue_label_created, test_issue_released_on_refusal,
+    def sent(line, settings, model="claude-a"):
+        with open(os.path.join(brief, "brief.md"), "w") as h:
+            h.write(f"name: x\nlaunch.build: {line}\n")
+        with open(os.path.join(f.home, ".claude", "settings.json"), "w") as h:
+            h.write(settings)
+        with open(os.path.join(logs, "s1.jsonl"), "w") as h:
+            h.write('{"message":{"model":"claude-old"}}\n{"message":{"model":"%s"}}\n'
+                    '{"message":{"model":"<synthetic>"}}\n' % model)
+        rc, out, calls = f.dispatch(env=env)
+        return out + "\n".join(c for c in calls if "terminal create" in c)
+
+    var, other = "CLAUDE_CODE_AUTO_COMPACT_WINDOW=", "zsh -ic 'hro --model deep-m'"
+    saved = '{"autoCompactWindow":300000,"modelSettings":{"claude-a":{"autoCompactWindow":%s}}}'
+    for label, line, settings, want in (
+            ("the number saved for the PM's model", other, saved % "500000", "500000; zsh"),
+            ("`auto` saved for that model", other, saved % '"auto"', "400000; zsh"),
+            ("no saved window", other, "{}", "400000; zsh"),
+            ("broken settings", other, "{", "400000; zsh"),
+            ("a size in the launch line wins", f"{var}200000 {other}", "{}", f" {var}200000 zsh")):
+        got = sent(line, settings)
+        good = "set " + var in got if sys.platform == "win32" and "export" not in want and line == other else var + want.replace(var, "").strip() in got
+        check(f"compact window: {label}", good and got.count(var) == 1, got)
+    check("compact window: another model's number is not used",
+          var + "300000" in sent(other, saved % "500000", model="claude-b"))
+    for line in ("hrc --model opus", "hrc"):
+        check(f"compact window: `{line}` is left alone", var not in sent(line, "{}"))
+
+
+for test in (test_compact_window, test_ticket_note, test_lane_rules, test_scratch_filled, test_settings_warning, test_overlap, test_issue_claim, test_issue_held, test_issue_record, test_issue_label_created, test_issue_released_on_refusal,
              test_issue_dry_run, test_trust, test_home_config, test_spare_from_list, test_first_terminal, test_shell_refusal, test_windows_shell_refusal,
              test_dialog_refusal, test_menu_refusal, test_trust_word_in_path, test_idle_failure, test_roles, test_unknown_job,
              test_missing_line, test_session_launch_line, test_fresh_base, test_fetch_failure, test_spec_file, test_failed_start_keeps_spec,

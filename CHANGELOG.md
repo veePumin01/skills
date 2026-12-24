@@ -2,6 +2,15 @@
 
 Newest first, one line per PR. Each version is a [release](https://github.com/veePumin01/skills/releases).
 
+## 1.6.0 - 2026-12-25
+
+- A lane on a non-Claude model now compacts at your own auto-compact window: the number you saved for the PM's model, else
+  400k. `ollama launch` let such a lane fill 1M, and every call rereads the whole context. `dispatch.py` sets it for that
+  lane only; `CLAUDE_CODE_AUTO_COMPACT_WINDOW` in a launch line wins. On Windows, put it in the shortcut.
+- Fewer repeats, each still the PM's choice: a diff or a test run already checked by a reviewer or CI at the merge sha is
+  not repeated without a doubt, the board shows only when it changed, and a brief line is written with the step it records.
+- A review of money, access or personal data starts from a generated table of places, states and actions, by default.
+
 ## 1.5.0 - 2026-12-24
 
 - Three new defaults, on trial for about 20 show and ask tickets; a PM may still skip each one. A lane runs the whole
