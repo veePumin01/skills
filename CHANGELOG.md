@@ -4,6 +4,9 @@ Newest first, one line per PR.
 
 ## 2026-12-24
 
+- Fewer repeated test runs: a lane runs the one test that covers its edit and the slow set, e2e above all, once at the
+  end; a result holds for its sha, so a reviewer runs what the evidence leaves out. `leftovers.py` finds a worktree
+  on disk after Orca forgot its run, and no longer calls that lane's claim left over.
 - The session's three model questions come in the same call as the "start?" question, and an answer that differs
   becomes the next session's suggestion. A lane spec can name library versions (`VERSIONS:`), and a skill its upstream
   dropped (`GONE`) comes with a way to find its successor.

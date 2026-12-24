@@ -163,6 +163,16 @@ def holder(repo, issue):
                 f"{live[0].get('liveness')}): read it with `orca orchestration worker-read --dispatch {d}` before you free it")
     if live:
         return f"live lane {rec.get('name')} in run {rec.get('run')} (dispatch {live[0].get('dispatchId')}): leave it"
+    import sweep_husks
+    if mine:
+        trees = []
+    elif rec.get("worktree"):  # the lane's own path; its name could match another lane's tree
+        trees = [rec["worktree"]] if os.path.isdir(rec["worktree"]) else []
+    else:
+        trees = sweep_husks.lane_trees(HOME, repo, [rec.get("name") or "?"])
+    if trees:
+        return (f"lane {rec.get('name')} in run {rec.get('run')}: Orca no longer lists it, but its worktree is still at "
+                f"{trees[0]}. Read its PR, `git status` and unpushed commits before you free the claim")
     seen = ", ".join(f"{w.get('dispatchId')} {w.get('outcome')}" for w in mine) or "no worker row"
     return (f"STALE claim: lane {rec.get('name')} in run {rec.get('run')} is not live ({seen}). Free it with "
             f"`lane_close.py --run {rec.get('run')} --worktree <its worktree> --issue {issue}` (add --release-claim "

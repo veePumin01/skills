@@ -6,7 +6,9 @@ usage: leftovers.py --run <run>    this session: run it before the digest
 
 Read-only. Each line names the leftover, its size and the command or step that clears it:
   LEFT lane        a worker of the run that has not settled
-  LEFT worktree    a lane's worktree still on disk; a `kept:` line in the brief makes it KEPT, not LEFT
+  LEFT worktree    a lane's worktree still on disk; a `kept:` line in the brief makes it KEPT, not LEFT.
+                   Orca forgets old runs, so the brief's `lane=` names and the claims are looked up on disk
+                   too; a forgotten run's transcripts and its review lanes (no `lane=`) stay unseen
   LEFT transcript  a closed lane's session transcript
   LEFT claim       an `in-lane` claim on an issue, which blocks the next lane on that issue
   LEFT process     a process still running inside a lane's worktree or this session's scratch
@@ -68,25 +70,22 @@ def lane_tree(path):
         bool(path) and key(path).startswith(key(os.path.join(HOME, "orca", "workspaces")) + os.sep)
 
 
-def workers(run):
-    """Every worker row of the run, or None when Orca cannot answer: unknown is never "nothing left"."""
-    rows, cursor, seen = [], "", set()
-    while cursor not in seen:
-        seen.add(cursor)
-        cmd = [husks.ORCA, "orchestration", "worker-list", "--run", run, "--limit", "100", "--json",
-               "--environment", "local"] + (["--cursor", cursor] if cursor else [])
-        try:
-            r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
-            res = json.loads(r.stdout or "{}").get("result") or {}
-        except (OSError, ValueError, AttributeError, subprocess.TimeoutExpired):
-            return None
-        if r.returncode or not isinstance(res.get("workers"), list):
-            return None
-        rows += res["workers"]
-        cursor = res.get("nextCursor") or ""
-        if not cursor:
-            break
-    return rows
+_every = []
+
+
+def dropped(folder, seen):
+    """(worktrees of this session on disk that its run's rows do not name, True), or (some, False) when Orca could
+    not say whether another run holds one now."""
+    known = {key(p) for p in seen if p}
+    out = [p for p in husks.session_trees(HOME, folder) if key(p) not in known]
+    if not out:
+        return [], True
+    if not _every:
+        _every.append(husks.run_rows(None))  # one read for all sessions
+    if _every[0] is None:
+        return out, False
+    now = {key(w["workspace"].split("::", 1)[-1]) for w in _every[0] if w.get("workspace")}
+    return [p for p in out if key(p) not in now], True
 
 
 def processes(roots):
@@ -122,7 +121,7 @@ def check(sid, run, transcripts, scratch, own):
         print(f"LEFT {kind} {what} -> {fix}")
 
     folder = os.path.join(STATE, "sessions", sid)
-    rows = workers(run)
+    rows = husks.run_rows(run)
     if rows is None:
         print(f"UNKNOWN run {run}: Orca did not list its workers")
         return 0, 0, 1
@@ -150,6 +149,21 @@ def check(sid, run, transcripts, scratch, own):
             elif not busy:
                 working.add(path)  # closing the lane ends its own agent, so only what outlives that is reported
                 say("worktree", f"{path} {size(path)}", f"lane_close.py --run {run} --worktree {path}")
+    unknown = 0
+    forgotten, sure = dropped(folder, trees)
+    for path in forgotten:
+        trees[path] = []
+        if key(path) in keep:
+            kept += 1
+            print(f"KEPT worktree {path} {size(path)}")
+            continue
+        working.add(path)
+        if not sure:
+            unknown = 1
+            print(f"UNKNOWN worktree {path}: Orca did not say whether another run holds it")
+            continue
+        say("worktree", f"{path} {size(path)}", "Orca no longer lists its run, and it may be yours: read its PR, "
+            f"`git status` and unpushed commits, then lane_close.py --run {run} --worktree {path} --terminal <its handle>")
     tasks = {w.get("taskId") for w in rows} - held - {None}
     for t in transcripts:
         if t["task"] in tasks:
@@ -179,7 +193,7 @@ def check(sid, run, transcripts, scratch, own):
             say("state", f"{os.path.join(folder, n)} {size(os.path.join(folder, n))}", "delete it once sent or read")
     if scratch and os.path.isdir(scratch) and os.listdir(scratch):
         say("scratch", f"{scratch} {size(scratch)}", "empty it")
-    return left, kept, 0
+    return left, kept, unknown
 
 
 STATUS = ("ready-for-agent", "ready-for-human", "needs-triage", "needs-info")

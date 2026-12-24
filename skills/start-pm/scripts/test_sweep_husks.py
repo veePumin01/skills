@@ -244,6 +244,8 @@ with tempfile.TemporaryDirectory() as h:
 
 FAKE_ORCA = """#!/bin/sh
 case "$*" in
+  *"worker-list"*"run_paged"*"--cursor"*) echo '{"ok":true,"result":{"workers":[{"state":"running"}]}}';;
+  *"worker-list"*"run_paged"*) echo '{"ok":true,"result":{"workers":[{"state":"succeeded"}],"nextCursor":"2"}}';;
   *"worker-list"*"run_live"*) echo '{"ok":true,"result":{"workers":[{"state":"ready"}]}}';;
   *"worker-list"*) echo '{"ok":true,"result":{"workers":[{"state":"succeeded"}]}}';;
   *) echo '{"ok":true,"result":{}}';;
@@ -273,6 +275,15 @@ with tempfile.TemporaryDirectory() as h:
     settled = pmdir("start-pm/sessions/set11111-0000-0000-0000-000000000000", "run_done")
     running = pmdir("start-pm/sessions/run11111-0000-0000-0000-000000000000", "run_live")
     young = pmdir("start-pm/sessions/new11111-0000-0000-0000-000000000000", "run_done", age=time.time())
+    paged = pmdir("start-pm/sessions/pag11111-0000-0000-0000-000000000000", "run_paged")
+    # 2026-12-24: the brief is the only record of a lane once Orca forgets its run
+    named = pmdir("start-pm/sessions/nam11111-0000-0000-0000-000000000000", "run_done")
+    b = os.path.join(named, "brief.md")
+    open(b, "a").write(f"repo: {h}/shop\nticket: T1 show lane=old-1 state=merged\n")
+    os.utime(b, (old, old))
+    wt = os.path.join(home, "orca/workspaces/shop/old-1")
+    os.makedirs(wt)
+    open(os.path.join(wt, ".git"), "w").write(f"gitdir: {h}/shop/.git/worktrees/old-1\n")
     sweep_husks.ORCA = fake
     found = sweep_husks.pm_state(home, 7, quiet=True)
     dirs = [d for d, _, _ in found]
@@ -282,6 +293,6 @@ with tempfile.TemporaryDirectory() as h:
     rc, out = run(home, temp, "--delete-pm-state", env_extra={"ORCA_CLI_COMMAND": fake})
     check("--delete-pm-state deletes them and keeps the others",
           not os.path.exists(settled) and os.path.exists(running)
-          and os.path.exists(young) and "deleted=1" in out, out)
+          and os.path.exists(young) and os.path.exists(paged) and os.path.exists(named) and "deleted=1" in out, out)
 
 sys.exit(1 if fails else 0)

@@ -450,6 +450,11 @@ def pm_state(home, days=7, now=None, quiet=False):
             if not quiet:
                 print(f"SKIP {d} (kept: {kept[0]} is still on disk)")
             continue
+        trees = session_trees(home, d)
+        if trees:  # this folder is the only record of whose worktree that is
+            if not quiet:
+                print(f"SKIP {d} (its lane {trees[0]} is still on disk)")
+            continue
         # an `open:` line may be a pending production merge or a key rotation; `continue <brief>` needs it
         if re.search(r"(?m)^open:", read_brief(d)) and idle < 30:
             if not quiet:
@@ -479,25 +484,80 @@ def read_brief(d):
         return ""
 
 
+def run_rows(run):
+    """Every worker row of the run (None: of every run), all pages; None when Orca cannot answer."""
+    rows, cursor, seen, env = [], "", set(), dict(os.environ)
+    if not run:
+        env.pop("ORCA_TERMINAL_HANDLE", None)  # without --run, Orca narrows the list to the calling terminal's run
+    while cursor not in seen:
+        seen.add(cursor)
+        cmd = [ORCA, "orchestration", "worker-list", "--limit", "100", "--json", "--environment", "local"] + (
+            ["--run", run] if run else []) + (["--cursor", cursor] if cursor else [])
+        try:
+            r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                               timeout=60, env=env)
+            j = json.loads(r.stdout or "{}")
+        except (OSError, ValueError, subprocess.TimeoutExpired):
+            return None
+        res = j.get("result") if isinstance(j, dict) and j.get("ok") is True else None
+        if r.returncode or not isinstance(res, dict) or not isinstance(res.get("workers"), list):
+            return None
+        if not run and (res.get("scope") or {}).get("source", "all") != "all":
+            return None
+        rows += res["workers"]
+        cursor = res.get("nextCursor") or ""
+        if not cursor:
+            break
+    return rows
+
+
+def lane_trees(home, repo, names):
+    """The repo's linked worktrees on disk under Orca's workspaces that carry one of these lane names."""
+    real = lambda p: os.path.normcase(os.path.realpath(p))  # noqa: E731
+
+    def gitdir(path):
+        try:
+            link = open(os.path.join(path, ".git"), encoding="utf-8").read().split("gitdir:", 1)[-1].strip()
+        except OSError:
+            return ""
+        return real(os.path.join(path, link))
+
+    git = os.path.dirname(gitdir(repo)) if os.path.isfile(os.path.join(repo, ".git")) else \
+        real(os.path.join(repo, ".git", "worktrees"))
+    return [p for n in sorted(set(names)) for p in glob.glob(os.path.join(home, "orca/workspaces/*", glob.escape(n)))
+            if git and os.path.dirname(gitdir(p)) == git]
+
+
+def session_trees(home, folder):
+    """Worktrees on disk that a session's ticket lines or its run's claims name. Orca forgets old runs, so its
+    rows alone never prove a lane gone."""
+    text = read_brief(folder)
+    try:
+        text += "\n" + open(os.path.join(folder, "done.md"), encoding="utf-8", errors="replace").read()
+    except OSError:
+        pass
+    repo = re.search(r"(?m)^repo:\s*(.+?)\s*$", text)
+    out = lane_trees(home, repo.group(1), re.findall(r"(?m)^ticket:.*?\blane=([\w.-]+)", text)) if repo else []
+    runs = set(re.findall(r"(?m)^run:\s*(\S+)", text))
+    for f in glob.glob(os.path.join(home, ".local/state/start-pm/claims/*.json")):
+        try:
+            c = json.load(open(f, encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if c.get("run") in runs and c.get("worktree") and os.path.isdir(c["worktree"]):
+            out.append(c["worktree"])  # Orca may have named it `<lane>-2`
+    return sorted({os.path.realpath(p) for p in out})
+
+
 def open_workers(d):
     """(run id, how many of its workers are not settled): Orca's worker-list is the record. The count is None
     when the brief names no `run:` line or Orca cannot answer, which closes nothing (fail closed)."""
     m = re.search(r"(?m)^run:\s*(\S+)", read_brief(d))
     if not m:
         return None, None
-    try:
-        r = subprocess.run([ORCA, "orchestration", "worker-list", "--run", m.group(1), "--json",
-                            "--environment", "local"],
-                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
-        j = json.loads(r.stdout or "{}")
-    except (OSError, ValueError, subprocess.TimeoutExpired):
-        return m.group(1), None
-    if r.returncode or not isinstance(j, dict) or j.get("ok") is not True:
-        return m.group(1), None
-    res = j.get("result")
-    ws = res.get("workers") if isinstance(res, dict) else None
+    ws = run_rows(m.group(1))
     # an empty list for a run the session used is "unknown", never "all closed"
-    if not isinstance(ws, list) or not ws:
+    if not ws:
         return m.group(1), None
     return m.group(1), sum((w.get("state") or w.get("dispatchStatus")) not in DONE_STATES
                            for w in ws if isinstance(w, dict))
