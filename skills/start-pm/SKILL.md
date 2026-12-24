@@ -101,7 +101,10 @@ ask first, with the map's interview skill. Look facts up; ask only for decisions
 each with your recommended answer.
 
 Cut the work into tickets that can each be checked alone. One lane is the default; add lanes when tickets
-share no files, fixtures or lockfile, up to 4 live. Chain the rest.
+share no files, fixtures or lockfile, up to 4 live. Tickets that wait on each other gain nothing from
+lanes of their own: a chain of small ones usually goes to one lane, in order, as one ticket with a commit
+each. Split a chain when a part is large, or needs its own review or an earlier merge; the next lane then
+starts from the merged base.
 
 Each ticket runs in a session of its own, so two or more tickets are what the map calls a multi-session
 build, and one ticket is its same-session branch. The map's main flow for that case is the default;
@@ -207,7 +210,8 @@ operator says yes to each. Check that `gh pr view --json baseRefName` names your
 `gh pr view --json state,baseRefName` shows MERGED on your base. After a rebase, compare
 `git diff <base>..<head> | git patch-id --stable` before and after: equal keeps the review; different
 needs `verify.py` again and a review of what changed. Tell running lanes that share files to rebase.
-After the wave's last merge, a run on the merged base is optional (`references/tests.md`).
+After the wave's last merge, a look at the finished feature on the merged base is worth its few minutes;
+any test run there is optional (`references/tests.md`).
 
 PR bodies follow the map's skill. No commit or PR carries `Co-Authored-By` or `Generated with`.
 

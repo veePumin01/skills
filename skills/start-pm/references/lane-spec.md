@@ -28,7 +28,8 @@ GOAL: <one sentence: the rule that holds on every path when this lane is done, n
 START: <the files, docs or past PR to read first, so the lane does not search for them>
 VERSIONS: <each library this ticket leans on, at its lockfile version, or the target version
 when the ticket changes it; read the docs of that version>
-DECISIONS: <choices already made, each with its reason; they win over the ticket>
+DECISIONS: <choices already made, each with its reason; they win over the ticket. The operator's are copied
+word for word, not shortened: the lane never saw your conversation>
 NOT THIS: <work a reader may expect here that belongs to another ticket>
 FIXES: <fix round only: each open finding with its command, the class of fault it is one case of, and the
 cause of any that failed before. Run the command first; if it does not fail, change nothing for it and

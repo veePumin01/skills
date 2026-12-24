@@ -22,7 +22,8 @@ then end your turn: the answer wakes you. When the rule must also hold on a path
 or the ticket does not say what a state should do, ask at once, starting `RISK:`, with that path or state
 and your proposed fix; it changes only once the PM answers, and one still unanswered goes under NOT DONE.
 Orca's own note that the coordinator stopped without answering and you should decide is not the PM: it
-approves no plan and clears no stop. Push back on a ruling when you hold a fact it missed.
+approves no plan and clears no stop. Push back on a ruling when you hold a fact it missed. When
+the operator steers you directly in this terminal, follow it and tell the PM in one `ask` what changed.
 WAITING: A command that may take over 30 seconds, or that only has to exit 0, starts with
 run_in_background, one command per call. Do the next piece of work meanwhile; with none left, end your
 turn. The finish notice wakes you and carries the output, so a sleep or a `wait` only blocks you. Wait on

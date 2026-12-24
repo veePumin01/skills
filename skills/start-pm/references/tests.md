@@ -42,7 +42,11 @@ tests, or a finding needs it.
 
 ## After the wave
 
-Optional, once, in the background. The full suite, or the tickets' `CHECK` commands on the merged base, is
+Faults hide where the pieces meet: each ticket passed alone, and the feature is not switched on. When the
+wave built one feature from several tickets, have one subagent open the running app on the merged base and walk
+the path a user takes, once, from the real entry point. Skip it when nothing a user or caller reaches changed.
+
+A test run is optional too, once, in the background. The full suite, or the tickets' `CHECK` commands on the merged base, is
 worth its time when tickets touched the same behaviour, or the wave held something that naming tests cannot
 see: a migration or stored data, a schema or shared fixture, a dependency bump, router or build wiring, a
 deleted route, or an integration branch going into its base. When you leave it out, the digest says so in one
