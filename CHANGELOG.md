@@ -4,6 +4,9 @@ Newest first, one line per PR.
 
 ## 2026-12-24
 
+- Fewer lanes that only wait: a chain of small tickets usually goes to one lane, in order. After a wave that built one
+  feature, someone walks the user's path once on the merged base. The operator's decisions reach a spec word for word,
+  and a lane the operator steers directly tells the PM.
 - Tests are optional and the PM's call, per ticket: writing them, running them, and the run on the merged base. e2e is
   off unless a `CHECK` names it, and a missing test is a NOTE that sends nothing back. Any step may be
   left out; what stays fixed is the six stops, the start question, and saying what was not tested.
