@@ -49,14 +49,12 @@ FINISH: Commit on your branch, rebase onto the base once, push and open a ready 
 <and `--label <the labels references/tracker.md gives this PR>`>; the PM merges.
 ```
 
-The report's labels carry the reading order: `RESULT:` says whether to read on, `EVIDENCE:` whether to believe it,
-`DANGER:` how carefully to merge, and it is what the PR template's danger part repeats. A two-way door can be
+The PR template's danger part repeats the report's `DANGER:` line. A two-way door can be
 undone by a revert; a one-way door cannot (data, a message sent, a published contract).
 
 A `CHECK` is for a criterion whose failure would cost something; the lane answers the others in a sentence.
-The cheapest one that would show the change wrong is enough: when a user can see the change, that is often
-one look at the running page or one call to the endpoint. Leave e2e out unless you want it. A lockfile a
-lane changes is always in its SCOPE. Replacing something removes the old one with its callers, tests and docs; a `CHECK` can prove it gone (`git grep '<old key>'` -> exit=1).
+The cheapest one that would show the change wrong is enough (`references/tests.md`). A lockfile a lane
+changes is always in its SCOPE. Replacing something removes the old one with its callers, tests and docs; a `CHECK` can prove it gone (`git grep '<old key>'` -> exit=1).
 
 ## Plan checkpoint
 

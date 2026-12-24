@@ -1,7 +1,7 @@
 # Companion skills
 
-Each step's method belongs to a skill that start-pm neither ships nor restates. This page names no such
-skill: it says where to find today's, so an upstream change reaches you without an edit here.
+Each step's method belongs to a skill that start-pm neither ships nor restates. This page
+says where to find today's.
 
 ## Choosing one
 
@@ -14,8 +14,7 @@ took and skipped, so write it after reading the map.
 - **The repo's own skill** for a step comes first.
 - **Read a skill's SKILL.md before you rely on it.** What it says today beats the map, this kit and your
   memory.
-- **The map is not the whole shelf.** It leaves out the skills its author is still trying and the small ones
-  for a single job. When the work is something the map has no step for, or its step fits poorly, print
+- **The map is not the whole shelf.** It leaves out new and single-job skills. When the work is something the map has no step for, or its step fits poorly, print
   every skill with its description and read the one that matches:
   `npx -y skills add mattpocock/skills --list`. It installs nothing.
 - **Named in the map or the list but not installed**: `npx -y skills add mattpocock/skills --skill <name> -g -y`.

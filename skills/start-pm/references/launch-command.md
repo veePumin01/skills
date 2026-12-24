@@ -34,6 +34,12 @@ it must also do, which you ask about or see in the shortcut's text, never by pri
   lane lines only: in `~/.claude/settings.json` it would refuse your own prompts as well. Needs Claude
   Code 2.1.319.
 
+## Switching a running lane's model
+
+When the operator asks for it: type `/model <id>` in the lane's terminal and answer `1` (an empty Enter does
+nothing). It keeps its context. This also saves `model` in `~/.claude/settings.json` as the default of every
+new session, so note that key before and put it back at once.
+
 ## Per session
 
 Ask in the same `AskUserQuestion` call as the start question, until all three are answered, in the
