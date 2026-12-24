@@ -1,8 +1,8 @@
 # Changelog
 
-Newest first, one line per PR.
+Newest first, one line per PR. Each version is a [release](https://github.com/veePumin01/skills/releases).
 
-## 2026-12-24
+## 1.2.0 - 2026-12-24
 
 - Fewer lanes that only wait: a chain of small tickets usually goes to one lane, in order. After a wave that built one
   feature, someone walks the user's path once on the merged base. The operator's decisions reach a spec word for word,
@@ -35,7 +35,7 @@ Newest first, one line per PR.
   `mobile-native`. Run it again to get the new ones, then remove the old ones:
   `npx -y skills remove nuxt nuxt-i18n pinia nitro reka-ui vue-debug-guides better-accessibility better-layout mobile-native -g -y`
 
-## 2026-12-23
+## 1.1.0 - 2026-12-23
 
 - `companions.py --stack` adds 23 more Go skills, 72 skills in all. They stay hidden until Claude touches a `.go` file.
   Run it again to get them.
@@ -46,7 +46,7 @@ Newest first, one line per PR.
   `skills_fresh.py` reports when one of them changes.
 - `companions.md` says how a lane uses a stack skill, and which browser tool checks a page.
 
-## 2026-12-22
+## 1.0.0 - 2026-12-22
 
 - `AGENTS.md` and `docs/agents/` tell agents where issues, triage labels and domain docs live.
 - Windows: a live lane is no longer called a stale claim, the current session's state folder is never swept, and
