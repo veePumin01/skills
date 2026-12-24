@@ -80,7 +80,8 @@ too. Everything else is your call, closing your own merged lanes included.
   rules: <a line every spec carries: a repo rule, a known red test and its base sha>
   kept: <worktree> <why it stays open>
   ```
-  These keys only. `ok:` lines only grow: one approval each, under 120 characters.
+  These keys only. `ok:` lines only grow: one approval each, under 120 characters. Write a line in the
+  same command as the step it records: each extra call rereads your whole context.
 - **Note or scratch**: of every file you write, ask whether losing it to a restart would cost you. A
   **note** would: it lives beside the brief (`done.md`, a waiting spec, an undo list the brief names).
   **Scratch** would not: shots, logs, clones, drafts and probes go in your scratchpad, where the
@@ -152,8 +153,9 @@ The wave needs a run, its id on the brief's `run:` line:
 Write the spec from `references/lane-spec.md`, then start it with `scripts/dispatch.py`. One ticket per
 lane; Builder, Reviewer and Risk reviewer are separate lanes; `references/review.md` says when a
 subagent reviews instead. Lanes of show and ask tickets, reviewers too, start with `--keep-open`, so a
-fix or re-review returns to the lane that knows the code. Then end the turn: Orca wakes you for a
-question, a finish and a lane that went silent.
+fix or re-review returns to the lane that knows the code. When the plan, repo or spec style is new, take
+one ticket to merged before you fill the other lanes: a flaw in the spec then costs one lane. Then end
+the turn: Orca wakes you for a question, a finish and a lane that went silent.
 
 **One reader for the mail.** On a wake, run `scripts/messages.py --run <run>` in place of the `check` the
 wake names, until it prints `none`, and answer every message. A read hands each message out once,
@@ -162,9 +164,9 @@ so a second reader, or output you did not look at, loses it;
 Outside an Orca terminal nothing wakes you: keep one
 `messages.py --run <run> --wait --timeout-ms 1800000` in the background, as the only reader.
 
-**Close each turn with the board** while lanes are live, or when a ticket landed or blocked: running,
-waiting on the operator (each with your recommendation), next. At most 8 lines, from the brief, so they
-never have to ask what is open.
+**Show the board when it changed**: a ticket landed or blocked, something waits on the operator, or they
+ask. Running, waiting on them (each with your recommendation), next: at most 8 lines, from the brief. Any
+other wake ends in one line.
 
 **Talk like a manager with a team**, with no limit on rounds. Answer a lane's question, idea or pushback
 with the decision and its reason: `orca orchestration reply --id <message>`. Write first when a decision
@@ -192,6 +194,11 @@ at the sha you will merge. Ask the lane for a missing or stale line; if it canno
 reruns the check. A test weakened beyond the ticket blocks the merge.
 
 Then the ticket's review: `references/review.md`.
+
+**Check each fact once.** A reviewer's read of the diff, and its runs or CI's at the merge sha, count as
+yours: repeat one only for a doubt you can name. After a small fix, ask for what it touched; the full set
+runs once, at the sha you merge. Lint, typecheck and unit tests need one run by someone other than the
+builder.
 
 **Stop the loop by cause.** Only a Critical or Required finding sends a fix back, and it goes back as
 the class of fault, not the one line (`FIXES:` in `references/lane-spec.md`). Pause when the same

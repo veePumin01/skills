@@ -34,6 +34,14 @@ it must also do, which you ask about or see in the shortcut's text, never by pri
   lane lines only: in `~/.claude/settings.json` it would refuse your own prompts as well. Needs Claude
   Code 2.1.319.
 
+## When a lane compacts
+
+Every call rereads the lane's whole context, and `ollama launch` lets a 1M model fill nearly all of it.
+So `dispatch.py` starts a lane whose `--model` is not a Claude one at the operator's own auto-compact
+window: the number they saved for the model you run on, else 400k, which is Claude Code's `auto`. It sets
+the variable for that lane only, and their settings stay as they are. For another size, write
+`CLAUDE_CODE_AUTO_COMPACT_WINDOW=<tokens>` in the launch line; it wins, and over `--autocompact` too.
+
 ## Switching a running lane's model
 
 When the operator asks for it: type `/model <id>` in the lane's terminal and answer `1` (an empty Enter does

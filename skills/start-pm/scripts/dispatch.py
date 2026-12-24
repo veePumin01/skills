@@ -43,7 +43,7 @@ cannot read such a line for certain, and asks for permission even in bypass mode
 refused at once. The spec sent is the PM's file plus every rule of `lane-rules.md` it does not
 write itself; `STOPS:` always goes along.
 """
-import argparse, json, os, re, shutil, subprocess, sys, tempfile
+import argparse, glob, json, os, re, shutil, subprocess, sys, tempfile
 
 for _s in (sys.stdout, sys.stderr):  # a cp1252 console must not crash on a non-ASCII path
     try:
@@ -317,6 +317,42 @@ def launch_line(job):
              f"models and write them there; away, write the machine file's: {GUIDE} (Per session)")
 
 
+CLAUDE_MODEL = re.compile(r"claude|opus|sonnet|haiku|fable", re.I)
+WINDOW = "CLAUDE_CODE_AUTO_COMPACT_WINDOW"
+AUTO = 400_000  # what Claude Code's `auto` means on a 1M Claude model, its docs 2026-12; no file states it
+
+
+def operator_window():
+    """The auto-compact window the operator chose for the model this session runs on."""
+    base = os.environ.get("CLAUDE_CONFIG_DIR") or os.path.join(HOME, ".claude")
+    try:
+        with open(os.path.join(base, "settings.json"), encoding="utf-8") as f:
+            data = json.load(f)
+        size = data.get("autoCompactWindow")
+        sid = os.environ.get("CLAUDE_CODE_SESSION_ID")
+        for path in glob.glob(os.path.join(base, "projects", "*", sid + ".jsonl")) if sid else ():
+            with open(path, encoding="utf-8", errors="replace") as f:
+                models = re.findall(r'"model":"([^"<]+)"', f.read())
+            entry = (data.get("modelSettings") or {}).get(models[-1] if models else "") or {}
+            size = entry.get("autoCompactWindow", size)
+        return int(size)
+    except (OSError, ValueError, TypeError, AttributeError):
+        return AUTO
+
+
+def with_window(line):
+    """A lane on another provider's model compacts where the operator's own sessions do. `ollama launch`
+    gives such a model 1M unless the variable is already set, and every call rereads the whole context."""
+    model = re.search(r"--model[= ]+['\"]?([^\s'\"]+)", line)
+    if WINDOW in line or not model or CLAUDE_MODEL.search(model.group(1)):
+        return line
+    if sys.platform == "win32":  # the terminal may be PowerShell, cmd or bash: no one prefix fits
+        sys.stderr.write(f"dispatch: note: set {WINDOW}={operator_window()} in the shortcut; "
+                         "see references/windows.md\n")
+        return line
+    return f"export {WINDOW}={operator_window()}; {line}"
+
+
 def warn_settings(line):
     if "--settings" not in line or "lane-settings.json" not in line:
         sys.stderr.write("dispatch: warning: the launch line has no `--settings <skill>/lane-settings.json`; "
@@ -427,7 +463,7 @@ if a.retry_of:
     wt = os.path.abspath(a.worktree)
     if not os.path.isdir(wt):
         sys.exit(f"dispatch: --retry-of worktree {wt} is not a directory; a retry opens a terminal there")
-    launch = launch_line(a.job)
+    launch = with_window(launch_line(a.job))
     warn_settings(launch)
     keep = ["--keep-open"] if a.keep_open else []
     if a.dry_run:
@@ -458,7 +494,7 @@ missing = [f for f in ("--name", "--repo", "--base", "--title", "--spec-file")
            if not getattr(a, f[2:].replace("-", "_"))]
 if missing:
     sys.exit(f"dispatch: {', '.join(missing)} is required to start a lane; a retry uses --retry-of")
-launch = launch_line(a.job)
+launch = with_window(launch_line(a.job))
 warn_settings(launch)
 keep = ["--keep-open"] if a.keep_open else []
 base = a.base.removeprefix("origin/")
