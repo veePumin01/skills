@@ -1,5 +1,6 @@
 BAR: True of every ticket, beside its CHECK lines: the changed behaviour was run, not only compiled; empty,
-wrong and failing inputs are handled; the ticket's rule was checked on every path: you searched for each
+wrong and failing inputs are handled; the test of a new guard was seen to fail with the guard taken
+out; the ticket's rule was checked on every path: you searched for each
 place that reads, writes, copies, logs or exports what it governs, and each test that asserts the old
 behaviour, and each one is covered by your change or named to the PM; no debug output, dead code or
 commented-out block is left; docs that describe the changed behaviour say the new one; nothing outside

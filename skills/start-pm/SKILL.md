@@ -65,7 +65,7 @@ too. Everything else is your call, closing your own merged lanes included.
   launch.review: <this session's pick>
   launch.review.risk: <this session's pick>
   merge: <standing|ask>
-  ticket: <id> <ship|show|ask> lane=<name> sha=<verified sha> fixes=<n> state=<where it stands>
+  ticket: <id> <ship|show|ask> lane=<name> sha=<verified sha> fixes=<n>(<causes>) state=<where it stands>
   ok: <what the operator approved> <date>
   open: <a decision, follow-up or key rotation still waiting, and on whom>
   note: <a ruling you made> - <why>
@@ -174,9 +174,13 @@ reruns the check. A test weakened beyond the ticket blocks the merge.
 
 Then the ticket's review: `references/review.md`.
 
-**Stop the loop by cause.** Only a Critical or Required finding sends a fix back. When the same finding
-fails its second fix, stop: write the cause as a `note:`, then choose a fresh lane with a better spec, a
-smaller ticket or a question to the operator.
+**Stop the loop by cause.** Only a Critical or Required finding sends a fix back, and it goes back as the
+class of fault, not the one line (`FIXES:` in `references/lane-spec.md`). Pause when the same finding
+fails its second fix, or when a re-review finds a fault the fix itself made: most later rounds start
+there. Write the cause as a `note:`, then choose: restore the base behaviour and take a smaller ticket, a
+fresh lane with a better spec, a question to the operator, or one more round when you can say why it is
+the last. Keep each round's cause in `fixes=`, such as `fixes=2(edge,fix-made)`: `edge` (a missed caller,
+state or input), `fix-made`, `docs`, `test`, `spec`.
 
 **Learn in the same turn.** A miss that cost a fix round or a red base becomes a `rules:` line at once,
 so the next spec carries it; a `note:` reaches no lane.

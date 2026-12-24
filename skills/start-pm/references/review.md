@@ -44,7 +44,8 @@ An agent with no Skill tool opens the skill's SKILL.md under `~/.agents/skills/`
 
 ## Closing
 
-- **Critical**, or a fix that adds logic: a re-review of the fix diff only.
+- **Critical**, or a fix that adds logic: a re-review of the fix diff only. It marks a fault the fix
+  itself brought `fix-made`, the sign to pause the loop (SKILL.md § 4).
 - **Required**: closes on the lane's evidence for that finding.
 - **NOTE**: never sends a fix back. It becomes an `open:` line or a line in the digest.
 - A builder may dispute a finding with a run; carry it to the reviewer, or to a new review lane
