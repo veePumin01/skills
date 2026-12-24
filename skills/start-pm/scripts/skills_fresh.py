@@ -16,8 +16,9 @@ HOME = os.path.expanduser("~")
 SOURCES = ("veePumin01/skills", "mattpocock/skills", "stablyai/orca")
 # companions.py --stack: checked when installed, with no NEW line, since the list is short on purpose.
 # ui.nuxt.com is missing: the lock keeps no GitHub hash for a skill served by a website.
-STACK = ("harlan-zw/nuxt-seo", "onmax/nuxt-skills", "vuejs-ai/skills", "coreyhaines31/marketingskills",
-         "amElnagdy/guard-skills", "jakubkrehel/skills", "emilkowalski/skills",
+STACK = ("harlan-zw/nuxt-seo", "vuejs-ai/skills", "coreyhaines31/marketingskills", "amElnagdy/guard-skills",
+         "cloudflare/security-audit-skill", "cursor/plugins", "trailofbits/skills", "supabase/agent-skills",
+         "cloudflare/skills",
          "Illyism/seo-skills", "samber/cc-skills-golang", "docker/skills", "ueberdosis/tiptap",
          "greensock/gsap-skills", "microsoft/playwright-cli", "phuryn/product-engineering")
 

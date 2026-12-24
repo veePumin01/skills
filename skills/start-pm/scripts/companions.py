@@ -2,7 +2,7 @@
 """Install the companions start-pm works with, each from its own upstream: python3 companions.py [--stack] [--dry-run]
 
 Matt Pocock's skills, Orca's two skills for lanes, and the caveman and ponytail plugins of Claude Code.
---stack adds a set for web projects on Nuxt and Go. An installed skill puts its description in every
+--stack adds a set for web projects on Nuxt and Go, and the MCP servers of Nuxt and Nuxt UI. An installed skill puts its description in every
 session, unless it sets `paths`: then it waits for a matching file. docs/updating.md says which to add.
 Safe to run again. A failed step does not stop the others; any failure exits 1.
 """
@@ -21,12 +21,13 @@ STEPS = (
 STACK = tuple((*SKILLS, source, *(x for name in names for x in ("--skill", name)), "-g", "-y") for source, names in (
     ("https://ui.nuxt.com", ("nuxt-ui",)),  # the site's own copy: cloning nuxt/ui runs past a minute
     ("harlan-zw/nuxt-seo", ("nuxtjs-seo",)),
-    # No longer maintained. Its `nuxt` and `nitro` teach Nuxt 5: README.md says what differs on Nuxt 4.
-    ("onmax/nuxt-skills", ("nuxt", "nuxt-i18n", "pinia", "nitro", "reka-ui", "vitest")),
-    ("vuejs-ai/skills", ("vue-best-practices", "vue-debug-guides")),  # the maintained original of onmax's copies
+    ("vuejs-ai/skills", ("vue-best-practices",)),
     ("amElnagdy/guard-skills", ("test-guard",)),
-    ("jakubkrehel/skills", ("better-accessibility", "better-layout")),
-    ("emilkowalski/skills", ("mobile-native",)),
+    ("cloudflare/security-audit-skill", ("security-audit",)),
+    ("cursor/plugins", ("blast-radius",)),
+    ("trailofbits/skills", ("variant-analysis",)),
+    ("supabase/agent-skills", ("supabase-postgres-best-practices",)),
+    ("cloudflare/skills", ("cloudflare",)),
     ("coreyhaines31/marketingskills", ("seo-audit", "schema", "ai-seo")),
     ("Illyism/seo-skills", ("domain-migration",)),
     # golang-how-to picks among the rest, which set `paths` and stay out of sessions that touch no .go file.
@@ -49,13 +50,24 @@ STACK = tuple((*SKILLS, source, *(x for name in names for x in ("--skill", name)
     ("microsoft/playwright-cli", ("playwright-cli",)),
     ("phuryn/product-engineering", ("saas-authorization", "transactional-email")),
 ))
+# Current docs from the makers, for every Nuxt version, in place of a skill that ages.
+MCP = (("nuxt-remote", "https://nuxt.com/mcp"), ("nuxt-ui-remote", "https://ui.nuxt.com/mcp"))
+
+
+def has_mcp(name):
+    exe = shutil.which("claude")
+    return bool(exe) and not subprocess.run([exe, "mcp", "get", name], capture_output=True).returncode
 
 
 def main(dry_run=False, stack=False):
     failed = []
-    for step in STEPS + (STACK if stack else ()):
+    mcp = tuple(("claude", "mcp", "add", "--transport", "http", "-s", "user", *server) for server in MCP)
+    for step in STEPS + (STACK + mcp if stack else ()):
         print("$ " + " ".join(step), flush=True)
         if dry_run:
+            continue
+        if step in mcp and has_mcp(step[-2]):  # `mcp add` fails on a name it already has
+            print(f"{step[-2]} is already there")
             continue
         exe = shutil.which(step[0])  # finds npx.cmd on Windows
         if not exe or subprocess.run([exe, *step[1:]]).returncode:
