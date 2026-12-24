@@ -153,8 +153,9 @@ The wave needs a run, its id on the brief's `run:` line:
 Write the spec from `references/lane-spec.md`, then start it with `scripts/dispatch.py`. One ticket per
 lane; Builder, Reviewer and Risk reviewer are separate lanes; `references/review.md` says when a
 subagent reviews instead. Lanes of show and ask tickets, reviewers too, start with `--keep-open`, so a
-fix or re-review returns to the lane that knows the code. Then end the turn: Orca wakes you for a
-question, a finish and a lane that went silent.
+fix or re-review returns to the lane that knows the code. When the plan, repo or spec style is new, take
+one ticket to merged before you fill the other lanes: a flaw in the spec then costs one lane. Then end
+the turn: Orca wakes you for a question, a finish and a lane that went silent.
 
 **One reader for the mail.** On a wake, run `scripts/messages.py --run <run>` in place of the `check` the
 wake names, until it prints `none`, and answer every message. A read hands each message out once,

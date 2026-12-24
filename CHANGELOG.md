@@ -9,6 +9,9 @@ Newest first, one line per PR. Each version is a [release](https://github.com/ve
   lane only; `CLAUDE_CODE_AUTO_COMPACT_WINDOW` in a launch line wins. On Windows, put it in the shortcut.
 - Fewer repeats, each still the PM's choice: a diff or a test run already checked by a reviewer or CI at the merge sha is
   not repeated without a doubt, the board shows only when it changed, and a brief line is written with the step it records.
+- Fewer loops, also by default: on a new plan one ticket goes to merged before the other lanes start, an edge case that no
+  real use reaches is a note and not a fix (money, access and personal data exempt), and a script that runs once is
+  proven by a trial run.
 - A review of money, access or personal data starts from a generated table of places, states and actions, by default.
 
 ## 1.5.0 - 2026-12-24

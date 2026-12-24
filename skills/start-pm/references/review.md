@@ -43,6 +43,8 @@ An agent with no Skill tool opens the skill's SKILL.md under `~/.agents/skills/`
 
 - **Critical**: loses data, money or access, or breaks production. **Required**: the ticket is not met,
   or behaviour is wrong. Both need a run that shows it.
+- **Reach**: before an edge case sends a fix back, name who meets it and how. One that no real use reaches
+  is a NOTE, and an issue if it is worth keeping. Money, access and personal data are exempt.
 - **NOTE**: anything else worth saying, at `file:line`. A defect the base already had is a NOTE marked
   `base`.
 - **NOT CHECKED** is a gap, never a pass: send it to a subagent, or name it in the digest. An UNPROVEN
@@ -50,6 +52,9 @@ An agent with no Skill tool opens the skill's SKILL.md under `~/.agents/skills/`
 - A missing test is a NOTE, unless the spec asked for one. The wrong behaviour it would
   have caught is the finding.
 - Style with no repo rule behind it is left out. "No findings" is a good review.
+
+A script that runs once is proven by a run on throwaway or copied data, not by review rounds: read its output,
+fix what failed, and review it once only where a mistake loses data or leaks a secret.
 
 ## Closing
 
