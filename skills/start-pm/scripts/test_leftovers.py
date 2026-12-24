@@ -152,7 +152,7 @@ with tempfile.TemporaryDirectory() as tmp:
     os.remove(os.path.join(state, "claims", "shop-7.json"))
 
     # 2026-12-24: Orca had dropped two old runs, so their worktrees went unseen and a live claim read as LEFT
-    old = os.path.join(root, "old-1")
+    old = os.path.realpath(os.path.join(root, "old-1"))  # one separator on Windows, as the report prints it
     os.makedirs(old)
     open(os.path.join(old, ".git"), "w").write(f"gitdir: {repo}/.git/worktrees/old-1\n")
     own = os.path.join(state, "sessions", "quiet", "brief.md")
