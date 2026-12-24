@@ -1,7 +1,8 @@
 # Proof by kind of ticket
 
-Paste each section that matches into the review spec's `PROOF:` line, and into the builder's `CHECK` lines
-where a command can show it. Most tickets match none or one; the `BAR:` line already covers every ticket.
+A menu, not a list to complete: paste the lines this ticket needs into the review spec's `PROOF:` line, or
+into the builder's `CHECK` lines where a command can show it. Most tickets need none; the
+`BAR:` line already covers every ticket.
 
 When a ticket is mostly about one of these, its `START:` line also gives the full checklist, always current:
 `https://raw.githubusercontent.com/addyosmani/agent-skills/main/references/<name>-checklist.md`, with
