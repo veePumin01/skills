@@ -10,6 +10,8 @@ Newest first, one line per PR.
   `tracker.md`. A lane Orca cannot see is no longer called STALE, a failed mail read no longer prints `none`,
   `--help` on `trim_brief.py` and `companions.py` changes nothing, and `verify.py` reads `Makefile`, names with spaces
   and Thai names in SCOPE.
+- Fewer repeated fix rounds: a finding goes back as its class of fault, a lane sees a new guard's test fail without the guard,
+  the PM pauses when a fix brings its own fault, and `fixes=` records the cause of each round.
 - `companions.py --stack` now holds 68 skills and adds the MCP servers of Nuxt and Nuxt UI. New: `security-audit`,
   `blast-radius`, `variant-analysis`, `supabase-postgres-best-practices`, `cloudflare`. Out: the six from
   `onmax/nuxt-skills`, which its author discontinued (`vitest` now comes from `antfu/skills`), and `vue-debug-guides`, `better-accessibility`, `better-layout`,

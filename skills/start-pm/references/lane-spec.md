@@ -28,15 +28,18 @@ GOAL: <one sentence: the rule that holds on every path when this lane is done, n
 START: <the files, docs or past PR to read first, so the lane does not search for them>
 DECISIONS: <choices already made, each with its reason; they win over the ticket>
 NOT THIS: <work a reader may expect here that belongs to another ticket>
-FIXES: <fix round only: each open finding with its command, and the cause of any that failed
-before. Run the command first; if it does not fail, change nothing for it and report the output>
+FIXES: <fix round only: each open finding with its command, the class of fault it is one case of, and the
+cause of any that failed before. Run the command first; if it does not fail, change nothing for it and
+report the output. If it does, search for the other cases of that class: fix those inside SCOPE in this
+round, and send the PM each one outside it as a `RISK:`>
 CHECKPOINT: plan        <- ask tickets only, with § Plan checkpoint copied in
 TEST: <new|run|none>    <- references/tests.md; on new, the CHECK lines are the agreed test seams
 STEPS: Call the Skill tool: <a skill you chose for this ticket; one line each, in order>
 RULES: <the brief's rules: lines>
 CHECK: <command> -> <the printed line that proves one criterion>
 SCOPE:
-<each file or directory this lane owns, one per line; a directory ends in />
+<each file or directory this lane owns, one per line; a directory ends in /;
+a name with a space, or a bare one such as `LICENSE`, goes in backticks>
 
 FINISH: Commit on your branch, rebase onto the base once, push and open a ready PR with `--base <base>`
 <with `Closes #<n>` or `Part of #<n>` in its body, when the ticket is an issue>
