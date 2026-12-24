@@ -62,12 +62,27 @@ Copy this into an ask ticket's spec:
 
 ```
 Read the ticket and the code it touches. Before any edit, send `orca orchestration ask --question` with
-the five lines below, then end your turn. Start on APPROVE. On REVISE, change the plan or argue your case
+the lines below, then end your turn. Start on APPROVE. On REVISE, change the plan or argue your case
 with evidence, and send it again, for as many rounds as it takes.
 PLAN: <the approach, at most five lines>
 TOUCHES: <what you expect to touch>
 PATHS: <each place that reads, writes, copies, logs or exports what this ticket governs, and each test that
 asserts the old behaviour> - <covered | needs the PM, and why>; found with <the search you ran>
+STATES: <each state the rule must hold in: another user, closed, zero, empty, late, repeated, failed, and
+those only this code has> - <what happens then>
 RISKS: <what could break> - <the fact that makes it safe> - <how you checked that fact>
 QUESTIONS: <what the ticket leaves open, or none>
 ```
+
+Try to break the plan before you approve it. By default a fresh subagent does that, with the ticket, the plan
+and the lane's worktree as its folder:
+
+```
+Read only. Find what this plan gets wrong: a place PATHS leaves out or wrongly calls covered, a state
+STATES leaves out, an assumption the code contradicts. Check each against the code, not the plan's word.
+Report each as <file:line> <what goes wrong, for whom>, or "nothing found" and what you checked.
+```
+
+Rule on each finding: one that holds goes back in `REVISE`, one you reject gets a `note:`. After a `REVISE`,
+test only what changed. When a plan touches a file or two, you may read the code behind PATHS and STATES
+yourself instead. The `APPROVE` says what was checked.

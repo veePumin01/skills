@@ -153,7 +153,8 @@ with the decision and its reason: `orca orchestration reply --id <message>`. Wri
 changes or another lane learned something it needs: `orca orchestration send --to dispatch:<id>`, with
 `--interrupt` only when what it does now is wrong, and only to a running lane: to a finished one it
 starts follow-up work. When a round brings nothing new, decide. A plan gets
-`APPROVE` or `REVISE: <change>`.
+`APPROVE` or `REVISE: <change>`, after someone tried to break it (`references/lane-spec.md`, § Plan
+checkpoint).
 
 **Another PM on this repo** hears from you before a release, a merge freeze or a heavy run, and when it
 ends: `orca orchestration send --to run:<id> --type question` with what you hold, which paths and what

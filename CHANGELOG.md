@@ -6,6 +6,9 @@ Newest first, one line per PR.
 
 - `companions.py --stack` drops seven Go library skills, 61 skills in all. To remove them:
   `npx -y skills remove golang-graphql golang-google-wire golang-uber-dig golang-uber-fx golang-samber-do golang-samber-mo golang-samber-ro -g -y`
+- Lanes think in states, not only places: before editing, a lane goes through who and what can reach the code (another user,
+  closed, zero, late, failed), and after its last edit it runs its search again; both show in its report. The PM has a plan
+  checked by a fresh subagent before `APPROVE`, or reads the code behind it when the plan touches a file or two.
 - start-pm's flow runs end to end as written: § 3 creates the Orca run, § 5 names a merge method, and the route follows
   `tracker.md`. A lane Orca cannot see is no longer called STALE, a failed mail read no longer prints `none`,
   `--help` on `trim_brief.py` and `companions.py` changes nothing, and `verify.py` reads `Makefile`, names with spaces
