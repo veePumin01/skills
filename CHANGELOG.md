@@ -4,6 +4,8 @@ Newest first, one line per PR.
 
 ## 2026-12-24
 
+- `companions.py --stack` drops seven Go library skills, 61 skills in all. To remove them:
+  `npx -y skills remove golang-graphql golang-google-wire golang-uber-dig golang-uber-fx golang-samber-do golang-samber-mo golang-samber-ro -g -y`
 - `companions.py --stack` now holds 68 skills and adds the MCP servers of Nuxt and Nuxt UI. New: `security-audit`,
   `blast-radius`, `variant-analysis`, `supabase-postgres-best-practices`, `cloudflare`. Out: the six from
   `onmax/nuxt-skills`, which its author discontinued (`vitest` now comes from `antfu/skills`), and `vue-debug-guides`, `better-accessibility`, `better-layout`,
