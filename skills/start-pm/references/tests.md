@@ -1,8 +1,8 @@
 # Tests: optional, and the PM's call
 
 Writing tests, running them and running e2e are each a choice you make per ticket. What is not a choice is
-saying what was not tested. The repo's own test rules win, and its CI runs what it runs: leave required
-checks on, and let them do the work where they already cover the ticket.
+saying what was not tested. A repo rule that demands more than you would choose is a question for the operator
+(SKILL.md, When sources disagree). Required CI checks stay on: let them do the work where they cover the ticket.
 
 `TEST:` in the spec says what you chose. Without the line, the lane picks the cheapest check that would
 show its change wrong.
@@ -17,7 +17,8 @@ show its change wrong.
 
 Off unless a `CHECK` names it. It is slow, so name it only when a flow through several pages or services is
 what could break, and nothing cheaper would show it: name that flow's specs, not the set. A look at the
-running page, or one call to the endpoint, is usually enough. Where the repo's rules ask for e2e, follow them.
+running page, or one call to the endpoint, is usually enough. Where the
+repo's rules demand e2e, ask the operator once whether this work follows that.
 
 ## When tests run
 
