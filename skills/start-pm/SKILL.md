@@ -80,15 +80,14 @@ too. Everything else is your call, closing your own merged lanes included.
   rules: <a line every spec carries: a repo rule, a known red test and its base sha>
   kept: <worktree> <why it stays open>
   ```
-  These keys only. `ok:` lines only grow: one approval each, under 120 characters. The folder holds the
-  brief, its `done.md` and a spec waiting to start. Shots, logs, clones and drafts go in your
-  scratchpad. A handoff the operator asks for is one file,
-  `~/.claude/handoffs/<YYYY-MM-DD>-<repo>-<topic>.md`, with what it needs in a folder of that name.
-- **Trim**: you reread the whole brief after every compaction, so keep it to what is still live. Each
-  time a ticket lands, `scripts/trim_brief.py` moves the settled ones and their notes to `done.md`, and
-  prints `WARN size` for what is past its ceiling: the brief (150 lines, 16 KB), its folder (1 MB) or
-  your scratchpad (500 MB). It is a nudge: clear what is spent. Is the brief still over? Offer the
-  operator a fresh session (§ 6).
+  These keys only. `ok:` lines only grow: one approval each, under 120 characters.
+- **Note or scratch**: of every file you write, ask whether losing it to a restart would cost you. A
+  **note** would: it lives beside the brief (`done.md`, a waiting spec, an undo list the brief names).
+  **Scratch** would not: shots, logs, clones, drafts and probes go in your scratchpad, where the
+  sweep clears what you forget.
+- **Trim**: you reread the whole brief after every compaction, so keep it to what is still live. Run
+  `scripts/trim_brief.py` each time a ticket lands. On a `WARN size` line, or before you write or take
+  over a handoff: `references/files.md`.
 - **Left open**: `~/.local/state/start-pm/open.md`, when it exists, holds what swept sessions left
   waiting. Take this repo's lines: drop the ones already done, move the rest to your `open:` lines.
 
@@ -225,7 +224,8 @@ PR bodies follow the map's skill. No commit or PR carries `Co-Authored-By` or `G
 dropped: `scripts/lane_close.py --run <run>
 --worktree <path>` removes its terminal, worktree, branch and traces. Exit 3 means it still holds work:
 write its `kept:` line and rerun once that work is safe. Clear what a lane's `CLEAN:` line names. Before
-the digest, run `scripts/leftovers.py --run <run>` and clear each `LEFT` line.
+the digest, run `scripts/leftovers.py --run <run>` and clear each `LEFT` line; `references/files.md` says
+what a `CHECK temp` or `CHECK home` line asks of you.
 
 Done when verified tickets are merged or wait with a reason, and `leftovers.py` prints `left=0`.
 
@@ -233,15 +233,13 @@ Done when verified tickets are merged or wait with a reason, and `leftovers.py` 
 
 One message the operator reads in thirty seconds: what merged (ticket, sha), what did not and why, the
 rulings you made that they may want to overturn, what waits on them, and the last line `leftovers.py`
-printed. Settle every `open:` line: done, a ticket, or still open and handed on. Name in one line what
+printed. Settle every `open:` line: done, a ticket, or handed on. Name in one line what
 was not tested.
 
 Propose at most one of the wave's `rules:` lines for the repo's own docs, where every PM reads it; the
 operator decides. When the wave went sideways, the map's look-back step may be worth it before the
-session clears. Suggest a fresh session for the next wave: `/start-pm continue <brief path>`. A fresh PM
-copies `repo:`, `base:`, the `rules:` and every unsettled line into its own brief, runs
-`scripts/trim_brief.py <old brief> --wave --handed-on` so one session owns them, and asks the questions
-of § 1 and § 2 anew. It deletes a handoff once it has carried all of it on.
+session clears. Suggest a fresh session for the next wave: `/start-pm continue <brief path>`. The
+fresh PM takes over as `references/files.md` § Handing over says.
 
 **Clean up once the work has ended**, after the digest, in the background: `scripts/trim_brief.py --wave`
 (the settled notes and the route go too), `scripts/sweep_husks.py --delete-pm-state` (other sessions'

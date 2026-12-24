@@ -106,10 +106,56 @@ with tempfile.TemporaryDirectory() as home:
     check("a run Orca cannot list: kept at 20 idle days, swept at 31", young not in dirs and aged in dirs, dirs)
     check("Orca forgot the run and every ticket is settled: swept at 8 idle days, kept at 6",
           over in dirs and early not in dirs, dirs)
-    sweep_husks.cmd_delete_pm_state(home, None)
+    sweep_husks.cmd_delete_pm_state(home, os.path.join(home, "tmp"), None)
     left = open(os.path.join(home, ".local/state/start-pm/open.md")).read()
     check("a swept session's open: line is carried to open.md with its repo", left == "shop aged: rotate the key\n"
           and not os.path.exists(aged), left)
+
+with tempfile.TemporaryDirectory() as home:
+    # a quiet session's folder keeps its notes; what is no note goes to the temp folder the system empties
+    quiet, busy = session(home, "quietone", 8), session(home, "busyone", 2)
+    for d, days in ((quiet, 8), (busy, 2)):
+        for n in ("shot.png", "spec-a.md", "undo.tsv"):
+            open(os.path.join(d, n), "w").write("x")
+        open(os.path.join(d, "brief.md"), "w").write("open: undo with undo.tsv\n")
+        for n in os.listdir(d):
+            os.utime(os.path.join(d, n), (time.time() - days * 86400,) * 2)
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        n = sweep_husks.shed_extras(home, os.path.join(home, "tmp"), 7)
+    to = buf.getvalue().strip().rsplit(" to ", 1)[-1]
+    check("an idle session sheds only the file its brief does not name", n == 1
+          and sorted(os.listdir(quiet)) == ["brief.md", "spec-a.md", "undo.tsv"]
+          and os.path.isfile(os.path.join(to, "shot.png")), buf.getvalue())
+    check("a session active this week sheds nothing", "shot.png" in os.listdir(busy), os.listdir(busy))
+
+with tempfile.TemporaryDirectory() as home:
+    # scratch untouched for 3 days goes on every system, a clone's read-only files included
+    store = os.path.join(home, "tmp")
+    def pad(sid, days, state=True):
+        if state:
+            session(home, sid, days)
+        d = os.path.join(store, "-repo", sid, "scratchpad")
+        os.makedirs(os.path.join(d, "clone"))
+        f = os.path.join(d, "clone", "obj")
+        open(f, "w").write("x")
+        os.chmod(f, 0o444)
+        for p in (f, os.path.dirname(f), d):
+            os.utime(p, (time.time() - days * 86400,) * 2)
+        return d
+    stale, recent, notpm, mine = pad("stale", 4), pad("recent", 2), pad("notpm", 9, state=False), pad("mine", 9)
+    shed = os.path.join(store, "start-pm-abc-x1")
+    os.makedirs(shed)
+    os.utime(shed, (time.time() - 4 * 86400,) * 2)
+    os.environ["CLAUDE_CODE_SESSION_ID"] = "mine"
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        n = sweep_husks.clear_scratch(home, store)
+    os.environ["CLAUDE_CODE_SESSION_ID"] = ""
+    check("old PM scratch and shed folders are deleted", n == 2 and not os.path.exists(stale)
+          and not os.path.exists(shed), buf.getvalue())
+    check("recent scratch, another program's session and this session's own stay",
+          all(map(os.path.isdir, (recent, notpm, mine))), buf.getvalue())
 
 with tempfile.TemporaryDirectory() as home:
     # legacy state an older kit left: trash and retire folders, and its timestamped settings backups
