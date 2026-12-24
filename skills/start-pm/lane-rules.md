@@ -2,6 +2,8 @@ BAR: Before you edit, do two things. Search for each place that reads, writes, c
 the ticket's rule governs, and each test that asserts the old behaviour. Then list the states the rule must
 hold in: another user in the same tab or signed out; closed or deleted; zero or free; empty, wrong or cut
 short; late, repeated or failed; changed by another writer; and those only this code has.
+While you edit, run only the test that covers the edit, or the one that is red. Run every CHECK line whole
+after the last edit and the rebase, before you push; a later edit or rebase means running them again.
 After your last edit and the rebase, run that search again and look at each hit.
 True when you report, beside the CHECK lines: each place is covered by your change or named to the PM;
 each state your change can meet has a test or a run; the changed behaviour was run, not only compiled; the

@@ -28,7 +28,9 @@ with tempfile.TemporaryDirectory() as tmp:
     rows = os.path.join(tmp, "workers.json")
     fake = os.path.join(tmp, "orca")
     sh_rows = rows.replace("\\", "/")
-    fake = fake_cli(fake, f'#!/bin/sh\n[ -f "{sh_rows}" ] || exit 1\ncat "{sh_rows}"\n')
+    every = sh_rows + ".every"  # what Orca lists without --run; the run's own rows while the file is absent
+    fake = fake_cli(fake, f'#!/bin/sh\n[ -f "{sh_rows}" ] || exit 1\ncase "$*" in *--run*) cat "{sh_rows}"; exit 0;; esac\n'
+                          f'if [ -f "{every}" ]; then cat "{every}"; else cat "{sh_rows}"; fi\n')
     env = dict(os.environ, START_PM_HOME=home, ORCA_CLI_COMMAND=fake, CLAUDE_CODE_SESSION_ID="me")
 
     def orca(*ws):
@@ -148,6 +150,56 @@ with tempfile.TemporaryDirectory() as tmp:
         rc, out = run("--all")
         check("--all: gh failing is a SKIP line, never a crash", "SKIP label" in out and "left=" in out, out)
     os.remove(os.path.join(state, "claims", "shop-7.json"))
+
+    # 2026-12-24: Orca had dropped two old runs, so their worktrees went unseen and a live claim read as LEFT
+    old = os.path.join(root, "old-1")
+    os.makedirs(old)
+    open(os.path.join(old, ".git"), "w").write(f"gitdir: {repo}/.git/worktrees/old-1\n")
+    own = os.path.join(state, "sessions", "quiet", "brief.md")
+    was = open(own).read()
+    open(own, "a").write("ticket: T1 show lane=old-1 sha=1 fixes=0 state=PR open\n")
+    held = os.path.join(state, "claims", "shop-9.json")
+    json.dump({"issue": "9", "repo": repo, "run": "run_quiet", "name": "old-1"}, open(held, "w"))
+    orca()
+    rc, out = run("--all")
+    check("a worktree the brief names is LEFT when Orca dropped its run", rc == 1 and f"LEFT worktree {old}" in out, out)
+    check("its claim still holds: the worktree is on disk", "LEFT claim #9" not in out, out)
+    open(own, "w").write(was)
+    open(os.path.join(state, "sessions", "quiet", "done.md"), "w").write("ticket: T1 show lane=old-1 state=merged\n")
+    rc, out = run("--all")
+    check("a ticket line trimmed to done.md still names its worktree", f"LEFT worktree {old}" in out, out)
+    json.dump({"ok": True, "result": {"workers": [{"dispatchId": "ctx_z", "taskId": "task_z", "state": "running",
+                                                   "workspace": f"rid::{old}"}]}}, open(every, "w"))
+    rc, out = run("--all")
+    check("a worktree another run holds now is not this session's", old not in out, out)
+    os.remove(every)
+    open(os.path.join(old, ".git"), "w").write("gitdir: /elsewhere/.git/worktrees/old-1\n")
+    rc, out = run("--all")
+    check("a worktree of another repo with the same lane name is not named", old not in out, out)
+    os.remove(held)
+    open(os.path.join(old, ".git"), "w").write(f"gitdir: {repo}/.git/worktrees/old-1\n")
+    open(every, "w").write("no answer")
+    rc, out = run("--all")
+    check("the lookup over every run unanswered: UNKNOWN, not LEFT", "unknown=1" in out and "LEFT worktree" not in out, out)
+    json.dump({"ok": True, "result": {"workers": [], "scope": {"source": "terminal", "run": "run_z"}}}, open(every, "w"))
+    rc, out = run("--all")
+    check("a lookup Orca scoped to one run is UNKNOWN too", "unknown=1" in out and "LEFT worktree" not in out, out)
+    os.remove(every)
+    os.rename(old, old + "-2")
+    json.dump({"issue": "9", "repo": repo, "run": "run_quiet", "name": "old-1", "worktree": old + "-2"}, open(held, "w"))
+    rc, out = run("--all")
+    check("a lane Orca renamed is found through its claim record", f"LEFT worktree {old}-2" in out, out)
+    if shutil.which("lsof"):
+        open(own, "a").write(f"kept: {old}-2 waits\n")
+        p = subprocess.Popen(["sleep", "60"], cwd=old + "-2")
+        try:
+            rc, out = run("--all")
+            check("a kept lane Orca forgot still shows its process", f"LEFT process {p.pid} sleep" in out, out)
+        finally:
+            p.kill()
+            p.wait()
+    os.remove(held)
+    shutil.rmtree(old + "-2")
 
     os.remove(rows)
     rc, out = run()

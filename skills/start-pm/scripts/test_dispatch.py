@@ -541,6 +541,19 @@ def test_issue_record(tmp):
         check(f"a held issue names its holder: {live} {want}",
               rc != 0 and want in out and ("STALE" in out) == want.startswith("STALE")
               and not any("worktree create" in c for c in calls), (rc, out))
+    g = Fixture(os.path.join(tmp, "forgotten"))
+    env = gh_fixture(g, GH_LABELS="in-lane")
+    wt = os.path.join(g.home, "orca", "workspaces", "r", "lane-1")
+    os.makedirs(wt)
+    g.write(os.path.join(wt, ".git"), f"gitdir: {g.repo}/.git/worktrees/lane-1\n")
+    os.makedirs(os.path.join(g.home, ".local", "state", "start-pm", "claims"))
+    slug = "".join(c if c.isalnum() else "-" for c in os.path.realpath(g.repo)).strip("-")
+    g.write(os.path.join(g.home, ".local/state/start-pm/claims", f"{slug}-7.json"),
+            json.dumps({"issue": "7", "repo": g.repo, "run": "run_0", "name": "lane-1"}))
+    env["ORCA_WORKERS"] = g.json("w.json", {"ok": True, "result": {"workers": []}})
+    rc, out, calls = g.dispatch("--issue", "7", env=env)
+    check("a claim whose run Orca forgot is not STALE while its worktree is on disk",
+          rc != 0 and "STALE" not in out and wt in out, (rc, out))
     rc, out, calls = f.dispatch("--issue", "8", env=gh_fixture(f, ORCA_START_RC="1"))
     check("a failed worker-start keeps its claim record for a --retry-of",
           rc != 0 and any(r.endswith("-8.json") for r in claim_record(f)), (claim_record(f), out))

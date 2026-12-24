@@ -18,6 +18,9 @@ FIRST: `git rev-parse HEAD` prints <head sha> and `git status --short` prints no
 report.
 TICKET: <the ticket and its CHECK lines, also written to <file>>
 STEPS: Call the Skill tool: <the review skill> (<base sha>, spec: <file>)
+EVIDENCE: <the builder's runs: command, sha, printed lines>
+Skip one of those runs only when its sha is <head sha> and its output names the tests and fits the diff.
+Rerun any you doubt or a finding needs, then run what they leave out.
 PROOF: <the sections of references/proof.md this ticket needs, pasted in>
 EARLIER: <re-review only: the findings to re-check; findings the PM rejected, with the reason>
 <a lane gets the lines of lane-rules.md from dispatch.py; a reviewer edits nothing and
