@@ -462,7 +462,15 @@ with tempfile.TemporaryDirectory() as tmp:
     os.makedirs(sub)
     open(os.path.join(sub, "agent-1.jsonl"), "w").write(json.dumps(assistant("msg_c", 100, 200)) + "\n")
     w = workers(tmp, [("task_tok1", "ctx_tok", "term_tok", wt)])
+    notes = os.path.join(home, ".local/state/start-pm/sessions/cur00000-0000-0000-0000-000000000000")
+    os.makedirs(notes)
+    run(tmp, home, "--run", "run_1", "--worktree", wt, "--dry-run", env_extra={"ORCA_WORKERS": w})
+    check("a dry run writes no lane line", not os.listdir(notes), os.listdir(notes))
     rc, out = run(tmp, home, "--run", "run_1", "--worktree", wt, env_extra={"ORCA_WORKERS": w})
+    done = os.path.join(notes, "done.md")
+    kept = open(done).read() if os.path.exists(done) else ""
+    check("the tokens and turns stay in the PM's done.md after the transcripts go",
+          kept == "lane: tokens tok-a: in=111 out=222 cache_write=33 cache_read=44 turns=3\n", kept)
     check("the tokens line is printed before the sweep moves the lane's transcripts",
           rc == 0 and not os.path.exists(tr)
           and "tokens tok-a: in=111 out=222 cache_write=33 cache_read=44" in out, out)

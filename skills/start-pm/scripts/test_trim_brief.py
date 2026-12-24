@@ -79,6 +79,13 @@ with tempfile.TemporaryDirectory() as tmp:
     check("a lane named after waiting still settles",
           trim_brief.settled("ticket: #6 show lane=waitlist-api sha=a state=merged")
           and trim_brief.settled("ticket: #7 show lane=until-date sha=a state=merged"))
+    open(brief, "w").write("ticket: #8 ask lane=- sha=a fixes=2(edge) cut=1 escaped=0 state=merged\n"
+                           "ticket: #9 show lane=- sha=b fixes=2(edge,fix-made) cut=1 escaped=1 state=merged\n"
+                           "ticket: #10 show lane=- sha=c fixes=1 state=merged\nticket: #11 ship state=merged\n")
+    rc, out = run(brief)
+    check("a landed ticket with more rounds than causes warns, and still moves", rc == 0 and "trimmed 4 lines" in out
+          and "WARN cause #8: fixes=2 names 1;" in out and "WARN cause #10: fixes=1 names 0;" in out
+          and out.count("WARN cause") == 2, out)
     open(brief, "w").write(BRIEF)
     rc, out = run(None, "--help", sid="s1", home=tmp)
     check("--help prints the usage and moves nothing", rc == 0 and "usage" in out.lower() and read(brief) == BRIEF, out)

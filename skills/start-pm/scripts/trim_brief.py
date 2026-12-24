@@ -7,6 +7,7 @@ Without a path it trims this session's brief. Nothing is deleted: done.md keeps 
   --wave   after the digest: the `note:` lines too, `note: route` included, since the next wave picks its own;
            a note that names a ticket or lane still in the brief stays
   --handed-on  the `open:` lines too, once the next session's brief or a handoff carries them
+A line `WARN cause` names a landed ticket with more fix rounds than causes in `fixes=<n>(<causes>)`.
 A line `WARN size` names what is past its ceiling: the brief, the session's folder or its scratchpad. It stops
 nothing: clear what is spent, or say why it stays.
 Every other key stays as written: `ok:` is the approval record, and `open:`, `rules:` and `kept:` still bind.
@@ -52,6 +53,17 @@ def split(text, wave, handed_on=False):
     if handed_on:
         over |= {i for i, l in enumerate(lines) if l.startswith("open:")}
     return ([l for i, l in enumerate(lines) if i not in over], [l for i, l in enumerate(lines) if i in over])
+
+
+def uncaused(moved):
+    """WARN lines for tickets whose `fixes=` counts more rounds than it names causes."""
+    out = []
+    for line in moved:
+        m = re.search(r"\bfixes=(\d+)(?:\(([^)]*)\))?", line) if line.startswith("ticket:") else None
+        n = len([c for c in (m.group(2) or "").split(",") if c.strip()]) if m else 0
+        if m and n < int(m.group(1)):
+            out.append(f"WARN cause {names(line)[0]}: fixes={m.group(1)} names {n}; add the rest to its line in done.md")
+    return out
 
 
 def on_disk(path):
@@ -106,6 +118,8 @@ def main(argv):
     size = lambda ls: len("".join(ls).encode())  # noqa: E731
     print(f"{'DRY ' if a.dry_run else ''}trimmed {len(moved)} lines to done.md: "
           f"{size(keep + moved)} -> {size(keep)} B, {len(keep)} lines left")
+    for w in uncaused(moved):
+        print(w)
     folder = os.path.dirname(os.path.abspath(brief))
     scratch = None
     if sid and os.path.basename(folder) == sid:

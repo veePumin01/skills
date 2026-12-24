@@ -99,7 +99,7 @@ ENV = ["--environment", "local"]
 sys.path.insert(0, HERE)
 import sweep_husks as husks  # noqa: E402  its transcript discovery is the only path rule
 USAGE = ("input_tokens", "output_tokens", "cache_creation_input_tokens", "cache_read_input_tokens")
-TOKEN_KEYS = ("in", "out", "cache_write", "cache_read")
+TOKEN_KEYS = ("in", "out", "cache_write", "cache_read", "turns")
 
 
 def token_value(sums):
@@ -107,9 +107,9 @@ def token_value(sums):
 
 
 def tokens_of(paths):
-    """The four usage sums over assistant messages, one count per message.id however many lines carry it.
+    """The four usage sums and the turns over assistant messages, one count per message.id however many lines carry it.
     A line with no usage, no message or no JSON is skipped; a transcript with none counts 0."""
-    seen, sums = set(), [0, 0, 0, 0]
+    seen, sums = set(), [0] * len(TOKEN_KEYS)
     for p in paths:
         try:
             f = open(p, encoding="utf-8", errors="replace")
@@ -128,6 +128,7 @@ def tokens_of(paths):
                 if mid and mid in seen:
                     continue
                 seen.add(mid)
+                sums[-1] += 1
                 for k, field in enumerate(USAGE):
                     v = m["usage"].get(field)
                     sums[k] += v if isinstance(v, int) else 0
@@ -235,11 +236,21 @@ def lane_sessions():
 
 
 def tokens_line(found=None):
-    """The lane's four usage sums, counted while its transcripts are still on disk, printed for the digest."""
+    """The lane's usage sums and turns, counted while its transcripts are still on disk, printed for the digest."""
     found = lane_sessions() if found is None else found
     tok = tokens_of([p for r in found for p in [r["path"]] + subagents(r["path"], r["id"])])
-    why = "" if any(tok) else " (no usage recorded in these transcripts)" if found else " (no lane transcript found)"
-    print(f"{'DRY ' if a.dry_run else ''}tokens {os.path.basename(wt)}: {token_value(tok)}{why}")
+    why = "" if any(tok[:-1]) else " (no usage recorded in these transcripts)" if found else " (no lane transcript found)"
+    line = f"tokens {os.path.basename(wt)}: {token_value(tok)}{why}"
+    print(f"{'DRY ' if a.dry_run else ''}{line}")
+    return line
+
+
+def keep_line(line):
+    """The tokens line, in this session's done.md: a look-back needs it once the transcripts are gone."""
+    folder = os.path.join(HOME, ".local/state/start-pm/sessions", os.environ.get("CLAUDE_CODE_SESSION_ID") or "-")
+    if not a.dry_run and os.path.isdir(folder):
+        with open(os.path.join(folder, "done.md"), "a", encoding="utf-8", newline="") as f:
+            f.write(f"lane: {line}\n")
 
 def merged(branch, repo):
     """First proof wins: a PR reads MERGED, or origin's integration branch holds the tip.
@@ -532,7 +543,7 @@ if os.path.exists(a.sweep):
     found = lane_sessions()
     ids = [r["id"] for r in found]
     # 4a. the lane's tokens, counted before the sweep moves the transcripts, printed for the digest
-    tokens_line(found)
+    keep_line(tokens_line(found))
     if ids:
         print(run(*base, "--delete-sessions", "--ids", ",".join(ids),
                   *(["--tasks", ",".join(sorted(t for t in tasks if t))] if tasks else []))[1].splitlines()[-1:])

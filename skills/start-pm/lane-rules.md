@@ -5,8 +5,9 @@ short; late, repeated or failed; changed by another writer; and those only this 
 Tests are optional: `TEST:` says what the PM chose; without it, pick the cheapest check that would show your
 change wrong. Run e2e only when a CHECK or RULES names it; when the
 repo's own rules demand a test the spec leaves out, ask the PM. While you edit, run only the test that
-covers the edit, or the one that is red. Run the CHECK lines the spec has once, after the last edit and the
-rebase, before you push; a later edit means running again the ones it can change.
+covers the edit, or the one that is red. After the last edit and the rebase, before you push, run once the
+CHECK lines and, unless the spec says `TEST: none`, the whole fast suite of each side you touched (unit, lint,
+typecheck; no e2e). A later edit means running again what it can change.
 After your last edit and the rebase, run that search again and look at each hit.
 True when you report, beside the CHECK lines: each place is covered by your change or named to the PM;
 each state your change can meet was thought through; what you did not test or run is named under NOT DONE;

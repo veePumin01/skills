@@ -211,7 +211,7 @@ def main(argv):
             sys.exit(f"verify.py: cannot read --task {a.task}")
         paths = scope_paths(text)
         if not paths:
-            say("SCOPE none: no path line in the task's SCOPE block")
+            say("SCOPE none: no path line in this spec; a fix or review spec often has none, so pass the build's --dispatch")
         for p in changed:
             if paths and not in_scope(p, paths):
                 say(f"OUTSCOPE {p}")

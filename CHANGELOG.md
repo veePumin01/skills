@@ -2,6 +2,17 @@
 
 Newest first, one line per PR. Each version is a [release](https://github.com/veePumin01/skills/releases).
 
+## 1.5.0 - 2026-12-24
+
+- Three new defaults, on trial for about 20 show and ask tickets; a PM may still skip each one. A lane runs the whole
+  fast suite (unit, lint, typecheck; no e2e) of the side it touched before it pushes, unless the spec says `TEST: none`.
+  After a fault that a fix itself made, the PM cuts scope first. A test for money or stored data finds its writers from
+  the router or the schema, and also proves the allowed action still works.
+- To judge them: `trim_brief.py` prints `WARN cause` when a landed ticket has more fix rounds than causes, a ticket line can
+  carry `cut=1` and `escaped=<n>`, and `lane_close.py` keeps each lane's tokens and turns in `done.md`.
+- A reviewer stays open while a re-review may come. `references/launch-command.md` says how to switch a running lane's
+  model and put your default model back. `SCOPE none` says which dispatch to pass.
+
 ## 1.4.0 - 2026-12-24
 
 - Temporary files clear themselves on macOS, Linux and Windows: `sweep_husks.py --delete-pm-state` deletes PM scratch

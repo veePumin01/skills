@@ -151,9 +151,9 @@ The wave needs a run, its id on the brief's `run:` line:
 `orca orchestration run-create --objective "<the brief's name>" --environment local`.
 Write the spec from `references/lane-spec.md`, then start it with `scripts/dispatch.py`. One ticket per
 lane; Builder, Reviewer and Risk reviewer are separate lanes; `references/review.md` says when a
-subagent reviews instead. Builders of show and ask tickets start with `--keep-open`, so a fix returns to
-the lane that knows the code. Then end the turn: Orca wakes you for a question, a finish and a lane that
-went silent.
+subagent reviews instead. Lanes of show and ask tickets, reviewers too, start with `--keep-open`, so a fix or re-review
+returns to the lane that knows the code. Then end the turn: Orca wakes you for a question, a finish
+and a lane that went silent.
 
 **One reader for the mail.** On a wake, run `scripts/messages.py --run <run>` in place of the `check` the
 wake names, until it prints `none`, and answer every message. A read hands each message out once,
@@ -193,13 +193,15 @@ reruns the check. A test weakened beyond the ticket blocks the merge.
 
 Then the ticket's review: `references/review.md`.
 
-**Stop the loop by cause.** Only a Critical or Required finding sends a fix back, and it goes back as the
-class of fault, not the one line (`FIXES:` in `references/lane-spec.md`). Pause when the same finding
-fails its second fix, or when a re-review finds a fault the fix itself made: most later rounds start
-there. Write the cause as a `note:`, then choose: restore the base behaviour and take a smaller ticket, a
-fresh lane with a better spec, a question to the operator, or one more round when you can say why it is
-the last. Keep each round's cause in `fixes=`, such as `fixes=2(edge,fix-made)`: `edge` (a missed caller,
-state or input), `fix-made`, `docs`, `test`, `spec`.
+**Stop the loop by cause.** Only a Critical or Required finding sends a fix back, and it goes back as
+the class of fault, not the one line (`FIXES:` in `references/lane-spec.md`). Pause when the same
+finding fails its second fix, or when a re-review finds a fault the fix itself made: most later rounds
+start there. Write the cause as a `note:`. After a fix-made fault the default is to cut scope: restore
+the base behaviour and give the rest its own ticket. A fresh lane, a question to the operator or one
+more round is for when you can say why it beats the cut. Keep each round's cause in `fixes=`, such as
+`fixes=2(edge,fix-made)`: `edge` (a missed caller, state or input), `fix-made`, `docs`, `test`, `spec`.
+After it, write `cut=1` when you cut, and `escaped=<n>` for faults found after the merge, in `done.md`
+too.
 
 **Learn in the same turn.** A miss that cost a fix round or a red base becomes a `rules:` line at once,
 so the next spec carries it; a `note:` reaches no lane.
@@ -215,12 +217,11 @@ operator says yes to each. Check that `gh pr view --json baseRefName` names your
 `gh pr view --json state,baseRefName` shows MERGED on your base. After a rebase, compare
 `git diff <base>..<head> | git patch-id --stable` before and after: equal keeps the review; different
 needs `verify.py` again and a review of what changed. Tell running lanes that share files to rebase.
-After the wave's last merge, a look at the finished feature on the merged base is worth its few minutes;
-any test run there is optional (`references/tests.md`).
+After the wave's last merge: `references/tests.md` § After the wave.
 
 PR bodies follow the map's skill. No commit or PR carries `Co-Authored-By` or `Generated with`.
 
-**Leave nothing behind.** Close a reviewer when you have its result, a builder once its PR merged or was
+**Leave nothing behind.** Close a reviewer when no re-review is due, a builder once its PR merged or was
 dropped: `scripts/lane_close.py --run <run>
 --worktree <path>` removes its terminal, worktree, branch and traces. Exit 3 means it still holds work:
 write its `kept:` line and rerun once that work is safe. Clear what a lane's `CLEAN:` line names. Before
