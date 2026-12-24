@@ -36,13 +36,17 @@ it must also do, which you ask about or see in the shortcut's text, never by pri
 
 ## Per session
 
-Every session asks, before its first plan: one `AskUserQuestion` call in the operator's language, three
-questions: **Builder** (`launch.build`),
-**Reviewer** (`launch.review`), **Risk reviewer** (`launch.review.risk`). Always three, even when one
-command answers two. Another session's brief, a continued plan or a request that is already clear answers
-none of them. Suggest the machine file's line first. Label each option with its model and put the full command
-in its description. Write the three answers to the brief; they hold for this session, a compaction and a
-resume included. In away mode, write the machine file's lines and name them in the digest.
+Ask in the same `AskUserQuestion` call as the start question, until all three are answered, in the
+operator's language: **Builder** (`launch.build`), **Reviewer** (`launch.review`), **Risk reviewer**
+(`launch.review.risk`). Ask all three even when one command answers two. Another session's brief, a
+continued plan or a request that is already clear answers none of them. Suggest the machine file's line
+first. Label each option with its model and put the full command in its description. Write the three
+answers to the brief; they hold for this session, a compaction and a resume included. When a pick differs
+from the machine file, save the whole picked command as that line, keeping its lane flags (`--settings`,
+permission mode, blocked tools); prove a command this machine has not run first. Say in the question that
+a different pick becomes the next session's suggestion; one the operator calls a one-off stays in this
+brief only. In away mode, for a model not yet picked, write the machine file's line plus an `open:` line
+saying so, and name it in the digest.
 
 Model names change: take them from the operator, the machine file or the
 [cloud model list](https://ollama.com/search?c=cloud), and pick one that supports tools.

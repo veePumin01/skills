@@ -78,10 +78,13 @@ always matches it. Read it fresh each session.
 ## Staying current
 
 `scripts/skills_fresh.py` runs at every session's start and prints what upstream changed since the install.
-On a `CHANGED` line with no lane live, rerun it with `--update`; with one live, that waits, because running
-lanes keep the version they started with. Read each changed skill before this wave uses it, the map first,
-and let your route follow what it says now. A `NEW` skill is the operator's to install: offer it when this
-work needs it. `UNKNOWN` does not hold the wave: name it in the digest.
+On a `CHANGED` line with no lane live, rerun it with `--update`; with one live, that waits, because
+running lanes keep the version they started with. Read each changed skill before this wave uses it, the
+map first, and let your route follow what it says now. A `NEW` skill is the operator's to install: offer
+it when this work needs it. `UNKNOWN` does not hold the wave: name it in the digest. A `GONE` skill still
+works here but gets no more updates: look for the same name elsewhere in the source repo, then its README
+and changelog, then the installed skills by description. Offer the swap in the digest, sooner only when
+this wave needs it; until the operator answers, use it as it is.
 
 ## Once per machine
 
