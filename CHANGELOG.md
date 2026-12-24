@@ -2,6 +2,13 @@
 
 Newest first, one line per PR. Each version is a [release](https://github.com/veePumin01/skills/releases).
 
+## 1.6.1 - 2026-12-25
+
+- `lane_close.py` also keeps the calls and seconds per tool of each lane in `done.md`, slowest first, so a slow tool
+  still shows after the lane's transcripts are gone.
+- `references/companions.md` has lines a PM can give a lane that checks a page in BrowserOS neo: batch the steps, read
+  the URL before waiting for a login form, keep waits short and check that they matched.
+
 ## 1.6.0 - 2026-12-25
 
 - A lane on a non-Claude model now compacts at your own auto-compact window: the number you saved for the PM's model, else

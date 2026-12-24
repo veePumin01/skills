@@ -69,6 +69,15 @@ A stack skill (`companions.py --stack`, or one the repo names) holds knowledge a
 Drive the page with the browser tool the repo or the operator names; with none named, BrowserOS neo when
 its tools are connected. Playwright is for the e2e suite a repo already has, not for a one-off look.
 
+Most of the time goes to waits and to one small step per call. For a lane that checks a page in BrowserOS neo,
+put the lines that fit in its spec's `RULES:`:
+
+- Put open, act and read in one `run` script; act on snapshot refs.
+- The browser may be signed in already: read the URL first, wait for a login form only on the login page.
+- Keep a wait short, longer only for a page known to be slow. `waitForSelector` returns `matched: false`
+  when time runs out, so check it.
+- `page.cdp` takes its params through `JSON.stringify`.
+
 ## Orca
 
 Lanes, waits, messages and recovery: `orca skills get orchestration`, printed by the installed app, so it
