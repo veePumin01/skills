@@ -43,7 +43,7 @@ python "$HOME\.claude\skills\start-pm\scripts\companions.py"
 
 ### Skill ตาม stack (ไม่บังคับ)
 
-ถ้าทำเว็บด้วย Nuxt หรือ Go ให้เติม `--stack` ท้ายคำสั่ง `companions.py` จะได้เพิ่ม 68 ตัว ดึงจากต้นทางของแต่ละเจ้า
+ถ้าทำเว็บด้วย Nuxt หรือ Go ให้เติม `--stack` ท้ายคำสั่ง `companions.py` จะได้เพิ่ม 61 ตัว ดึงจากต้นทางของแต่ละเจ้า
 
 | Skill | ใช้เมื่อ |
 |---|---|
@@ -69,8 +69,8 @@ python "$HOME\.claude\skills\start-pm\scripts\companions.py"
 | `golang-troubleshooting`, `golang-gopls` | หาสาเหตุเมื่อโปรแกรม Go พังหรือค้าง และค้นโค้ดด้วย gopls |
 | `golang-performance`, `golang-benchmark`, `golang-observability` | วัดและเพิ่มความเร็ว, log, metric และ trace |
 | `golang-lint`, `golang-structs-interfaces`, `golang-dependency-injection` | ตั้งค่า linter และออกแบบ struct กับ dependency |
-| `golang-grpc`, `golang-graphql`, `golang-cli` | ทำ gRPC, GraphQL และโปรแกรม command line |
-| `golang-stretchr-testify`, `golang-spf13-cobra`, `golang-spf13-viper`, `golang-google-wire`, `golang-uber-dig`, `golang-uber-fx`, `golang-samber-do`, `golang-samber-hot`, `golang-samber-lo`, `golang-samber-mo`, `golang-samber-oops`, `golang-samber-ro`, `golang-samber-slog` | ใช้ library ชื่อนั้นที่โปรเจกต์มีอยู่แล้ว ไม่ใช่เหตุผลให้ลง library เพิ่ม |
+| `golang-grpc`, `golang-cli` | ทำ gRPC และโปรแกรม command line |
+| `golang-stretchr-testify`, `golang-spf13-cobra`, `golang-spf13-viper`, `golang-samber-hot`, `golang-samber-lo`, `golang-samber-oops`, `golang-samber-slog` | ใช้ library ชื่อนั้นที่โปรเจกต์มีอยู่แล้ว ไม่ใช่เหตุผลให้ลง library เพิ่ม |
 | `docker-build-strategies`, `docker-compose-patterns` | เขียน Dockerfile และ `compose.yaml` |
 | `docker-destructive-guardrails` | ให้ agent ถามก่อนรันคำสั่ง Docker ที่ลบของ |
 | `playwright-cli` | เขียนและรัน e2e test |
