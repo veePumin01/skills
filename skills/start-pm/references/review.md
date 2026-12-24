@@ -20,7 +20,8 @@ TICKET: <the ticket and its CHECK lines, also written to <file>>
 STEPS: Call the Skill tool: <the review skill> (<base sha>, spec: <file>)
 PROOF: <the sections of references/proof.md this ticket needs, pasted in>
 EARLIER: <re-review only: the findings to re-check; findings the PM rejected, with the reason>
-<a lane gets the lines of lane-rules.md from dispatch.py; a reviewer also checks the BAR: line>
+<a lane gets the lines of lane-rules.md from dispatch.py; a reviewer edits nothing and
+checks that the diff meets the BAR: line, finding the states itself>
 REPORT: your worker_done body, about 15 lines:
 VERDICT: PASS|FIX|BLOCK critical=<n> required=<n>
 <Critical|Required|NOTE> <file:line> <what goes wrong> | RAN <command> -> <output> | WANT <output>
