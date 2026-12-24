@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Self-check for companions.py, offline: python3 test_companions.py"""
-import contextlib, io, sys
+import contextlib, io, os, subprocess, sys
 from pathlib import Path
 from types import SimpleNamespace
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -48,4 +48,6 @@ check("one failure is named, the rest still run, exit 1",
       rc == 1 and len(ran) == len(c.STEPS) and out.count("FAILED") == 1, (rc, out))
 rc, out, ran = run(lambda n: None if n == "claude" else "/bin/" + n, lambda a: 0)
 check("a missing claude is named and skills still install", rc == 1 and len(ran) == 2 and "not on PATH" in out, out)
+r = subprocess.run([sys.executable, c.__file__, "--help"], capture_output=True, text=True, env={**os.environ, "PATH": ""})
+check("--help prints the usage and installs nothing", r.returncode == 0 and "usage" in r.stdout.lower() and "$ npx" not in r.stdout, r.stdout)
 sys.exit(1 if fails else 0)

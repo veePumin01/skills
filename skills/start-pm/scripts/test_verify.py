@@ -10,6 +10,7 @@ HERE = pathlib.Path(__file__).parent
 sys.path.insert(0, str(HERE))
 from fake_cli import fake_cli  # noqa: E402
 fails = 0
+sys.stdout.reconfigure(encoding="utf-8")  # a cp1252 console cannot print the Thai names
 
 
 def check(name, ok, got=""):
@@ -45,7 +46,8 @@ def repo(tmp, name, base, head):
 
 def verify(d, *args, stdin=None, env=None):
     r = subprocess.run([sys.executable, str(HERE / "verify.py"), d, "HEAD~1", "HEAD", *args],
-                       capture_output=True, text=True, input=stdin, env={**os.environ, **(env or {})})
+                       capture_output=True, encoding="utf-8", errors="replace", input=stdin,
+                       env={**os.environ, **(env or {})})
     return r.returncode, r.stdout + r.stderr
 
 
@@ -103,6 +105,28 @@ with tempfile.TemporaryDirectory() as tmp:
     check("a SCOPE path line covers its files, and prose covers nothing",
           rc == 0 and "OUTSCOPE docs/b.md" in out and "OUTSCOPE src/a.ts" not in out
           and "OUTSCOPE package.json" not in out, out)
+
+    odd = ("Makefile", "docs/my notes.md", "docs/คู่มือ.md", "docs/other file.md")
+    d = repo(tmp, "odd-names", {p: "x\n" for p in odd}, {"files": {p: "y\n" for p in odd}})
+    rc, out = verify(d, "--task", "-", stdin="TICKET: t\nSCOPE:\n- Makefile\n- `docs/my notes.md`\n- docs/คู่มือ.md\n")
+    check("a bare name, a backticked name with a space and a Thai name are paths, and a file outside is named whole",
+          rc == 0 and [l for l in out.splitlines() if "SCOPE" in l] == ["OUTSCOPE docs/other file.md"], out)
+    d2 = repo(tmp, "thai", {"docs/คู่มือ.md": "x\n", "ข.md": "x\n"}, {"files": {"docs/คู่มือ.md": "y\n", "ข.md": "y\n"}})
+    rc, out = verify(d2, "--task", "-", stdin="TICKET: t\nSCOPE:\n- docs/คู่มือ.md\n", env={"PYTHONIOENCODING": "cp1252"})
+    check("Thai names survive a Windows code page, read and printed",
+          rc == 0 and [l for l in out.splitlines() if "SCOPE" in l] == ["OUTSCOPE ข.md"], out)
+    for prose in ("none", "ไม่แตะไฟล์อื่น", "`go test ./...`", "docs folder"):
+        rc, out = verify(d, "--task", "-", stdin=f"TICKET: t\nSCOPE:\n- {prose}\n")
+        check(f"prose or a command under SCOPE is no path: {prose}", "SCOPE none" in out and "OUTSCOPE" not in out, out)
+    rc, out = verify(d, "--task", "-", stdin="TICKET: t\nSCOPE:\n- `LICENSE`\n")
+    check("a backticked bare name is a path", "SCOPE none" not in out and "OUTSCOPE Makefile" in out, out)
+    for spaced in ("my notes.md", "my docs/a.md", "my docs/"):
+        rc, out = verify(d, "--task", "-", stdin=f"TICKET: t\nSCOPE:\n- `{spaced}`\n")
+        check(f"a backticked name whose first folder or file has a space is a path: {spaced}",
+              "SCOPE none" not in out and "OUTSCOPE Makefile" in out, out)
+    open(os.path.join(d, "บันทึก ใหม่.txt"), "w").write("x")
+    rc, out = verify(d)
+    check("a stray file's name prints as it is", "STRAY บันทึก ใหม่.txt" in out, out)
 
     d = repo(tmp, "stray", {"a.txt": "x\n"}, {"files": {"a.txt": "y\n"}})
     open(os.path.join(d, ".r.diff"), "w").write("scratch\n")

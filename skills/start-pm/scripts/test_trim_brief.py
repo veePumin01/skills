@@ -62,5 +62,13 @@ with tempfile.TemporaryDirectory() as tmp:
           trim_brief.settled("ticket: #3100 merged qa 133396e0 (PR #3103)") and not trim_brief.settled("ticket: #5 building"))
     check("state= decides when it is there, whatever else the line says",
           not trim_brief.settled("ticket: G10 show state=PR open, base merged"))
+    check("a lane named after waiting still settles",
+          trim_brief.settled("ticket: #6 show lane=waitlist-api sha=a state=merged")
+          and trim_brief.settled("ticket: #7 show lane=until-date sha=a state=merged"))
+    open(brief, "w").write(BRIEF)
+    rc, out = run(None, "--help", sid="s1", home=tmp)
+    check("--help prints the usage and moves nothing", rc == 0 and "usage" in out.lower() and read(brief) == BRIEF, out)
+    rc, out = run(brief, "--wvae")
+    check("an unknown flag is refused and moves nothing", rc != 0 and read(brief) == BRIEF, out)
     check("no session and no path fails loudly", run(None)[0] != 0)
 sys.exit(1 if fails else 0)
