@@ -118,7 +118,7 @@ with tempfile.TemporaryDirectory() as h:
     os.symlink(os.path.join(cl, "file-history"), os.path.join(prof, "file-history"))
     rc, out = list_side_stores(home, temp)
     check("side stores: 3 dead leftovers reported once each, symlinked profile store not doubled",
-          out.count(dead) == 3 and own not in out and "yng" not in out and "usage-ledger" not in out, out)
+          out.count(dead) == 3 and own not in out and "yng00000" not in out and "usage-ledger" not in out, out)
     rc, out = run(home, temp, "--delete-side-stores")
     check("side stores: dead ones moved; live id, young id and usage record kept",
           not any(os.path.lexists(p) for p in (fh_dead, cav_dead, prof_cav))
