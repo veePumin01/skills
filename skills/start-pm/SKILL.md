@@ -51,9 +51,9 @@ too. Everything else is your call, closing your own merged lanes included.
   machine. On Windows, read `references/windows.md` first.
 - **Skills**: `scripts/skills_fresh.py` prints what changed upstream since the install; act on a line
   other than `CURRENT` as `references/companions.md` § Staying current says.
-- **Models**: ask for this session's three lane models (`references/launch-command.md` § Per session).
-  Each session stands alone: another session's answers and approvals never count here, however clear
-  the request is.
+- **Models**: each session asks for its three lane models, in the same call as the start question (§ 2;
+  `references/launch-command.md` § Per session). Another session's answers and approvals never count
+  here, however clear the request is; its saved pick is only a suggestion, or the away default.
 - **Brief** `~/.local/state/start-pm/sessions/$CLAUDE_CODE_SESSION_ID/brief.md`, the session's current
   state, each line written the turn it becomes true; a ticket keeps one line, rewritten as it moves:
   ```
@@ -82,8 +82,8 @@ After a compaction or on resume, read the brief first, then `orca orchestration 
 `orca orchestration task-list --environment local` and the mail (§ 3), handled mail included. The brief
 beats your memory. With none, start one; another session's brief is not yours.
 
-Done when the operator picked the three models in this session, `skills_fresh.py` ran, the brief exists,
-`orca status --json` answers and `gh auth status` exits 0.
+Done when `skills_fresh.py` ran, the brief exists, `orca status --json` answers and `gh auth status`
+exits 0.
 
 ## 2. Plan
 
@@ -118,14 +118,15 @@ Have a fresh subagent try to prove a hard-to-undo decision wrong before you disp
 `name:` (titles the session once).
 
 **Then stop and ask.** Show the operator the table (ticket, files, class, proof) and ask through
-`AskUserQuestion` whether to start, your recommended answer first. Dispatch on their answer; one that
-changes the plan brings you back here. Every wave gets this question, a one-ticket fix and a plan reached
-by talking it through included. In away mode, tickets approved before they left keep moving, and a new
-plan waits on an `open:` line.
+`AskUserQuestion` whether to start, your recommended answer first; until the operator has picked this
+session's three lane models, those questions go in the same call. Dispatch on their answer; one that
+changes the plan brings you back here. Every wave gets this question, a one-ticket fix and a plan
+reached by talking it through included. In away mode, tickets approved before they left keep moving, and
+a new plan waits on an `open:` line.
 
 Done when every ticket has a class, files and a check, the issues you chose to open exist and their
-specs' `TICKET:` names them, `name:` and `note: route` are written and the operator has answered the
-start question.
+specs' `TICKET:` names them, `name:` and `note: route` are written, the operator has answered the start
+question and the brief holds the three lane models.
 
 ## 3. Dispatch
 

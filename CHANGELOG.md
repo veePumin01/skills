@@ -4,6 +4,9 @@ Newest first, one line per PR.
 
 ## 2026-12-24
 
+- The session's three model questions come in the same call as the "start?" question, and an answer that differs
+  becomes the next session's suggestion. A lane spec can name library versions (`VERSIONS:`), and a skill its upstream
+  dropped (`GONE`) comes with a way to find its successor.
 - `companions.py --stack` drops seven Go library skills, 61 skills in all. To remove them:
   `npx -y skills remove golang-graphql golang-google-wire golang-uber-dig golang-uber-fx golang-samber-do golang-samber-mo golang-samber-ro -g -y`
 - Lanes think in states, not only places: before editing, a lane goes through who and what can reach the code (another user,
