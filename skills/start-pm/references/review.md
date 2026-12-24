@@ -1,7 +1,7 @@
 # Review
 
 A review is fresh: it never reviews its own work and sees the ticket and the diff, not the builder's
-reasoning. A small show ticket (one module, a `TEST: new` with its failing line, no shared code) gets a
+reasoning. A small show ticket (one module, no shared code) gets a
 fresh subagent of yours, the spec below as its prompt and the lane's worktree as its folder. Use a review
 lane for an ask ticket, shared code, a large diff, or when a fix round adds logic.
 
@@ -44,6 +44,8 @@ An agent with no Skill tool opens the skill's SKILL.md under `~/.agents/skills/`
   `base`.
 - **NOT CHECKED** is a gap, never a pass: send it to a subagent, or name it in the digest. An UNPROVEN
   `SAFE BECAUSE:` on an ask ticket holds the merge.
+- A missing test is a NOTE, unless the spec or the repo's rules asked for one. The wrong behaviour it would
+  have caught is the finding.
 - Style with no repo rule behind it is left out. "No findings" is a good review.
 
 ## Closing

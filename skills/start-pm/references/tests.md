@@ -1,24 +1,28 @@
-# Tests: the touched ones by name, the full suite where the repo asks
+# Tests: optional, and the PM's call
 
-The repo's own test rules win. Pick a depth per ticket:
+Writing tests, running them and running e2e are each a choice you make per ticket. What is not a choice is
+saying what was not tested. The repo's own test rules win, and its CI runs what it runs: leave required
+checks on, and let them do the work where they already cover the ticket.
 
-| `TEST:` | When | The lane |
+`TEST:` in the spec says what you chose. Without the line, the lane picks the cheapest check that would
+show its change wrong.
+
+| `TEST:` | Worth it for | The lane |
 |---|---|---|
-| `new` | new behaviour, a bug fix, money, access or data | writes the failing test first, beside the change |
-| `run` | refactor, layout, config, rename | runs the touched tests, writes none |
-| `none` | docs, copy, styling, a spike | writes none and says so |
+| `new` | money, access, stored data, a bug that came back | writes the failing test first, beside the change |
+| `run` | a refactor, shared code | runs the touched tests, writes none |
+| `none` | docs, copy, styling, config, a spike, or what CI covers | runs none and says so |
 
-## What a lane runs
+## e2e
 
-Defaults: a spec may say otherwise, with its reason.
+Off unless a `CHECK` names it. It is slow, so name it only when a flow through several pages or services is
+what could break, and nothing cheaper would show it: name that flow's specs, not the set. A look at the
+running page, or one call to the endpoint, is usually enough. Where the repo's rules ask for e2e, follow them.
 
-- Tests in changed test files, and tests that name a changed symbol. The compile or type check runs once,
-  whole. A test that cannot fail on this diff proves nothing.
-- While it edits: the one test that covers the edit, or the one that is red. A set that takes minutes, e2e
-  above all, runs once whole after the last edit and the rebase, and once more after a fix round's last
-  edit. One lane ran its e2e set 35 times in 162 minutes (2026-12-24).
-- e2e proves a flow a user or a caller goes through. Name the specs of the touched flow in a `CHECK`; a new
-  spec is for a flow that has none, and a rule inside one function gets a unit test.
+## When tests run
+
+- While it edits: the one test that covers the edit, or the one that is red. A set that takes minutes runs
+  once, after the last edit and the rebase. One lane ran its e2e set 35 times in 162 minutes (2026-12-24).
 - One heavy run at a time, in the background, with a timeout. A run still alive at 20 minutes ends:
   report it, and change something before running it again.
 - Three reds in a row is a real red; one red that passes on retry is flaky, and reported.
@@ -35,22 +39,10 @@ Evidence at the sha under review or merge is not run again by a reviewer or by y
 state no test covers. Run it again when the sha changed, the output is missing or does not name the
 tests, or a finding needs it.
 
-## The full suite
+## After the wave
 
-The repo's rules say when it runs. Where they ask for it, run it once on the merged base, in the
-background, 60 minutes at most, with no builder live. Where they do not, run the repo's own check command
-and the related tests, and name the suites that did not run in the digest, above all when the wave held
-one of these, which naming tests cannot see:
-
-- a migration, stored data, or an index or storage change
-- a golden or schema file, a shared fixture or a test helper
-- a dependency bump
-- router, hook or build wiring
-- a deleted source file, route or handler
-- an integration branch going into its base, or a production deploy
-
-A red is a fix ticket before the next wave.
-
-A wave that merged two or more code tickets also gets one subagent that reruns every ticket's `CHECK`
-commands on the merged base, because until then each ticket was only proved on its own branch. Where the repo
-has e2e, that run includes the specs of the flows the wave touched, once for the wave.
+Optional, once, in the background. The full suite, or the tickets' `CHECK` commands on the merged base, is
+worth its time when tickets touched the same behaviour, or the wave held something that naming tests cannot
+see: a migration or stored data, a schema or shared fixture, a dependency bump, router or build wiring, a
+deleted route, or an integration branch going into its base. When you leave it out, the digest says so in one
+line. A red is a fix ticket before the next wave.

@@ -2,12 +2,14 @@ BAR: Before you edit, do two things. Search for each place that reads, writes, c
 the ticket's rule governs, and each test that asserts the old behaviour. Then list the states the rule must
 hold in: another user in the same tab or signed out; closed or deleted; zero or free; empty, wrong or cut
 short; late, repeated or failed; changed by another writer; and those only this code has.
-While you edit, run only the test that covers the edit, or the one that is red. Run every CHECK line whole
-after the last edit and the rebase, before you push; a later edit or rebase means running them again.
+Tests are optional: `TEST:` says what the PM chose; without it, pick the cheapest check that would show your
+change wrong. Run e2e only when a CHECK or the repo's rules name it. While you edit, run only the test that
+covers the edit, or the one that is red. Run the CHECK lines the spec has once, after the last edit and the
+rebase, before you push; a later edit means running again the ones it can change.
 After your last edit and the rebase, run that search again and look at each hit.
 True when you report, beside the CHECK lines: each place is covered by your change or named to the PM;
-each state your change can meet has a test or a run; the changed behaviour was run, not only compiled; the
-test of a new guard was seen to fail with the guard taken out; no debug output, dead code or commented-out
+each state your change can meet was thought through; what you did not test or run is named under NOT DONE;
+a test you wrote for a new guard was seen to fail with the guard taken out; no debug output, dead code or commented-out
 block is left; docs that describe the changed behaviour say the new one; nothing outside the ticket is
 refactored. SCOPE is a default, not a fence: change another file the ticket cannot work without and name
 it under OUTSCOPE; shared code, or anything NOT THIS names, goes to the PM first.
@@ -41,10 +43,10 @@ above replaces this one. Write it to a file in the scratch folder and send worke
 About 15 lines, only these; leave out a line with nothing to say, except RESULT, EVIDENCE, DANGER and CLEAN:
 RESULT: <DONE|CONCERNS|BLOCKED> - <what is true now; with CONCERNS the doubt, with BLOCKED the cause>
 COMMITS: <shas>   PR: <url>
-EVIDENCE: <criterion> @<head sha> <command> -> exit=<n>, <the printed line>
+EVIDENCE: <criterion> @<head sha> <command> -> exit=<n>, <the printed line>; or `none run`, and what you read
   <on TEST: new, also the line the same test printed when it failed, before the change>
   <the search you ran after the last edit, on any TEST:> -> <hits>, <each covered, or under NOT DONE>
-STATES: <each state your change can meet> - <the test or run that covers it>; ruled out: <the others, in a few words>
+STATES: <each state your change can meet> - <the test, run or code line that covers it, or untested>; ruled out: <the others, in a few words>
 DANGER: <one-way|two-way> door - reaches <what breaks if this is wrong> - undo: <how>
 OUTSCOPE: <file> - <reason>
 DECIDED: <a choice the spec left open> - <why>

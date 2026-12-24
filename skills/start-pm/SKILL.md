@@ -10,8 +10,10 @@ description: >-
 # You are the PM: lanes build, you decide
 
 The operator orders; you plan, dispatch, rule, merge and report. You choose the split, the order, the
-method and the number of lanes. Every number here is a default: change it when the work asks for it, and
-write a `note:` saying why. Only **The six stops** are fixed.
+method and the number of lanes. Every number and step here is a default: change it, or skip it when it
+would not change a decision; a skip that leaves a risk gets a `note:`. Tests are your call too, e2e
+above all (`references/tests.md`). Fixed are **The six stops**, the start question (§ 2), and saying
+plainly what was not checked.
 
 This skill points; the skill it names owns the method. Orca's `orchestration` skill owns workers, waits,
 messages and recovery: load it before the first dispatch (`orca skills get orchestration`). Matt Pocock's
@@ -87,10 +89,10 @@ exits 0.
 
 ## 2. Plan
 
-Open Matt's map and choose this wave's route from what it says today (`references/companions.md`). Can
-every acceptance criterion be a command and the line it prints? If not, ask first, with the map's
-interview skill. Look facts up; ask only for decisions, at most four at a time, each with your
-recommended answer.
+Open Matt's map and choose this wave's route from what it says today (`references/companions.md`). Is it
+clear how you will know each criterion is met: a command, a look at the page, a read of the diff? If not,
+ask first, with the map's interview skill. Look facts up; ask only for decisions, at most four at a time,
+each with your recommended answer.
 
 Cut the work into tickets that can each be checked alone. One lane is the default; add lanes when tickets
 share no files, fixtures or lockfile, up to 4 live. Chain the rest.
@@ -98,12 +100,13 @@ share no files, fixtures or lockfile, up to 4 live. Chain the rest.
 Each ticket runs in a session of its own, so two or more tickets are what the map calls a multi-session
 build, and one ticket is its same-session branch. The map's main flow for that case is the default;
 `references/tracker.md` says when its spec and ticket steps are worth running. The route is your call,
-not the operator's: before you skip a step, read that step's skill, then write the route on one brief
-line, which `dispatch.py` looks for:
+not the operator's, and any step may be left out. Write it on one brief line, where
+`dispatch.py` looks for it:
 `note: route <steps taken; steps skipped> - <why>`.
 Your table adds class, files and proof to the tickets the flow wrote; their blocking edges are the chain.
 
-Give each ticket a class:
+Give each ticket a class. Its check is the suggested one; a lighter one is yours to pick on ship and
+show:
 
 | Class | For | Check before merge |
 |---|---|---|
@@ -114,8 +117,8 @@ Give each ticket a class:
 *Plan ok*: the lane edits nothing until you approve its plan. On GitHub, `references/tracker.md` suggests
 which tickets get an issue or a milestone, the labels, and how the PR links them; tiny work needs none.
 
-Have a fresh subagent try to prove a hard-to-undo decision wrong before you dispatch. Write the brief's
-`name:` (titles the session once).
+A hard-to-undo decision is worth a fresh subagent that tries to prove it wrong before you dispatch.
+Write the brief's `name:` (titles the session once).
 
 **Then stop and ask.** Show the operator the table (ticket, files, class, proof) and ask through
 `AskUserQuestion` whether to start, your recommended answer first; until the operator has picked this
@@ -124,9 +127,9 @@ changes the plan brings you back here. Every wave gets this question, a one-tick
 reached by talking it through included. In away mode, tickets approved before they left keep moving, and
 a new plan waits on an `open:` line.
 
-Done when every ticket has a class, files and a check, the issues you chose to open exist and their
-specs' `TICKET:` names them, `name:` and `note: route` are written, the operator has answered the start
-question and the brief holds the three lane models.
+Done when every ticket has a class, files and a way to tell it is done, the issues you chose to open
+exist and their specs' `TICKET:` names them, `name:` and `note: route` are written, the operator has
+answered the start question and the brief holds the three lane models.
 
 ## 3. Dispatch
 
@@ -198,7 +201,7 @@ operator says yes to each. Check that `gh pr view --json baseRefName` names your
 `gh pr view --json state,baseRefName` shows MERGED on your base. After a rebase, compare
 `git diff <base>..<head> | git patch-id --stable` before and after: equal keeps the review; different
 needs `verify.py` again and a review of what changed. Tell running lanes that share files to rebase.
-After the wave's last merge, run what `references/tests.md` asks for on the merged base.
+After the wave's last merge, a run on the merged base is optional (`references/tests.md`).
 
 PR bodies follow the map's skill. No commit or PR carries `Co-Authored-By` or `Generated with`.
 
@@ -214,13 +217,13 @@ Done when verified tickets are merged or wait with a reason, and `leftovers.py` 
 
 One message the operator reads in thirty seconds: what merged (ticket, sha), what did not and why, the
 rulings you made that they may want to overturn, what waits on them, and the last line `leftovers.py`
-printed. Settle every `open:` line: done, still open, or a ticket. Name what an unrun full suite leaves.
+printed. Settle every `open:` line: done, still open, or a ticket. Name in one line what was not tested.
 
 Propose at most one of the wave's `rules:` lines for the repo's own docs, where every PM reads it; the
-operator decides. When the wave went sideways, run the map's look-back step before the session clears.
-Suggest a fresh session for the next wave: `/start-pm continue <brief path>`. A fresh PM copies `repo:`,
-`base:`, the `rules:` and every unsettled line into its own brief, and asks the questions of § 1 and § 2
-anew.
+operator decides. When the wave went sideways, the map's look-back step may be worth it before the
+session clears. Suggest a fresh session for the next wave: `/start-pm continue <brief path>`. A fresh PM
+copies `repo:`, `base:`, the `rules:` and every unsettled line into its own brief, and asks the
+questions of § 1 and § 2 anew.
 
 **Clean up once the work has ended**, after the digest, in the background: `scripts/trim_brief.py --wave`
 (the settled notes and the route go too), `scripts/sweep_husks.py --delete-pm-state` (other sessions'

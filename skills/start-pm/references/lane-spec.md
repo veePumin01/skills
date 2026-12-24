@@ -35,10 +35,10 @@ cause of any that failed before. Run the command first; if it does not fail, cha
 report the output. If it does, search for the other cases of that class: fix those inside SCOPE in this
 round, and send the PM each one outside it as a `RISK:`>
 CHECKPOINT: plan        <- ask tickets only, with § Plan checkpoint copied in
-TEST: <new|run|none>    <- references/tests.md; on new, the CHECK lines are the agreed test seams
+TEST: <new|run|none>    <- optional, references/tests.md; on new, the CHECK lines are the agreed test seams
 STEPS: Call the Skill tool: <a skill you chose for this ticket; one line each, in order>
 RULES: <the brief's rules: lines>
-CHECK: <command> -> <the printed line that proves one criterion>
+CHECK: <command> -> <the printed line that proves one criterion>    <- as many as the ticket is worth
 SCOPE:
 <each file or directory this lane owns, one per line; a directory ends in /;
 a name with a space, or a bare one such as `LICENSE`, goes in backticks>
@@ -52,11 +52,10 @@ The report's labels carry the reading order: `RESULT:` says whether to read on, 
 `DANGER:` how carefully to merge, and it is what the PR template's danger part repeats. A two-way door can be
 undone by a revert; a one-way door cannot (data, a message sent, a published contract).
 
-Every criterion is a `CHECK`; one that no command can prove goes back to the ticket first. When a user
-can see the change, one `CHECK` drives the running page, command or endpoint and reads the result back;
-unit tests alone do not prove it. The `CHECK` lines name every suite that exercises the touched path, e2e
-included, and run its affected tests. A lockfile a lane changes is always in its SCOPE. Replacing something
-removes the old one with its callers, tests and docs, and one `CHECK` proves it gone (`git grep '<old key>'` -> exit=1).
+A `CHECK` is for a criterion whose failure would cost something; the lane answers the others in a sentence.
+The cheapest one that would show the change wrong is enough: when a user can see the change, that is often
+one look at the running page or one call to the endpoint. Leave e2e out unless you want it. A lockfile a
+lane changes is always in its SCOPE. Replacing something removes the old one with its callers, tests and docs; a `CHECK` can prove it gone (`git grep '<old key>'` -> exit=1).
 
 ## Plan checkpoint
 
