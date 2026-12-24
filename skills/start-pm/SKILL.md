@@ -151,9 +151,9 @@ The wave needs a run, its id on the brief's `run:` line:
 `orca orchestration run-create --objective "<the brief's name>" --environment local`.
 Write the spec from `references/lane-spec.md`, then start it with `scripts/dispatch.py`. One ticket per
 lane; Builder, Reviewer and Risk reviewer are separate lanes; `references/review.md` says when a
-subagent reviews instead. Lanes of show and ask tickets, reviewers too, start with `--keep-open`, so a fix or re-review
-returns to the lane that knows the code. Then end the turn: Orca wakes you for a question, a finish
-and a lane that went silent.
+subagent reviews instead. Lanes of show and ask tickets, reviewers too, start with `--keep-open`, so a
+fix or re-review returns to the lane that knows the code. Then end the turn: Orca wakes you for a
+question, a finish and a lane that went silent.
 
 **One reader for the mail.** On a wake, run `scripts/messages.py --run <run>` in place of the `check` the
 wake names, until it prints `none`, and answer every message. A read hands each message out once,
@@ -195,13 +195,12 @@ Then the ticket's review: `references/review.md`.
 
 **Stop the loop by cause.** Only a Critical or Required finding sends a fix back, and it goes back as
 the class of fault, not the one line (`FIXES:` in `references/lane-spec.md`). Pause when the same
-finding fails its second fix, or when a re-review finds a fault the fix itself made: most later rounds
-start there. Write the cause as a `note:`. After a fix-made fault the default is to cut scope: restore
-the base behaviour and give the rest its own ticket. A fresh lane, a question to the operator or one
-more round is for when you can say why it beats the cut. Keep each round's cause in `fixes=`, such as
-`fixes=2(edge,fix-made)`: `edge` (a missed caller, state or input), `fix-made`, `docs`, `test`, `spec`.
-After it, write `cut=1` when you cut, and `escaped=<n>` for faults found after the merge, in `done.md`
-too.
+finding fails its second fix, or when a re-review finds a fault the fix itself made. Write the cause as
+a `note:`. After a fix-made fault the default is to cut scope: restore the base behaviour and give the
+rest its own ticket. A fresh lane, a question to the operator or one more round is for when you can say
+why it beats the cut. Keep each round's cause in `fixes=`, such as `fixes=2(edge,fix-made)`: `edge` (a
+missed caller, state or input), `fix-made`, `docs`, `test`, `spec`. After it, write `cut=1` when you
+cut, and `escaped=<n>` for faults found after the merge, in `done.md` too.
 
 **Learn in the same turn.** A miss that cost a fix round or a red base becomes a `rules:` line at once,
 so the next spec carries it; a `note:` reaches no lane.
