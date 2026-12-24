@@ -22,6 +22,7 @@ STACK = tuple((*SKILLS, source, *(x for name in names for x in ("--skill", name)
     ("https://ui.nuxt.com", ("nuxt-ui",)),  # the site's own copy: cloning nuxt/ui runs past a minute
     ("harlan-zw/nuxt-seo", ("nuxtjs-seo",)),
     ("vuejs-ai/skills", ("vue-best-practices",)),
+    ("antfu/skills", ("vitest",)),
     ("amElnagdy/guard-skills", ("test-guard",)),
     ("cloudflare/security-audit-skill", ("security-audit",)),
     ("cursor/plugins", ("blast-radius",)),

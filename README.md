@@ -43,7 +43,7 @@ python "$HOME\.claude\skills\start-pm\scripts\companions.py"
 
 ### Skill ตาม stack (ไม่บังคับ)
 
-ถ้าทำเว็บด้วย Nuxt หรือ Go ให้เติม `--stack` ท้ายคำสั่ง `companions.py` จะได้เพิ่ม 67 ตัว ดึงจากต้นทางของแต่ละเจ้า
+ถ้าทำเว็บด้วย Nuxt หรือ Go ให้เติม `--stack` ท้ายคำสั่ง `companions.py` จะได้เพิ่ม 68 ตัว ดึงจากต้นทางของแต่ละเจ้า
 
 | Skill | ใช้เมื่อ |
 |---|---|
@@ -54,6 +54,7 @@ python "$HOME\.claude\skills\start-pm\scripts\companions.py"
 | `blast-radius` | ดูว่าการแก้จะทำให้ส่วนไหนพัง และรันพิสูจน์ก่อน merge |
 | `supabase-postgres-best-practices` | เขียน query, index และ schema ของ PostgreSQL |
 | `cloudflare` | เลือกบริการและแก้ปัญหา Cloudflare |
+| `vitest` | เขียนเทสต์ฝั่งหน้าเว็บ |
 | `test-guard` | ตัดเทสต์ที่ซ้ำหรือ mock มากเกินไป |
 | `gsap-core`, `gsap-frameworks`, `gsap-scrolltrigger`, `gsap-timeline`, `gsap-plugins`, `gsap-utils`, `gsap-performance` | ทำ animation ด้วย GSAP |
 | `tiptap` | ทำช่องแก้ไขข้อความ |
