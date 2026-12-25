@@ -106,6 +106,11 @@ clear how you will know each criterion is met: a command, a look at the page, a 
 ask first, with the map's interview skill. Look facts up; ask only for decisions, at most four at a time,
 each with your recommended answer.
 
+**How strict is this app?** When the repo does not say, ask it once with those: which mistakes should the
+app block, and which may a user make and correct? A `rules:` line carries the answer to every lane, such
+as `internal tool: saves overwrite; block only missing rights, wrong amounts and lost data`. Propose it
+for the repo's own docs in the digest.
+
 Cut the work into tickets that can each be checked alone. One lane is the default; add lanes when tickets
 share no files, fixtures or lockfile, up to 4 live. Tickets that wait on each other gain nothing from
 lanes of their own: a chain of small ones usually goes to one lane, in order, as one ticket with a commit
@@ -166,7 +171,8 @@ Outside an Orca terminal nothing wakes you: keep one
 
 **Show the board when it changed**: a ticket landed or blocked, something waits on the operator, or they
 ask. Running, waiting on them (each with your recommendation), next: at most 8 lines, from the brief. Any
-other wake ends in one line.
+other wake ends in one line. What starts waiting on them comes before your next task, your own PRs
+included: the PR number, its target and the way back.
 
 **Talk like a manager with a team**, with no limit on rounds. Answer a lane's question, idea or pushback
 with the decision and its reason: `orca orchestration reply --id <message>`. Write first when a decision
@@ -224,6 +230,11 @@ operator says yes to each. Check that `gh pr view --json baseRefName` names your
 `git diff <base>..<head> | git patch-id --stable` before and after: equal keeps the review; different
 needs `verify.py` again and a review of what changed. Tell running lanes that share files to rebase.
 After the wave's last merge: `references/tests.md` § After the wave.
+
+**A release or a hotfix** passes the first stop, and a hotfix branches from production. While it deploys,
+old and new run side by side: deploy first the side that works with both versions. When one merge deploys
+both sides, make each work with the other's old version, or split the PR. It is done when you have
+checked the live result, production is merged back into your base and the running lanes know.
 
 PR bodies follow the map's skill. No commit or PR carries `Co-Authored-By` or `Generated with`.
 

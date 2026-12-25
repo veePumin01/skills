@@ -44,7 +44,10 @@ An agent with no Skill tool opens the skill's SKILL.md under `~/.agents/skills/`
 - **Critical**: loses data, money or access, or breaks production. **Required**: the ticket is not met,
   or behaviour is wrong. Both need a run that shows it.
 - **Reach**: before an edge case sends a fix back, name who meets it and how. One that no real use reaches
-  is a NOTE, and an issue if it is worth keeping. Money, access and personal data are exempt.
+  is a NOTE, and an issue if it is worth keeping. Exempt is a case that ends in a wrong amount, lost data,
+  or someone seeing or doing what they have no right to.
+- **A new refusal or confirm** as the fix is the PM's decision, a missing rights check aside: propose first
+  how the user's action can simply work.
 - **NOTE**: anything else worth saying, at `file:line`. A defect the base already had is a NOTE marked
   `base`.
 - **NOT CHECKED** is a gap, never a pass: send it to a subagent, or name it in the digest. An UNPROVEN
