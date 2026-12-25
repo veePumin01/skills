@@ -95,6 +95,10 @@ with tempfile.TemporaryDirectory() as home:
 with tempfile.TemporaryDirectory() as home:
     # a brief no Orca run can vouch for stays a month, then goes: nothing else would ever remove it
     young, aged = session(home, "young", 20), session(home, "aged", 31)
+    points = session(home, "points", 31)
+    for n, body in (("brief.md", "open: the list is in backlog.md\n"), ("backlog.md", "x")):
+        open(os.path.join(points, n), "a").write(body)
+        os.utime(os.path.join(points, n), (time.time() - 31 * 86400,) * 2)
     over, early = session(home, "over", 8), session(home, "early", 6)
     for d, state in ((young, "building"), (aged, "building"), (over, "merged"), (early, "merged")):
         t = os.path.getmtime(os.path.join(d, "brief.md"))
@@ -106,6 +110,7 @@ with tempfile.TemporaryDirectory() as home:
     check("a run Orca cannot list: kept at 20 idle days, swept at 31", young not in dirs and aged in dirs, dirs)
     check("Orca forgot the run and every ticket is settled: swept at 8 idle days, kept at 6",
           over in dirs and early not in dirs, dirs)
+    check("an open: line that names a file keeps its folder past 30 days", points not in dirs, dirs)
     sweep_husks.cmd_delete_pm_state(home, os.path.join(home, "tmp"), None)
     left = open(os.path.join(home, ".local/state/start-pm/open.md")).read()
     check("a swept session's open: line is carried to open.md with its repo", left == "shop aged: rotate the key\n"

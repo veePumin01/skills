@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Self-check for leftovers.py on a throwaway home with a stubbed Orca: python3 test_leftovers.py"""
-import json, os, pathlib, shutil, subprocess, sys, tempfile, time
+import json, os, re, pathlib, shutil, subprocess, sys, tempfile, time
 
 HERE = pathlib.Path(__file__).parent
 sys.path.insert(0, str(HERE))
@@ -105,6 +105,15 @@ with tempfile.TemporaryDirectory() as tmp:
     rc, out = run()
     check("a file beside the brief and a full scratchpad are LEFT",
           "LEFT state" in out and "LEFT scratch" in out and "left=2" in out, out)
+
+    text = open(os.path.join(me, "brief.md")).read()
+    open(os.path.join(me, "brief.md"), "a").write("open: keep nothing in the vault; follow-ups are in old-spec.md\n")
+    os.makedirs(os.path.join(me, "vault"))
+    rc, out = run()
+    check("a file the brief names is KEPT, a folder whose name is only a word in it is LEFT",
+          re.search(r"KEPT state \S*old-spec\.md ", out) and re.search(r"LEFT state \S*vault ", out), out)
+    os.rmdir(os.path.join(me, "vault"))
+    open(os.path.join(me, "brief.md"), "w").write(text)
 
     # --all: a quiet session's leftovers, never a busy one's
     for sid, age in (("quiet", 2), ("busy", 0)):

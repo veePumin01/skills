@@ -436,7 +436,7 @@ def pm_state(home, days=7, now=None, quiet=False):
     """PM state start-pm leaves behind (a brief, reports, artifacts): a session dir once nothing in it
     changed for `days` and every lane of its Orca run has ended. The current session's dir always stays,
     and so does one whose brief names a `kept: <worktree> <reason>` that is still on disk, or holds an
-    `open:` line and has been idle under 30 days. When Orca forgot the run, a brief with no unsettled ticket
+    `open:` line and has been idle under 30 days, or one that names a file in the dir. When Orca forgot the run, a brief with no unsettled ticket
     goes at `days` too, and any other at 30."""
     now = now or time.time()
     root = os.path.join(home, ".local/state")
@@ -465,6 +465,11 @@ def pm_state(home, days=7, now=None, quiet=False):
         if re.search(r"(?m)^open:", read_brief(d)) and idle < 30:
             if not quiet:
                 print(f"SKIP {d} (open: lines; swept after 30 idle days)")
+            continue
+        held = trim_brief.named("\n".join(re.findall(r"(?m)^open:.*", read_brief(d))), d)
+        if held:  # open.md would carry the line and lose the file it points at
+            if not quiet:
+                print(f"SKIP {d} (an open: line needs {', '.join(sorted(held))}; settle it, or move the file to a handoff)")
             continue
         # a session dir is settled when Orca's worker-list says every lane of its run has ended
         run, live = open_workers(d)

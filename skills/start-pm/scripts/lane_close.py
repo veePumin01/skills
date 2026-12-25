@@ -354,6 +354,12 @@ open_ = sorted({(w.get("state") or w.get("dispatchStatus") or "unknown") for w i
 if open_ and not a.dry_run:
     print(f"KEPT {wt} (Orca reports {', '.join(open_)}: read its terminal and settle it first; "
           "worker and terminal untouched)")
+    print("  A lane that ended its turn without a report, and is not waiting for your answer: see that `git status` is clean "
+          "and HEAD is pushed, then rerun after")
+    for w in rows:
+        if not settled(w):
+            print(f"  orca orchestration worker-stop --dispatch {w.get('dispatchId')}; if it says stop_unknown because the "
+                  f"terminal is external: orca terminal close --terminal {w.get('terminal') or '<handle from worker-show>'}")
     tokens_line()
     sys.exit(3)
 
