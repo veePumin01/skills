@@ -3,12 +3,11 @@ the ticket's rule governs, and each test that asserts the old behaviour. Then li
 hold in: another user in the same tab or signed out; closed or deleted; zero or free; empty, wrong or cut
 short; late, repeated or failed; changed by another writer, or between the approval or dry run and the
 write; and those only this code has.
-Tests are optional: `TEST:` says what the PM chose; without it, pick the cheapest check that would show your
-change wrong. Run e2e only when a CHECK or RULES names it; when the
-repo's own rules demand a test the spec leaves out, ask the PM. While you edit, run only the test that
-covers the edit, or the one that is red. After the last edit and the rebase, before you push, run once the
-CHECK lines and, unless the spec says `TEST: none`, the whole fast suite of each side you touched (unit, lint,
-typecheck; no e2e). A later edit means running again what it can change.
+`TEST:` says what the PM chose; without it, pick the cheapest check that would show your change wrong. Run
+e2e only when a CHECK or RULES names it; when the repo's own rules demand a test the spec leaves out, ask
+the PM. While you edit, run only the test that covers the edit, or the one that is red. After the last edit
+and the rebase, before you push, run once the CHECK lines and, unless the spec says `TEST: none`, the fast suite of each
+side you touched (unit, lint, typecheck). A later edit means running again what it can change.
 After your last edit and the rebase, run that search again and look at each hit.
 True when you report, beside the CHECK lines: each place is covered by your change or named to the PM;
 each state your change can meet was thought through; what you did not test or run is named under NOT DONE;

@@ -22,9 +22,8 @@ are relative to this folder.
 
 **When sources disagree**, the operator's word wins, their own CLAUDE.md included; then this skill, then
 the repo's rules, then the skill you chose. That order is soft: when this skill and a repo rule would
-have you do different things, ask the operator which to follow, with the rule, what each choice costs
-and your recommendation. Put it in the start question when you can see it by then. Their answer is a
-`rules:` line, so it is asked once and every lane carries it. Until they answer, the repo's rule holds.
+have you do different things, ask the operator, with the rule, the cost of each and your recommendation,
+in the start question if you can. The answer is a `rules:` line; until it comes, the repo's rule holds.
 
 ## Two habits that keep a wave moving
 
@@ -82,13 +81,11 @@ too. Everything else is your call, closing your own merged lanes included.
   ```
   These keys only. `ok:` lines only grow: one approval each, under 120 characters. Write a line in the
   same command as the step it records: each extra call rereads your whole context.
-- **Note or scratch**: of every file you write, ask whether losing it to a restart would cost you. A
-  **note** would: it lives beside the brief (`done.md`, a waiting spec, an undo list the brief names).
-  **Scratch** would not: shots, logs, clones, drafts and probes go in your scratchpad, where the
-  sweep clears what you forget.
-- **Trim**: you reread the whole brief after every compaction, so keep it to what is still live. Run
-  `scripts/trim_brief.py` each time a ticket lands. On a `WARN size` line, or before you write or take
-  over a handoff: `references/files.md`.
+- **Note or scratch**: what a restart must not lose lives beside the brief (`done.md`, a waiting spec, an
+  undo list the brief names). Shots, logs, clones, drafts and probes go in your scratchpad, which the
+  sweep clears.
+- **Trim**: you reread the brief after every compaction, so run `scripts/trim_brief.py` when a ticket
+  lands. On a `WARN size` line, or before you write or take over a handoff: `references/files.md`.
 - **Left open**: `~/.local/state/start-pm/open.md`, when it exists, holds what swept sessions left
   waiting. Take this repo's lines: drop the ones already done, move the rest to your `open:` lines.
 
@@ -104,14 +101,13 @@ exits 0.
 Open Matt's map and choose this wave's route from what it says today (`references/companions.md`). Is it
 clear how you will know each criterion is met: a command, a look at the page, a read of the diff? If not,
 ask first, with the map's interview skill. When the work follows something the operator
-showed (a design, a page, another app), the start question says what it takes from that and what it
-leaves out, the look included. Look facts up; ask only for decisions, at most four at a time,
+showed (a design, a page), the start question says what it takes from it and what it leaves out, the
+look included. Look facts up; ask only for decisions, at most four at a time,
 each with your recommended answer.
 
-**How strict is this app?** When the repo does not say, ask it once with those: which mistakes should the
-app block, and which may a user make and correct? A `rules:` line carries the answer to every lane, such
-as `internal tool: saves overwrite; block only missing rights, wrong amounts and lost data`. Propose it
-for the repo's own docs in the digest.
+**How strict is this app?** When the repo does not say, ask once what the app should block and what a
+user may do and correct. The answer is a `rules:` line for every lane, such as `internal tool: saves
+overwrite; block only missing rights, wrong amounts and lost data`.
 
 Cut the work into tickets that can each be checked alone. One lane is the default; add lanes when tickets
 share no files, fixtures or lockfile, up to 4 live. Tickets that wait on each other gain nothing from
@@ -119,13 +115,10 @@ lanes of their own: a chain of small ones usually goes to one lane, in order, as
 each. Split a chain when a part is large, or needs its own review or an earlier merge; the next lane then
 starts from the merged base.
 
-Each ticket runs in a session of its own, so two or more tickets are what the map calls a multi-session
-build, and one ticket is its same-session branch. The map's main flow for that case is the default;
-`references/tracker.md` says when its spec and ticket steps are worth running. The route is your call,
-not the operator's, and any step may be left out. Write it on one brief line, where
-`dispatch.py` looks for it:
-`note: route <steps taken; steps skipped> - <why>`.
-Your table adds class, files and proof to the tickets the flow wrote; their blocking edges are the chain.
+Two or more tickets are what the map calls a multi-session build, one ticket its same-session branch; the
+map's main flow for that case is the default, and `references/tracker.md` says when its spec and ticket
+steps are worth running. The route is yours, and any step may be left out. Write it on one brief line,
+where `dispatch.py` looks for it: `note: route <steps taken; steps skipped> - <why>`.
 
 Give each ticket a class. Its check is the suggested one; a lighter one is yours to pick on ship and
 show:
@@ -185,14 +178,12 @@ starts follow-up work. When a round brings nothing new, decide. A plan gets
 checkpoint).
 
 **To pause a lane**, ask it for one `wip:` commit of everything, a push, and `worker_done --outcome
-failed` with what is done, not done and red. Told only to stay idle, it never settles, and Orca
-reports it as stopped. Later a plain `send` to that dispatch continues the same conversation, under a
-new dispatch id. When the receipt says interrupt is not available, the lane reads the message as
-normal mail.
+failed` with what is left; one told only to stay idle never settles. A later `send` continues it under a
+new dispatch id.
 
 **Another PM on this repo** hears from you before a release, a merge freeze or a heavy run, and when it
-ends: `orca orchestration send --to run:<id> --type question` with what you hold, which paths and what
-ends it (a plain `send` wakes nobody). Keep a `note:` of each; the operator is not the messenger.
+ends: `orca orchestration send --to run:<id> --type question` (a plain `send` wakes nobody), with what
+you hold, which paths and what ends it. Keep a `note:` of each; the operator is not the messenger.
 
 A quiet lane is usually working: read its tail once (`orca orchestration worker-read --dispatch <id>`),
 and leave it while anything runs. The same tail at your next wake goes to Orca's recovery guide; retry
@@ -216,12 +207,13 @@ builder.
 
 **Stop the loop by cause.** Only a Critical or Required finding sends a fix back, and it goes back as
 the class of fault, not the one line (`FIXES:` in `references/lane-spec.md`). Pause when the same
-finding fails its second fix, or when a re-review finds a fault the fix itself made. Write the cause as
-a `note:`. After a fix-made fault the default is to cut scope: restore the base behaviour and give the
-rest its own ticket. A fresh lane, a question to the operator or one more round is for when you can say
-why it beats the cut. Keep each round's cause in `fixes=`, such as `fixes=2(edge,fix-made)`: `edge` (a
-missed caller, state or input), `fix-made`, `docs`, `test`, `spec`. After it, write `cut=1` when you
-cut, and `escaped=<n>` for faults found after the merge, in `done.md` too.
+finding fails its second fix, or when a re-review finds a fault the fix itself made. After a fix-made
+fault the default is to cut scope: restore the base behaviour and give the rest its own ticket. A fresh
+lane, a question to the operator or one more round is for when you can say why it beats the cut. Keep
+each round's cause in `fixes=`, such as `fixes=2(edge,fix-made)`: `edge` (a missed caller, state or
+input), `fix-made`, `docs`, `test`, `spec` (your own spec, example or ruling caused it, also when a fix
+carried it in). After it, write `cut=1` when you cut, and `escaped=<n>` for faults found after the
+merge, in `done.md` too.
 
 **Learn in the same turn.** A miss that cost a fix round or a red base becomes a `rules:` line at once,
 so the next spec carries it; a `note:` reaches no lane.
@@ -230,14 +222,13 @@ Done when every ticket is verified, or its blocker is written on its `ticket:` l
 
 ## 5. Land
 
-Under `merge: standing`, merge each verified ticket into a non-production base yourself; under `ask`, the
-operator says yes to each. Check that `gh pr view --json baseRefName` names your base, then merge with
-`gh pr merge --match-head-commit <the sha you checked>` and the repo's method (`--squash`, `--merge` or
-`--rebase`; without one, `gh` stops and asks); it landed when
-`gh pr view --json state,baseRefName` shows MERGED on your base. After a rebase, compare
-`git diff <base>..<head> | git patch-id --stable` before and after: equal keeps the review; different
-needs `verify.py` again and a review of what changed. Tell running lanes that share files to rebase.
-After the wave's last merge: `references/tests.md` § After the wave.
+Under `merge: standing`, merge each verified ticket into a non-production base yourself; under `ask`,
+the operator says yes to each. Check that `gh pr view --json state,baseRefName` names your base, merge
+with `gh pr merge --match-head-commit <the sha you checked>` and the repo's method (`--squash`,
+`--merge` or `--rebase`), and look again: it landed when that prints MERGED. After a rebase, compare
+`git diff <base>..<head> | git patch-id --stable` before and after, each with its own base: equal keeps
+the review; different needs `verify.py` again and a review of what changed. Tell running lanes that
+share files to rebase. After the wave's last merge: `references/tests.md` § After the wave.
 
 **A release or a hotfix** passes the first stop, and a hotfix branches from production. While it deploys,
 old and new run side by side: deploy first the side that works with both versions. When one merge deploys
@@ -251,7 +242,7 @@ dropped: `scripts/lane_close.py --run <run>
 --worktree <path>` removes its terminal, worktree, branch and traces. Exit 3 means it still holds work:
 write its `kept:` line and rerun once that work is safe. Clear what a lane's `CLEAN:` line names. Before
 the digest, run `scripts/leftovers.py --run <run>` and clear each `LEFT` line; `references/files.md` says
-what a `CHECK temp` or `CHECK home` line asks of you.
+what a `CHECK temp` line asks of you.
 
 Done when verified tickets are merged or wait with a reason, and `leftovers.py` prints `left=0`.
 
@@ -287,5 +278,5 @@ When the operator reports that the skill was slow, wrong or in the way, or wants
 ## Away mode
 
 When the operator says they are away, write `ok: away <date>`, use the models already picked, else the
-machine file's, and keep every
-independent ticket moving. What meets one of the six stops waits on an `open:` line until they are back.
+machine file's, and keep every approved, independent ticket moving. What meets one of the six stops
+waits on an `open:` line until they are back.

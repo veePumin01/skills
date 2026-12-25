@@ -2,6 +2,17 @@
 
 Newest first, one line per PR. Each version is a [release](https://github.com/veePumin01/skills/releases).
 
+## 1.9.2 - 2026-12-25
+
+- Less text for the PM to carry, after a count over 17 PM sessions and 7,456 turns. The skill's text is about 2% of what a
+  turn reads, so the saving is small: most of the cost is the number of turns and the length of the session.
+- Removed: `CHECK home` in `leftovers.py`, which never reported anything; what each system does with its temp folder; and
+  the table of what each step must return.
+- A fix round says what must hold and the check that proves it, and leaves the how to the lane. A fix the PM prescribes on
+  an ask ticket is tested like a plan. A round the PM's own text caused is counted as `spec`.
+- `references/proof.md`: what an approval showed still holds at the write, and a printed command never reaches its write
+  after a failed step.
+
 ## 1.9.1 - 2026-12-25
 
 - `look_back.py` counts a ticket id that a later wave used again as its own ticket, and a cause in free words as one `other`.
