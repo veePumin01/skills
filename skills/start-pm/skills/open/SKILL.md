@@ -22,13 +22,30 @@ summary can say merged while the PR is open.
    - work promised for later, with a date or a trigger: it needs an issue, because no session will remember
 
    Another session's work stays out, unless the operator asks for all of it.
-3. **Answer** in the operator's language, in this order, leaving out an empty part. Say what each item is in
-   plain words; a number or a branch name alone tells them nothing.
-   - **Waiting on you**: each decision, with your recommendation
-   - **Still running**: what, and what ends it
-   - **Left for later**: the issue, or the `open:` line a fresh session continues from
-   - **Not checked**: each source that did not answer
-   - **Can this session close?** Yes; or no, and the one thing that must happen first. Work that only waits on
-     the operator or on a date does not hold a session open once it is written down.
+3. **Answer** in the operator's language, headings included, in the shape below.
+
+```md
+**Can this session close? <Yes | No: the one thing that must happen first>**
+
+**Waiting on you**
+1. **<the decision, in plain words>**: <what it changes for you>. I suggest <choice>. <link or command>
+
+**Still running**
+- <what>: ends when <event>
+
+**Left for later**
+- <what>: starts at <date or trigger>. <issue, or where it is written down>
+
+**Not checked**: <source>, <why>
+```
+
+- Leave out a heading with nothing under it. With nothing open at all, the first line and what you checked are
+  the whole answer.
+- Number the decisions, one each, so that "1 yes, 2 delete" answers them. Most urgent first; a secret
+  to rotate, by name, comes before the rest.
+- One or two lines an item. Say what it is before its number, branch or file name: the reader has not followed
+  the work. Many small items of one kind are one line with a count, and what was
+  checked and clean is one line at the end.
+- Work that waits only on the operator or on a date does not hold a session open once it is written down.
 
 Done when every item above was looked up in this turn and is in the answer, finished, or named as not checked.

@@ -26,8 +26,19 @@ to another session, or to nobody you can name, stays as found and is listed. Pat
    - junk files, then what is in your scratchpad. The session's transcript stays.
 5. **Check again** from live state: `../../scripts/closing.py` when there is a brief, `git status` and
    `git worktree list` in each repo you touched, the processes and tabs you closed.
-6. **Report** in the operator's language: **open work** in order of priority, or that nothing is open; what
-   **needs them**, secrets to rotate included; what was **cleaned**; what was **kept**, and why; what could not
-   be checked. With a handoff: its full path, and the one line that starts the next session from it.
+6. **Report** in the operator's language, headings included, in the shape below. The rules under the shape in
+   `../open/SKILL.md` hold here too.
+
+```md
+**<Closed: nothing open | Closed: <n> left open, all written down | Not closed: what blocks it>**
+
+**Still open**
+1. **<what, in plain words>**: <what happens next, and who does it>. <link>
+
+**Cleaned**: <counts by kind, such as 2 lanes, 3 tabs>
+**Kept**: <what>, <why>
+**Not checked**: <source>, <why>
+**Next session**: `<full path of the handoff>`, start it with `<one line>`
+```
 
 Done when every item of step 1 is in the report as finished, open, cleaned or kept, and step 5 agrees.
