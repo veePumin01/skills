@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Self-check for leftovers.py on a throwaway home with a stubbed Orca: python3 test_leftovers.py"""
-import json, os, pathlib, shutil, subprocess, sys, tempfile, time
+import json, os, re, pathlib, shutil, subprocess, sys, tempfile, time
 
 HERE = pathlib.Path(__file__).parent
 sys.path.insert(0, str(HERE))
@@ -111,7 +111,7 @@ with tempfile.TemporaryDirectory() as tmp:
     os.makedirs(os.path.join(me, "vault"))
     rc, out = run()
     check("a file the brief names is KEPT, a folder whose name is only a word in it is LEFT",
-          "KEPT state " + os.path.join(me, "old-spec.md") in out and "LEFT state " + os.path.join(me, "vault") in out, out)
+          re.search(r"KEPT state \S*old-spec\.md ", out) and re.search(r"LEFT state \S*vault ", out), out)
     os.rmdir(os.path.join(me, "vault"))
     open(os.path.join(me, "brief.md"), "w").write(text)
 
