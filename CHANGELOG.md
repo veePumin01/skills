@@ -2,6 +2,15 @@
 
 Newest first, one line per PR. Each version is a [release](https://github.com/veePumin01/skills/releases).
 
+## 1.8.0 - 2026-12-25
+
+- Two child skills come with `start-pm`: `/start-pm:open` lists open work from live state and says whether the session can
+  close, and `/start-pm:close` settles, cleans up and reports. Both also start from plain words, and work in a session that
+  runs no lanes. They replace `references/closing.md`. After the update, open a new session or run `/reload-plugins`,
+  and add the line from the README to your CLAUDE.md: in trials, plain words started the skill only with it.
+- Both answer in one shape: the verdict in the first line, then numbered decisions you can answer with "1 yes, 2 delete".
+- `references/files.md` says what a handoff holds.
+
 ## 1.7.1 - 2026-12-25
 
 - On trial, judged with `look_back.py` after about 20 tickets by the `edge` and `fix-made` rounds: the PM asks once how
