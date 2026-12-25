@@ -185,6 +185,12 @@ def brief_path():
     return os.path.join(HOME, ".local", "state", "start-pm", "sessions", sid, "brief.md") if sid else ""
 
 
+def origin(path):
+    """`owner/repo` of a checkout's origin, or "" when git cannot say."""
+    rc, out = run("git", "-C", path, "remote", "get-url", "origin")
+    return "" if rc else "/".join(re.split(r"[/:\\]", re.sub(r"\.git/?$", "", out.strip()))[-2:]).lower()
+
+
 def overlap():
     """Refuse a lane whose SCOPE meets a live lane's in this run, unless --allow-overlap names why.
     shortcut: compares SCOPE path lines only; a lane that writes outside its SCOPE shows up later as
@@ -202,11 +208,14 @@ def overlap():
         rows = None
     if rows is None and not a.dry_run:
         print(f"WARN overlap not checked: Orca did not list the run's lanes ({out[:150]}); compare SCOPE yourself")
-    hits = []
+    hits, here = [], origin(a.repo)
     for w in rows or []:
         d = w.get("dispatchId")
         if w.get("outcome") != "in_progress" or not d:
             continue
+        theirs = origin(str(w.get("workspace", "")).split("::", 1)[-1])
+        if theirs and here and theirs != here:
+            continue  # the same folder names in another repo do not meet
         rc, body = run(ORCA, "orchestration", "brief", "--dispatch", d, *ENV)
         if rc or "=== TASK ===" not in body:
             print(f"WARN overlap not checked against {verify.lane_of(w)} ({d}): Orca gave no spec for it")

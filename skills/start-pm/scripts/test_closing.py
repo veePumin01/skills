@@ -19,7 +19,7 @@ def run(text, pr="MERGED", mail='{"result":{"messages":[]}}', left=(0, "left=0 k
     def call(*cmd, cwd=None):
         seen.append(cmd)
         if cmd[0] == "gh":
-            return rc, pr + "\n"
+            return rc, f"{pr} https://github.com/o/r/pull/{cmd[3]}\n"
         return left if cmd[1].endswith("leftovers.py") else (rc, mail)
     closing.call = call
     with tempfile.TemporaryDirectory() as d:
@@ -39,10 +39,10 @@ code, out, _ = run(CLEAN + "ticket: #2 ask lane=b state=building\nticket: #3 shi
 check("unsettled tickets, one that waits, and open lines are listed",
       code == 1 and "TICKET #2" in out and "TICKET #3" in out and "WAITS rotate the key" in out and "close=no open=3" in out, out)
 code, out, _ = run(CLEAN, pr="OPEN")
-check("a ticket written merged whose PR is open is caught", code == 1 and "CLAIM PR #7 is OPEN" in out, out)
+check("a ticket written merged whose PR is open is caught", code == 1 and "CLAIM o/r#7 is OPEN" in out, out)
 code, out, _ = run(CLEAN + "ticket: #2 ask PR7 state=PAUSED\nticket: #2 ask state=LIVE\n")
 check("an open ticket stays open and shows its PR's state and a repeated id",
-      "close=no open=2" in out and "state=PAUSED (id on 2 ticket lines: keep one) (PR #7 is MERGED on GitHub)" in out, out)
+      "close=no open=2" in out and "state=PAUSED (id on 2 ticket lines: keep one) (o/r#7 is MERGED on GitHub)" in out, out)
 code, out, _ = run(CLEAN, mail='{"result":{"messages":[{"id":"msg_1","type":"question","from":"t","subject":"RISK: x"}]}}')
 check("unread mail keeps it open", code == 1 and "MAIL msg_1 question from=t RISK: x" in out, out)
 code, out, _ = run(CLEAN, left=(1, "LEFT worktree /w -> x\nleft=1 kept=0 disk_free=30GB\n"))

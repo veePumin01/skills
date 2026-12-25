@@ -2,6 +2,16 @@
 
 Newest first, one line per PR. Each version is a [release](https://github.com/veePumin01/skills/releases).
 
+## 1.9.1 - 2026-12-25
+
+- `look_back.py` counts a ticket id that a later wave used again as its own ticket, and a cause in free words as one `other`.
+  Earlier counts were too low: in one test 464 tickets became 485.
+- A ticket written `done` stays in the brief while it names a PR that it does not call merged.
+- `dispatch.py` no longer reports an overlap between lanes of different repos.
+- `closing.py` names the repo of each PR it asked about, because a ticket may mean a PR of another repo.
+- Lanes also check what changes between an approval or a dry run and the write. A fix stated as a rule for a class is
+  checked with one table over the whole class.
+
 ## 1.9.0 - 2026-12-25
 
 - When work follows a design or a page you showed, the start question says what it takes from it and what it leaves out,

@@ -3,7 +3,7 @@
 A PM reads its whole brief after every compaction, so a settled line costs tokens for the rest of the session.
 Without a path it trims this session's brief. Nothing is deleted: done.md keeps every moved line, in order.
   always   a `ticket:` line whose state is merged, done, closed or dropped (or, with no `state=`, that says
-           merged), unless it still says it waits; and a `note:` that names such a ticket and no live one
+           merged), unless it still says it waits, or says done and names a PR but never says merged; and a `note:` that names such a ticket and no live one
   always   a `note: overlap` that dispatch.py wrote, once no live ticket line names either lane
   --wave   after the digest: the `note:` lines too, `note: route` included, since the next wave picks its own;
            a note that names a ticket or lane still in the brief stays
@@ -16,6 +16,7 @@ Every other key stays as written: `ok:` is the approval record, and `open:`, `ru
 import argparse, glob, os, re, sys
 
 SETTLED = re.compile(r"(merged|done|closed|dropped)\b", re.I)
+PR = re.compile(r"\bPR[\s=]*#?(\d+)")
 MAX_LINES, MAX_BRIEF, MAX_FOLDER, MAX_SCRATCH = 150, 16 * 1024, 10**6, 500 * 10**6
 WAITS = re.compile(r"\b(wait(?:s|ing)?|pending|until|unmerged|not yet)\b", re.I)
 
@@ -25,7 +26,9 @@ def settled(line):
     if not line.startswith("ticket:") or WAITS.search(re.sub(r"\blane=\S+", "", line)):
         return False
     if "state=" in line:
-        return bool(SETTLED.match(line.split("state=", 1)[1]))
+        state = SETTLED.match(line.split("state=", 1)[1])
+        # a lane can be done while its PR still waits for another ticket
+        return bool(state) and not (state[1].lower() == "done" and PR.search(line) and not re.search(r"\bmerged\b", line, re.I))
     return bool(re.search(r"\bmerged\b", line, re.I))  # PMs also write `#12 merged qa <sha>` with no state=
 
 
