@@ -31,11 +31,10 @@ when the ticket changes it; read the docs of that version>
 DECISIONS: <choices already made, each with its reason; they win over the ticket. The operator's are copied
 word for word, not shortened: the lane never saw your conversation>
 NOT THIS: <work a reader may expect here that belongs to another ticket>
-FIXES: <fix round only: each open finding with its command, the class of fault it is one case of, and the
-cause of any that failed before. Run the command first; if it does not fail, change nothing for it and
-report the output. If it does, search for the other cases of that class: fix those inside SCOPE in this
-round, and send the PM each one outside it as a `RISK:`. A rule stated for the class gets a CHECK that is
-one table over every member and state, because a single example is applied to all of them>
+FIXES: <fix round only: each open finding with its command, the class of fault it is one case of, the cause of any that failed
+before, and what must hold after the fix; the how is the lane's. Run the command first; if it does not fail, change nothing
+for it and report the output. If it does, fix the other cases of the class inside SCOPE in this round, and send
+the PM the rest as a `RISK:`. A rule for a class gets one table CHECK over every member and state>
 CHECKPOINT: plan        <- ask tickets only, with § Plan checkpoint copied in
 TEST: <new|run|none>    <- optional, references/tests.md; on new, the CHECK lines are the agreed test seams
 STEPS: Call the Skill tool: <a skill you chose for this ticket; one line each, in order>
@@ -86,4 +85,5 @@ Report each as <file:line> <what goes wrong, for whom>, or "nothing found" and w
 
 Rule on each finding: one that holds goes back in `REVISE`, one you reject gets a `note:`. After a `REVISE`,
 test only what changed. When a plan touches a file or two, you may read the code behind PATHS and STATES
-yourself instead. The `APPROVE` says what was checked.
+yourself instead. The `APPROVE` says what was checked. When you do
+prescribe the how of a fix on an ask ticket, it is a plan too: try to break it before it goes out.

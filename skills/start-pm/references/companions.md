@@ -45,15 +45,6 @@ A skill owns its method; you keep the wave. When one would build, spawn builders
 merge, take its method and let lanes do that part. Questions it would ask the operator about facts, you
 look up. The six stops hold inside every skill.
 
-Whatever skill does a step, the step must give you this:
-
-| Step | What comes out |
-|---|---|
-| Plan | no open question; tickets that each have files, a check and what blocks them |
-| Build | the failing test first where `TEST: new`, then EVIDENCE for each CHECK |
-| Review | findings on the repo's standards and on the ticket, each with the run that shows it |
-| Land | a PR body a reader can judge the change from |
-
 ## Stack skills in a lane
 
 A stack skill (`companions.py --stack`, or one the repo names) holds knowledge about a library, not a step.
@@ -85,14 +76,11 @@ always matches it. Read it fresh each session.
 
 ## Staying current
 
-`scripts/skills_fresh.py` runs at every session's start and prints what upstream changed since the install.
-On a `CHANGED` line with no lane live, rerun it with `--update`; with one live, that waits, because
-running lanes keep the version they started with. Read each changed skill before this wave uses it, the
-map first, and let your route follow what it says now. A `NEW` skill is the operator's to install: offer
-it when this work needs it. `UNKNOWN` does not hold the wave: name it in the digest. A `GONE` skill still
-works here but gets no more updates: look for the same name elsewhere in the source repo, then its README
-and changelog, then the installed skills by description. Offer the swap in the digest, sooner only when
-this wave needs it; until the operator answers, use it as it is.
+On a `CHANGED` line of `scripts/skills_fresh.py` with no lane live, rerun it with `--update`; with one live, that
+waits. Read each changed skill before this wave uses it, the map first. A `NEW` skill is
+the operator's to install: offer it when this work needs it. `UNKNOWN` does not hold the wave: name it in the
+digest. A `GONE` skill still works but gets no updates: look for the same name elsewhere in the source
+repo, then a new one in its README and changelog, and offer the swap in the digest.
 
 ## Once per machine
 
@@ -105,13 +93,3 @@ this wave needs it; until the operator answers, use it as it is.
 2. A new plugin loads in the next session: ask the operator to restart Claude Code once.
 3. Ask the operator first, since this edits their user settings; then set `"attribution": {"commit": "", "pr": ""}` in the user settings, so no lane signs its commits.
 4. Write `setup: <date>` in `~/.claude/start-pm.md`.
-
-## What this kit owns
-
-The `BAR:` line of `references/lane-spec.md`, `references/review.md`, `references/proof.md` and
-`references/tests.md` hold ideas borrowed from
-[addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) (the standing bar and the checklists)
-and [cursor/plugins pstack](https://github.com/cursor/plugins/tree/main/pstack) (findings proved by a run,
-the one fact a change is safe because of, honest benchmarks). They are short copies, so upstream changes do
-not arrive here: the kit's owner edits them when a wave shows a gap. The full checklists are read live, by
-the links in `references/proof.md`.

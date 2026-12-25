@@ -9,15 +9,7 @@ stay few and scratch clears itself.
 | a handoff the operator asks for | `~/.claude/handoffs/<YYYY-MM-DD>-<repo>-<topic>.md`, with what it needs in a folder of that name | the PM that takes it over |
 | shots, logs, clones, drafts, probe scripts | your scratchpad | the same sweep, after 3 untouched days, on every system |
 | a lane's logs and report | its `{{SCRATCH}}` folder | `lane_close.py`, with the worktree |
-| what a lane's tests and builds drop | the system's temp folder, as the system sets it | the test itself, then the system, as below |
-
-Systems differ in what they clear, so count on the sweep and on tests that tidy up:
-
-- **macOS**: `/tmp` after 3 untouched days and at a restart. The per-user `$TMPDIR` under `/var/folders`,
-  where most tools write, was seen to keep files longer.
-- **Linux**: `/tmp` after 10 days where systemd's default rule is on; some distributions change it, and a container
-  may have none.
-- **Windows**: `%TEMP%` has no such rule; Storage Sense clears it only when it is on.
+| what a lane's tests and builds drop | the system's temp folder, as the system sets it | the test itself; do not count on the system |
 
 ## What a line asks of you
 
@@ -26,8 +18,6 @@ Systems differ in what they clear, so count on the sweep and on tests that tidy 
   brief still over it is a reason to offer the operator a fresh session.
 - **`CHECK temp`** names a test or script of the repo that makes temp folders and leaves them. Clearing the
   folders treats the symptom: propose a ticket that makes that file remove what it creates, pass or fail.
-- **`CHECK home`** names something new at the top of the home folder since this session began. If you or a lane
-  made it, move it to its home above, or delete it; the rest is the operator's.
 - **`LEFT stray`** names a file beside `sessions/`, or a handoff idle for 30 days. The operator decides.
 
 ## Writing a handoff

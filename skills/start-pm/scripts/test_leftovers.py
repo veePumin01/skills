@@ -250,10 +250,5 @@ with tempfile.TemporaryDirectory() as tmp:
     check("temp: names the repo file that leaves folders, and no other tool's", got == [("shop-fonts-", 20, root, repo, "theme.test.ts")], got)
     shutil.rmtree(os.path.join(root, "shop-fonts-aB0000"))
     check("temp: under 20 is not a habit", leftovers.temp_makers({repo}, [root]) == [])
-    leftovers.HOME = tmp
-    open(os.path.join(tmp, ".hidden"), "w").write("x")
-    check("home: this system says when a file was created", repo in leftovers.born([repo]), leftovers.born([repo]))
-    check("home: visible entries newer than the session",
-          leftovers.new_in_home(1) == [repo, root] and leftovers.new_in_home(time.time() + 60) == [], leftovers.new_in_home(1))
 
 sys.exit(1 if fails else 0)
