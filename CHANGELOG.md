@@ -2,6 +2,15 @@
 
 Newest first, one line per PR. Each version is a [release](https://github.com/veePumin01/skills/releases).
 
+## 1.7.1 - 2026-12-25
+
+- On trial, judged with `look_back.py` after about 20 tickets by the `edge` and `fix-made` rounds: the PM asks once how
+  strict the app should be when the repo does not say; an edge case about money, access or personal data skips the
+  Reach rule only when it ends in a wrong amount, lost data or a rights breach; and a fix that adds a refusal or a
+  confirm is the PM's decision.
+- A release or hotfix has its order: the side that works with both versions first, a live check, production merged back.
+- What starts waiting on you is said before the PM's next task, with the PR number, its target and the way back.
+
 ## 1.7.0 - 2026-12-25
 
 - A way to debug and tune the skill itself: `references/tune.md`, for when you report that it was slow or wrong. It starts
