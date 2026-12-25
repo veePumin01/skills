@@ -106,6 +106,15 @@ with tempfile.TemporaryDirectory() as tmp:
     check("a file beside the brief and a full scratchpad are LEFT",
           "LEFT state" in out and "LEFT scratch" in out and "left=2" in out, out)
 
+    text = open(os.path.join(me, "brief.md")).read()
+    open(os.path.join(me, "brief.md"), "a").write("open: keep nothing in the vault; follow-ups are in old-spec.md\n")
+    os.makedirs(os.path.join(me, "vault"))
+    rc, out = run()
+    check("a file the brief names is KEPT, a folder whose name is only a word in it is LEFT",
+          "KEPT state " + os.path.join(me, "old-spec.md") in out and "LEFT state " + os.path.join(me, "vault") in out, out)
+    os.rmdir(os.path.join(me, "vault"))
+    open(os.path.join(me, "brief.md"), "w").write(text)
+
     # --all: a quiet session's leftovers, never a busy one's
     for sid, age in (("quiet", 2), ("busy", 0)):
         os.makedirs(os.path.join(state, "sessions", sid))

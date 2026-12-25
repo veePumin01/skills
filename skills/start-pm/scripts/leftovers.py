@@ -12,7 +12,7 @@ Read-only. Each line names the leftover, its size and the command or step that c
   LEFT transcript  a closed lane's session transcript
   LEFT claim       an `in-lane` claim on an issue, which blocks the next lane on that issue
   LEFT process     a process still running inside a lane's worktree or this session's scratch
-  LEFT state       a file beside brief.md in this session's folder
+  LEFT state       a file beside brief.md in this session's folder; one the brief names as a path is KEPT
   LEFT scratch     this session's scratchpad is not empty
   WARN brief       (--run) a brief key SKILL.md does not define; not counted
   WARN size        (--run) the brief, this session's folder or its scratchpad is past its ceiling; not counted
@@ -257,8 +257,12 @@ def check(sid, run, transcripts, scratch, own):
     text = husks.read_brief(folder)
     for w in brief_warnings(text) + trim_brief.ceilings(text, folder, scratch) if own else ():
         print(w)
+    named = trim_brief.named(text, folder) if own else set()
     for n in sorted(os.listdir(folder)) if own and os.path.isdir(folder) else ():
-        if n not in ("brief.md", "done.md"):  # trim_brief.py's archive goes with the folder
+        if n in named:
+            kept += 1
+            print(f"KEPT state {os.path.join(folder, n)} (the brief names it)")
+        elif n not in ("brief.md", "done.md"):  # trim_brief.py's archive goes with the folder
             say("state", f"{os.path.join(folder, n)} {size(os.path.join(folder, n))}", "delete it once sent or read")
     if scratch and os.path.isdir(scratch) and os.listdir(scratch):
         say("scratch", f"{scratch} {size(scratch)}", "empty it")

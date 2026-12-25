@@ -2,6 +2,17 @@
 
 Newest first, one line per PR. Each version is a [release](https://github.com/veePumin01/skills/releases).
 
+## 1.9.0 - 2026-12-25
+
+- When work follows a design or a page you showed, the start question says what it takes from it and what it leaves out,
+  the look included, and the real page is compared with it before the merge.
+- A way to pause a lane that also lets it close: one `wip:` commit, a push, and a report that says it is unfinished. A later
+  message continues the same conversation. Tried on a real lane.
+- `lane_close.py` names the commands for a lane that ended its turn without a report.
+- `closing.py` shows what GitHub says of every open ticket's PR, and an id written on several ticket lines.
+- Notes the brief names are KEPT in `leftovers.py`, and a session's folder stays while an `open:` line names a file in it.
+- `trim_brief.py` moves the overlap notes of closed lanes, and its size warning names the largest kinds of line.
+
 ## 1.8.0 - 2026-12-25
 
 - Two child skills come with `start-pm`: `/start-pm:open` lists open work from live state and says whether the session can

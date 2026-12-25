@@ -4,6 +4,7 @@ A PM reads its whole brief after every compaction, so a settled line costs token
 Without a path it trims this session's brief. Nothing is deleted: done.md keeps every moved line, in order.
   always   a `ticket:` line whose state is merged, done, closed or dropped (or, with no `state=`, that says
            merged), unless it still says it waits; and a `note:` that names such a ticket and no live one
+  always   a `note: overlap` that dispatch.py wrote, once no live ticket line names either lane
   --wave   after the digest: the `note:` lines too, `note: route` included, since the next wave picks its own;
            a note that names a ticket or lane still in the brief stays
   --handed-on  the `open:` lines too, once the next session's brief or a handoff carries them
@@ -50,6 +51,8 @@ def split(text, wave, handed_on=False):
     gone = mentions([n for i in sorted(over) for n in names(lines[i])[:1]])
     over |= {i for i, l in enumerate(lines) if l.startswith("note:") and not (named and named.search(l))
              and (wave or (gone and gone.search(l)))}
+    # by substring: the note has the worktree's name, the ticket line often a shorter one
+    over |= {i for i, l in enumerate(lines) if l.startswith("note: overlap ") and not any(n in l for n in live if len(n) > 1)}
     if handed_on:
         over |= {i for i, l in enumerate(lines) if l.startswith("open:")}
     return ([l for i, l in enumerate(lines) if i not in over], [l for i, l in enumerate(lines) if i in over])
@@ -63,6 +66,18 @@ def uncaused(moved):
         n = len([c for c in (m.group(2) or "").split(",") if c.strip()]) if m else 0
         if m and n < int(m.group(1)):
             out.append(f"WARN cause {names(line)[0]}: fixes={m.group(1)} names {n}; add the rest to its line in done.md")
+    return out
+
+
+def named(text, folder):
+    """The entries of a session folder that a brief names as a path: `keep/`, `backlog.md` or the full path. A bare
+    `keep` is an ordinary word and does not count."""
+    out = set()
+    for n in set(os.listdir(folder)) - {"brief.md", "done.md"} if os.path.isdir(folder) else ():
+        path = os.path.join(folder, n)
+        word = re.escape(n) + (r"[\\/]" if os.path.isdir(path) else r"(?![\w-])")
+        if path in text or ((os.path.isdir(path) or "." in n) and re.search(r"(?<![\w.-])" + word, text)):
+            out.add(n)
     return out
 
 
@@ -81,8 +96,13 @@ def ceilings(text, folder=None, scratch=None):
     """WARN lines for a brief, session folder or scratchpad past its ceiling."""
     out, lines, size = [], sum(bool(l.strip()) for l in text.splitlines()), len(text.encode())
     if lines > MAX_LINES or size > MAX_BRIEF:
-        out.append(f"WARN size brief {lines} lines {size} B: run trim_brief.py and shorten what is left; still over, "
-                   "offer a fresh session (/start-pm continue <brief>)")
+        kinds = {}
+        for l in text.splitlines():
+            k = l.split(":", 1)[0]
+            kinds[k] = kinds.get(k, 0) + len(l.encode()) + 1
+        top = ", ".join(f"{k}: {n / 1e3:.1f}KB" for k, n in sorted(kinds.items(), key=lambda x: -x[1])[:3])
+        out.append(f"WARN size brief {lines} lines {size} B ({top}): run trim_brief.py, then shorten those lines by hand; "
+                   "still over, offer a fresh session (/start-pm continue <brief>)")
     for path, top, fix in ((folder, MAX_FOLDER, "move anything but brief.md, done.md and waiting specs to the scratchpad"),
                            (scratch, MAX_SCRATCH, "delete the clones, logs and shots you are done with")):
         n = on_disk(path) if path and os.path.isdir(path) else 0

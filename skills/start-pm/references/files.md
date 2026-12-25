@@ -5,7 +5,7 @@ stay few and scratch clears itself.
 
 | File | Home | What clears it |
 |---|---|---|
-| the brief, `done.md`, a waiting spec, an undo list the brief names | the session's folder | `sweep_husks.py --delete-pm-state`, once the work is settled and idle for 7 days, or after 30 idle days |
+| the brief, `done.md`, a waiting spec, an undo list the brief names | the session's folder | `sweep_husks.py --delete-pm-state`, once the work is settled and idle for 7 days, or after 30 idle days; never while an `open:` line names a file in it |
 | a handoff the operator asks for | `~/.claude/handoffs/<YYYY-MM-DD>-<repo>-<topic>.md`, with what it needs in a folder of that name | the PM that takes it over |
 | shots, logs, clones, drafts, probe scripts | your scratchpad | the same sweep, after 3 untouched days, on every system |
 | a lane's logs and report | its `{{SCRATCH}}` folder | `lane_close.py`, with the worktree |

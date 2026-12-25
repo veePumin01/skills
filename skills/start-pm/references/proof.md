@@ -44,6 +44,8 @@ When a ticket is mostly about one of these, its `START:` line also gives the ful
 
 ## Screen: a page, a form, a component
 
+- It follows a reference: the reference, the approved mock and the real page side by side at the same width, each
+  difference listed as chosen or as a fault. The PM does this when the lane may not see the reference.
 - Driven in a browser at a phone and a desktop width: no sideways scroll, no error in the console.
 - Every action works by keyboard, with visible focus; a dialog holds focus and gives it back.
 - Every input has a label; an error names its field and shows by more than colour. Text contrast is 4.5:1.

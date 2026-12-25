@@ -378,6 +378,8 @@ with tempfile.TemporaryDirectory() as tmp:
     rc, out = run(tmp, home, "--run", "run_1", "--worktree", wt, env_extra={"ORCA_WORKERS": w})
     check("a lane Orca reports as still working is KEPT, exit 3, nothing closed",
           rc == 3 and "KEPT" in out and "ready" in out and os.path.isdir(wt), out)
+    check("and it names the commands that settle one that will not report",
+          "worker-stop --dispatch ctx_run1" in out and "terminal close --terminal term_run1" in out, out)
 
 with tempfile.TemporaryDirectory() as tmp:
     # 2026-11-30 (review): the guard matches by terminal handle, not by title or the brief

@@ -62,9 +62,15 @@ with tempfile.TemporaryDirectory() as tmp:
                                    "note: #1 kept the old icon\nnote: #1 and #2 share a helper\nnote: docs stay short\n", False)
     check("mid-wave a finished ticket's note goes with it, by id only, unless a live ticket shares it",
           [l[:8] for l in moved] == ["ticket: ", "note: #1"] and len(keep) == 3 and "docs stay" in keep[-1], (keep, moved))
+    keep, moved = trim_brief.split("ticket: A show lane=closed state=merged\nticket: pay ask lane=- state=building\n"
+                                   "note: overlap shop-cart meets shop-docs - own lines\n"
+                                   "note: overlap shop-pay meets shop-docs - own lines\n", False)
+    check("an overlap note goes once neither of its lanes is live", len(moved) == 2 and "shop-cart" in moved[1], moved)
     keep, moved = trim_brief.split(BRIEF, True, True)
     check("--handed-on moves the open lines", "open: rotate the key - operator\n" in moved, moved)
     check("a brief, folder and scratchpad under their ceilings warn nothing", trim_brief.ceilings("x\n" * 150, d, d) == [])
+    check("the size warning names the largest kinds of line", "(note: 17.0KB, ok: 0.0KB)" in
+          trim_brief.ceilings("note:" + "x" * 17000 + "\nok: y")[0], trim_brief.ceilings("note:" + "x" * 17000 + "\nok: y"))
     check("a brief past 150 lines or 16 KB warns", all("WARN size brief" in trim_brief.ceilings(t)[0] for t in ("x\n" * 151, "x" * 17000)))
     open(os.path.join(d, "shot.png"), "wb").write(b"0" * 1_100_000)
     w = trim_brief.ceilings("x", d)

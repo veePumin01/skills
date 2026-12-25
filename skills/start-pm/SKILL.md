@@ -103,7 +103,9 @@ exits 0.
 
 Open Matt's map and choose this wave's route from what it says today (`references/companions.md`). Is it
 clear how you will know each criterion is met: a command, a look at the page, a read of the diff? If not,
-ask first, with the map's interview skill. Look facts up; ask only for decisions, at most four at a time,
+ask first, with the map's interview skill. When the work follows something the operator
+showed (a design, a page, another app), the start question says what it takes from that and what it
+leaves out, the look included. Look facts up; ask only for decisions, at most four at a time,
 each with your recommended answer.
 
 **How strict is this app?** When the repo does not say, ask it once with those: which mistakes should the
@@ -181,6 +183,12 @@ changes or another lane learned something it needs: `orca orchestration send --t
 starts follow-up work. When a round brings nothing new, decide. A plan gets
 `APPROVE` or `REVISE: <change>`, after someone tried to break it (`references/lane-spec.md`, § Plan
 checkpoint).
+
+**To pause a lane**, ask it for one `wip:` commit of everything, a push, and `worker_done --outcome
+failed` with what is done, not done and red. Told only to stay idle, it never settles, and Orca
+reports it as stopped. Later a plain `send` to that dispatch continues the same conversation, under a
+new dispatch id. When the receipt says interrupt is not available, the lane reads the message as
+normal mail.
 
 **Another PM on this repo** hears from you before a release, a merge freeze or a heavy run, and when it
 ends: `orca orchestration send --to run:<id> --type question` with what you hold, which paths and what

@@ -2,7 +2,8 @@
 """Can this session close? Work still open, read from live state: python3 closing.py [brief.md]
 Read-only. Without a path it reads this session's brief. It prints one line per open item:
   WAITS    an `open:` line: a decision, follow-up or key rotation, and on whom
-  TICKET   a `ticket:` line not merged, done, closed or dropped, or one that still says it waits
+  TICKET   a `ticket:` line not merged, done, closed or dropped, or one that still says it waits;
+           it adds what GitHub says of its PR, and an id that several ticket lines share
   CLAIM    a ticket written as settled whose PR GitHub does not show as merged or closed
   MAIL     messages of the run nobody has read (peeked at, so they stay unread)
   LEFT     what leftovers.py finds on this machine: lanes, worktrees, claims, processes, files
@@ -32,23 +33,28 @@ def call(*cmd, cwd=None):
         return 127, ""
 
 
+PR = re.compile(r"\bPR\s*#?(\d+)")
+
+
 def field(text, key):
     m = re.search(rf"(?m)^{key}:[ \t]*(\S+)", text)
     return m.group(1) if m else ""
 
 
 def work(text):
-    """[(kind, line)] the brief itself shows as open, and [(PR number, line)] to check against GitHub."""
+    """[(kind, line)] the brief itself shows as open, and [(PR number, line)] of settled tickets to check on GitHub."""
     out, claims = [], []
+    ids = [l.split()[1] for l in text.splitlines() if l.startswith("ticket:") and len(l.split()) > 1]
     for line in text.splitlines():
         kind, _, rest = line.partition(":")
         if kind == "open":
             out.append(("WAITS", rest.strip()))
         elif kind == "ticket":
             if trim_brief.settled(line):
-                claims += [(n, rest.strip()) for n in re.findall(r"\bPR\s*#?(\d+)", line)]
+                claims += [(n, rest.strip()) for n in PR.findall(line)]
             else:
-                out.append(("TICKET", rest.strip()))
+                n = ids.count((rest.split() or [""])[0])
+                out.append(("TICKET", rest.strip() + (f" (id on {n} ticket lines: keep one)" if n > 1 else "")))
     return out, claims
 
 
@@ -65,12 +71,18 @@ def main(argv):
     items, claims = work(text)
     unknown = []
     repo, run = field(text, "repo"), field(text, "run")
-    for n, line in claims:
+    prs = {}
+    for n in dict.fromkeys([n for n, _ in claims] + [n for kind, l in items if kind == "TICKET" for n in PR.findall(l)]):
         rc, out = call("gh", "pr", "view", n, "--json", "state", "--jq", ".state", cwd=repo or None)
+        prs[n] = "" if rc else out.strip()
         if rc:
             unknown.append(f"PR #{n}: gh did not answer")
-        elif out.strip() not in ("MERGED", "CLOSED"):
-            items.append(("CLAIM", f"PR #{n} is {out.strip()} on GitHub: {line}"))
+    # a merged PR does not settle its ticket: it may still wait for production
+    items = [(kind, l + "".join(f" (PR #{n} is {prs[n]} on GitHub)" for n in dict.fromkeys(PR.findall(l)) if prs[n]))
+             if kind == "TICKET" else (kind, l) for kind, l in items]
+    for n, line in claims:
+        if prs[n] and prs[n] not in ("MERGED", "CLOSED"):
+            items.append(("CLAIM", f"PR #{n} is {prs[n]} on GitHub: {line}"))
     if run:
         rc, out = call(messages.ORCA, "orchestration", "check", "--run", run, "--peek", "--json")
         got = messages.parse(out).get("result") if not rc else None

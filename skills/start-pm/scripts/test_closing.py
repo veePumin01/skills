@@ -40,6 +40,9 @@ check("unsettled tickets, one that waits, and open lines are listed",
       code == 1 and "TICKET #2" in out and "TICKET #3" in out and "WAITS rotate the key" in out and "close=no open=3" in out, out)
 code, out, _ = run(CLEAN, pr="OPEN")
 check("a ticket written merged whose PR is open is caught", code == 1 and "CLAIM PR #7 is OPEN" in out, out)
+code, out, _ = run(CLEAN + "ticket: #2 ask PR7 state=PAUSED\nticket: #2 ask state=LIVE\n")
+check("an open ticket stays open and shows its PR's state and a repeated id",
+      "close=no open=2" in out and "state=PAUSED (id on 2 ticket lines: keep one) (PR #7 is MERGED on GitHub)" in out, out)
 code, out, _ = run(CLEAN, mail='{"result":{"messages":[{"id":"msg_1","type":"question","from":"t","subject":"RISK: x"}]}}')
 check("unread mail keeps it open", code == 1 and "MAIL msg_1 question from=t RISK: x" in out, out)
 code, out, _ = run(CLEAN, left=(1, "LEFT worktree /w -> x\nleft=1 kept=0 disk_free=30GB\n"))
