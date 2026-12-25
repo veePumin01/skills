@@ -33,9 +33,6 @@ def call(*cmd, cwd=None):
         return 127, ""
 
 
-PR = re.compile(r"\bPR\s*#?(\d+)")
-
-
 def field(text, key):
     m = re.search(rf"(?m)^{key}:[ \t]*(\S+)", text)
     return m.group(1) if m else ""
@@ -51,7 +48,7 @@ def work(text):
             out.append(("WAITS", rest.strip()))
         elif kind == "ticket":
             if trim_brief.settled(line):
-                claims += [(n, rest.strip()) for n in PR.findall(line)]
+                claims += [(n, rest.strip()) for n in trim_brief.PR.findall(line)]
             else:
                 n = ids.count((rest.split() or [""])[0])
                 out.append(("TICKET", rest.strip() + (f" (id on {n} ticket lines: keep one)" if n > 1 else "")))
@@ -71,18 +68,19 @@ def main(argv):
     items, claims = work(text)
     unknown = []
     repo, run = field(text, "repo"), field(text, "run")
-    prs = {}
-    for n in dict.fromkeys([n for n, _ in claims] + [n for kind, l in items if kind == "TICKET" for n in PR.findall(l)]):
-        rc, out = call("gh", "pr", "view", n, "--json", "state", "--jq", ".state", cwd=repo or None)
-        prs[n] = "" if rc else out.strip()
+    prs = {}  # number: (state, "owner/repo#n"), named in full because a ticket may mean a PR of another repo
+    for n in dict.fromkeys([n for n, _ in claims] + [n for kind, l in items if kind == "TICKET" for n in trim_brief.PR.findall(l)]):
+        rc, out = call("gh", "pr", "view", n, "--json", "state,url", "--jq", '.state + " " + .url', cwd=repo or None)
+        state, _, url = out.strip().partition(" ")
+        prs[n] = ("", "") if rc else (state, "/".join(url.split("/")[-4:-2]) + f"#{n}")
         if rc:
             unknown.append(f"PR #{n}: gh did not answer")
     # a merged PR does not settle its ticket: it may still wait for production
-    items = [(kind, l + "".join(f" (PR #{n} is {prs[n]} on GitHub)" for n in dict.fromkeys(PR.findall(l)) if prs[n]))
+    items = [(kind, l + "".join(f" ({prs[n][1]} is {prs[n][0]} on GitHub)" for n in dict.fromkeys(trim_brief.PR.findall(l)) if prs[n][0]))
              if kind == "TICKET" else (kind, l) for kind, l in items]
     for n, line in claims:
-        if prs[n] and prs[n] not in ("MERGED", "CLOSED"):
-            items.append(("CLAIM", f"PR #{n} is {prs[n]} on GitHub: {line}"))
+        if prs[n][0] and prs[n][0] not in ("MERGED", "CLOSED"):
+            items.append(("CLAIM", f"{prs[n][1]} is {prs[n][0]} on GitHub: {line}"))
     if run:
         rc, out = call(messages.ORCA, "orchestration", "check", "--run", run, "--peek", "--json")
         got = messages.parse(out).get("result") if not rc else None

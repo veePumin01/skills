@@ -4,6 +4,8 @@
 Reads the briefs and done.md files under ~/.local/state/start-pm/sessions and prints; it writes nothing. The sweep
 clears idle sessions after 7 to 30 days, so older work is not in the numbers."""
 import argparse, collections, glob, os, re, sys, time
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import trim_brief  # noqa: E402  one rule for "settled"
 
 p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 p.add_argument("--days", type=float, default=14)
@@ -13,8 +15,11 @@ a = p.parse_args()
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-tickets, lanes, read = {}, [], 0
-for folder in sorted(glob.glob(os.path.join(a.home, ".local/state/start-pm/sessions", a.session + "*"))):
+CAUSES = ("edge", "fix-made", "docs", "test", "spec")  # SKILL.md § 4
+tickets, past, lanes, read = {}, [], [], 0
+sha = lambda l: re.search(r"\bsha=(\S*)|$", l)[1]  # noqa: E731
+folders = glob.glob(os.path.join(a.home, ".local/state/start-pm/sessions", a.session + "*"))
+for folder in sorted(folders, key=os.path.getmtime):  # a ticket handed on is read in its last session last
     notes = [n for n in (os.path.join(folder, "done.md"), os.path.join(folder, "brief.md")) if os.path.isfile(n)]
     if not notes or time.time() - max(map(os.path.getmtime, notes)) > a.days * 86400:
         continue
@@ -23,13 +28,16 @@ for folder in sorted(glob.glob(os.path.join(a.home, ".local/state/start-pm/sessi
     repo = next((os.path.basename(l[5:].strip().rstrip("/\\")) for l in lines if l.startswith("repo:")), "?")
     for l in lines:
         if l.startswith("ticket:") and len(l.split()) > 1:
-            tickets[repo, l.split()[1]] = l  # the brief is read last: its line is the newest
+            k = repo, l.split()[1]
+            if k in tickets and trim_brief.settled(tickets[k]) and sha(tickets[k]) != sha(l):
+                past.append((k, tickets[k]))  # a later wave uses the id again
+            tickets[k] = l  # the brief is read last: its line is the newest
         elif m := re.match(r"lane: (tokens|tools) (\S+): (.*)", l):
             lanes.append(m.groups())
 
-print(f"{read} sessions touched in {a.days:g} days, {len(tickets)} tickets")
+print(f"{read} sessions touched in {a.days:g} days, {len(tickets) + len(past)} tickets")
 repos = collections.defaultdict(lambda: [0, 0, 0, 0, 0, collections.Counter()])
-for (repo, _), l in tickets.items():
+for (repo, _), l in [*past, *tickets.items()]:
     r = repos[repo]
     m = re.search(r"\bfixes=(\d+)(?:\(([^)]*)\))?", l)
     if not m:
@@ -40,7 +48,9 @@ for (repo, _), l in tickets.items():
     r[2] += n
     r[3] += "cut=1" in l
     r[4] += sum(map(int, re.findall(r"\bescaped=(\d+)", l)))
-    r[5].update(c.strip() for c in (m.group(2) or "").split(",") if c.strip())
+    said = [c.strip() for c in (m.group(2) or "").split(",") if c.strip()]
+    known = [c for c in said if c in CAUSES]
+    r[5].update(known + ["other"] * min(len(said) - len(known), max(0, n - len(known))))
 for repo, (n, fixed, rounds, cut, escaped, causes) in sorted(repos.items(), key=lambda kv: -kv[1][2]):
     if n:
         why = ", ".join(f"{c} {k}" for c, k in causes.most_common()) or "none written"

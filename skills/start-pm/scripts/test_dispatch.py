@@ -598,6 +598,15 @@ def test_overlap(tmp):
     check("a SCOPE meeting a live lane's refuses, naming lane and paths, before any worktree",
           rc != 0 and "lane-0 (ctx_live): src/a.go web/app.vue" in out and "--allow-overlap" in out
           and not any("worktree create" in c for c in calls) and "brief --dispatch ctx_done" not in calls, out)
+    other = f.path("other-lane")
+    subprocess.run(["git", "init", "-q", other], check=True)
+    subprocess.run(["git", "-C", other, "remote", "add", "origin", "https://example.com/o/other.git"], check=True)
+    abroad = f.json("w2.json", {"ok": True, "result": {"workers": [
+        {"dispatchId": "ctx_live", "outcome": "in_progress", "workspace": f"id::{other}"}]}})
+    rc, out, calls = f.dispatch(spec=spec, env={**env, "ORCA_WORKERS": abroad, "ORCA_TERMS": f.terminals(),
+                                                "ORCA_SCREEN": f.screen(*PROMPT)})
+    check("the same folder names in another repo do not meet", "SCOPE meets" not in out
+          and not any("brief --dispatch" in c for c in calls), out)
     sid = "s1"
     brief = os.path.join(f.home, ".local/state/start-pm/sessions", sid, "brief.md")
     os.makedirs(os.path.dirname(brief))

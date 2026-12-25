@@ -48,5 +48,10 @@ with tempfile.TemporaryDirectory() as home:
     check("a session older than --days is left out", "old" not in out and "fixes old: 1 of 1" in look(home, "--days", "30"), out)
     check("--session picks one", "1 sessions" in look(home, "--days", "30", "--session", "bb"), out)
     check("it writes nothing", files(home) == before)
+    note("ccc", "done.md", "repo: /x/two\nticket: T1 show sha=a fixes=1(race, state read twice) state=merged\n")
+    note("ccc", "brief.md", "repo: /x/two\nticket: T1 show sha=b fixes=2(edge,edge) state=building\n")
+    out = look(home, "--session", "ccc")
+    check("an id a later wave uses again counts twice, and free text is one `other` cause",
+          "fixes two: 2 of 2 tickets, 3 rounds (edge 2, other 1)" in out, out)
 
 sys.exit(bool(fails))

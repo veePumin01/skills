@@ -80,6 +80,9 @@ with tempfile.TemporaryDirectory() as tmp:
     os.remove(os.path.join(d, "shot.png"))
     check("a line with no state= is settled once it says merged",
           trim_brief.settled("ticket: #3100 merged qa 133396e0 (PR #3103)") and not trim_brief.settled("ticket: #5 building"))
+    check("done with a PR it never calls merged is not settled; done alone, or merged, is",
+          [trim_brief.settled("ticket: T2 ask state=done" + t) for t in (", PR 74; merges after T1", "; page rewritten", " merged PR #7")]
+          == [False, True, True])
     check("state= decides when it is there, whatever else the line says",
           not trim_brief.settled("ticket: G10 show state=PR open, base merged"))
     check("a lane named after waiting still settles",
