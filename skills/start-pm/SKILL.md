@@ -266,10 +266,10 @@ operator decides on what it lists.
 
 Done when the operator has the digest, no `open:` line is unsettled and the clean-up ran.
 
-## "What is still open?"
+## Open work, and closing
 
-When the operator asks that, or wants to close the session, follow `references/closing.md`: live state
-first, then an answer that ends in whether the session can close.
+What is still open: the `start-pm:open` skill (`skills/open/SKILL.md`). The operator confirms the close:
+`start-pm:close` (`skills/close/SKILL.md`).
 
 ## When this skill is the problem
 

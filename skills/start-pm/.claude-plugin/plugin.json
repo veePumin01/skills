@@ -1,0 +1,4 @@
+{
+  "name": "start-pm",
+  "description": "One PM over parallel lanes, with start-pm:open for open work and start-pm:close to end a session."
+}

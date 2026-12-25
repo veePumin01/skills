@@ -6,6 +6,8 @@ Built for Vee and the team's interns. Anyone may use them, with no promise of su
 | Skill | ใช้ทำอะไร |
 |---|---|
 | [`/start-pm`](skills/start-pm/SKILL.md) | ให้ agent หนึ่งตัวเป็น PM: วางแผน แจกงานเป็น lane ใน Orca ตรวจผล แล้ว merge |
+| [`/start-pm:open`](skills/start-pm/skills/open/SKILL.md) | สรุปงานค้างจากสถานะจริง และบอกว่าปิด session ได้ไหม มาพร้อม `start-pm` |
+| [`/start-pm:close`](skills/start-pm/skills/close/SKILL.md) | ปิด session: เก็บงาน ลบของที่ session นี้เปิด แล้วรายงานสิ่งที่ยังค้าง มาพร้อม `start-pm` |
 | [`/no-comments`](skills/no-comments/SKILL.md) | ลบ comment ที่ไม่มีประโยชน์ออกจากโค้ด โดยไม่แตะตัวโค้ด |
 
 ## ติดตั้ง
@@ -29,6 +31,12 @@ python "$HOME\.claude\skills\start-pm\scripts\companions.py"
 ```
 
 เปิด Claude Code ใหม่หนึ่งครั้ง แล้วพิมพ์ `/start-pm`
+
+อยากพิมพ์เป็นประโยคแทนคำสั่ง ให้เพิ่มบรรทัดนี้ใน `~/.claude/CLAUDE.md` ถ้าไม่มีบรรทัดนี้ agent มักเช็คเองโดยไม่เรียก skill:
+
+```md
+- `สรุปงานค้าง` loads the `start-pm:open` skill; `ยืนยันปิด session`, or any wording that ends the session, loads `start-pm:close`.
+```
 
 ### Companion
 

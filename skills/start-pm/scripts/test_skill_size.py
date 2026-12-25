@@ -7,7 +7,8 @@ import json, pathlib, re, sys
 ROOT = pathlib.Path(__file__).parent.parent
 skill = ROOT / "SKILL.md"
 refs = sorted((ROOT / "references").glob("*.md"))
-pages = [skill, *refs]
+children = sorted((ROOT / "skills").glob("*/SKILL.md"))
+pages = [skill, *refs, *children]
 texts = {p: p.read_text(encoding="utf-8") for p in pages}
 ok = True
 
@@ -28,9 +29,9 @@ def paths_in(text):
     return out
 
 
-pointed = {p.name: paths_in(t) for p, t in texts.items()}
+pointed = {p.relative_to(ROOT).as_posix(): paths_in(t) for p, t in texts.items()}
 orphans = [r.name for r in refs
-           if not any(f"references/{r.name}" in ps for name, ps in pointed.items() if name != r.name)]
+           if not any(f"references/{r.name}" in ps for name, ps in pointed.items() if name != f"references/{r.name}")]
 for name in orphans:
     print(f"FAIL orphan: references/{name} has no backticked pointer in SKILL.md or another reference")
 ok = ok and not orphans
@@ -46,6 +47,22 @@ for path in missing:
 ok = ok and not missing
 if not missing:
     print(f"ok   every backticked references/ or scripts/ path resolves ({len(allpaths)})")
+
+# A child skill works only when the manifest is there, its name is its folder's, and each `../` path it gives resolves.
+manifest = json.loads((ROOT / ".claude-plugin/plugin.json").read_text(encoding="utf-8"))
+bad = [] if manifest.get("name") == ROOT.name and children else ["plugin.json does not carry this skill's name"]
+for c in children:
+    if f"\nname: {c.parent.name}\n" not in texts[c]:
+        bad.append(f"{c.parent.name}: its name is not the folder's")
+    if f"`skills/{c.parent.name}/SKILL.md`" not in texts[skill]:
+        bad.append(f"{c.parent.name}: SKILL.md does not point at it")
+    bad += [f"{c.parent.name}: {p} is missing" for p in re.findall(r"\.\./[\w./-]+\.(?:md|py)", texts[c])
+            if not (c.parent / p).is_file()]
+for b in bad:
+    print(f"FAIL child skill {b}")
+ok = ok and not bad
+if not bad:
+    print(f"ok   every child skill is named, pointed at and its paths resolve ({len(children)})")
 
 # A named skill is a copy of upstream that goes stale: pages point at the map, which Matt keeps current.
 lock = pathlib.Path.home() / ".agents/.skill-lock.json"

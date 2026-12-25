@@ -30,6 +30,22 @@ Systems differ in what they clear, so count on the sweep and on tests that tidy 
   made it, move it to its home above, or delete it; the rest is the operator's.
 - **`LEFT stray`** names a file beside `sessions/`, or a handoff idle for 30 days. The operator decides.
 
+## Writing a handoff
+
+The reader has none of this conversation, so every item carries its path, issue, PR or command. In English,
+at the home named above, with a copy of what the next session needs from your scratchpad:
+
+- **Goal and state**: repo, branch, commit, what works now
+- **Done**: one line each, so it is not redone
+- **Open**, in order of priority: state, next concrete action, what blocks it
+- **Waiting on the operator**: each decision, with your recommendation
+- **Rotate**: leaked secrets, by name only
+- **Left in place**: what, where and why
+- **Traps**: what cost time and would again
+- **Skills to load**
+
+If this session itself began from a handoff, carry over what is still open and delete the old one.
+
 ## Handing over
 
 Given `/start-pm continue <path>`, the path is a brief or a handoff:

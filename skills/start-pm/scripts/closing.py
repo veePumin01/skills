@@ -8,7 +8,7 @@ Read-only. Without a path it reads this session's brief. It prints one line per 
   LEFT     what leftovers.py finds on this machine: lanes, worktrees, claims, processes, files
   UNKNOWN  a source that did not answer: never read it as "nothing open"
 The last line is `close=yes`, or `close=no open=<n> unknown=<n>` with exit 1. What no script can see is the
-checklist in references/closing.md.
+checklist in skills/open/SKILL.md.
 """
 import json, os, re, subprocess, sys
 
