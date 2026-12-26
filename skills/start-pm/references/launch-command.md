@@ -36,12 +36,12 @@ it must also do, which you ask about or see in the shortcut's text, never by pri
 
 ## Queue heavy work
 
-Optional, for a machine where several lanes run test suites at once. One line in `~/.claude/start-pm.md`:
+Lanes start their heavy commands through `scripts/gate.py`, which lets one run per four CPU cores (1 to 4)
+and holds the rest until a slot is free. A `load.gate:` line in `~/.claude/start-pm.md` changes that:
 
-    load.gate: <command that waits for a free slot, then runs the rest> --
-
-`{lane}` in it becomes the lane's name. Every lane then gets a `GATE:` rule to start its heavy commands with
-it; without the line nothing changes. The command must pass on the exit code of what it runs.
+- `load.gate: off`: no queue.
+- `load.gate: <command> --`: this machine's own queue, where other tools wait too. It must pass on the exit
+  code of what it runs; `{lane}` in it becomes the lane's name.
 
 ## When a lane compacts
 

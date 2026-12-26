@@ -43,7 +43,7 @@ STATE = os.path.join(HOME, ".local", "state", "start-pm")
 key = lambda p: os.path.normcase(os.path.realpath(p))  # noqa: E731
 BRIEF_KEYS = {"name", "repo", "base", "run", "launch.build", "launch.review", "launch.review.risk", "merge",
               "ticket", "ok", "open", "note", "rules", "kept"}  # SKILL.md § 1 Set up, the brief block
-OWN_STATE = {"sessions", "claims", "open.md", "trash", "retire"}  # sweep_husks.py clears the last two
+OWN_STATE = {"sessions", "claims", "gate", "open.md", "trash", "retire"}  # sweep_husks.py clears the last two
 
 def brief_warnings(text):
     """WARN lines for one brief: keys SKILL.md does not define."""

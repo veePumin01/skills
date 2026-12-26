@@ -14,8 +14,10 @@ Newest first, one line per PR. Each version is a [release](https://github.com/ve
 - `start-pm:close`, from its first real use: before it deletes anything it checks that the way back of each production change
   survives, and offers the look back while the transcripts exist. `closing.py` counts by kind, and marks a landed ticket `SETTLE`.
 - The plan check also asks what the ticket does not need. Lanes never loosen a check to go green.
-- Optional `load.gate:` line in `~/.claude/start-pm.md`: lanes start their heavy commands with it, so several lanes do not
-  run their test suites at the same moment. No line, no change.
+- Lanes start heavy commands through the new `scripts/gate.py`, so they do not all run their test suites at the same moment.
+  It needs no setup; `load.gate:` in `~/.claude/start-pm.md` names your own queue command instead, or `off`.
+- A machine with no `merge:` line asks before each merge; the page did not say so.
+- Lanes remove a test container together with its volume.
 - Lanes: exit 130 or 143, or no exit code, means a check did not run, never that it passed; one dev server at most, stopped
   right after use.
 - `references/proof.md` is under half its size and keeps the lines closest to what our own tickets ran into. The link to the agent-skills checklists

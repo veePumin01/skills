@@ -227,13 +227,14 @@ Done when every ticket is verified, or its blocker is written on its `ticket:` l
 
 ## 5. Land
 
-Under `merge: standing`, merge each verified ticket into a non-production base yourself; under `ask`,
-the operator says yes to each. Check that `gh pr view --json state,baseRefName` names your base, merge
-with `gh pr merge --match-head-commit <the sha you checked>` and the repo's method (`--squash`,
-`--merge` or `--rebase`), and look again: it landed when that prints MERGED. After a rebase, compare
-`git diff <base>..<head> | git patch-id --stable` before and after, each with its own base: equal keeps
-the review; different needs `verify.py` again and a review of what changed. Tell running lanes that
-share files to rebase. After the wave's last merge: `references/tests.md` § After the wave.
+Under `merge: standing`, merge each verified ticket into a non-production base yourself; under `ask`, or
+with no `merge:` line, the operator says yes to each. Check that `gh pr view --json state,baseRefName`
+names your base, merge with `gh pr merge --match-head-commit <the sha you checked>` and the repo's
+method (`--squash`, `--merge` or `--rebase`), and look again: it landed when that prints MERGED. After a
+rebase, compare `git diff <base>..<head> | git patch-id --stable` before and after, each with its own
+base: equal keeps the review; different needs `verify.py` again and a review of what changed. Tell
+running lanes that share files to rebase. After the wave's last merge: `references/tests.md` § After the
+wave.
 
 **A release or a hotfix** passes the first stop, and a hotfix branches from production. While it deploys,
 old and new run side by side: deploy first the side that works with both versions. When one merge deploys

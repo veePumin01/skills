@@ -700,7 +700,12 @@ def test_load_gate(tmp):
     machine = f.path("home/.claude/start-pm.md")
     before = open(machine).read()
     rc, out, calls = f.dispatch(spec=f.path("spec-g.md"), env=env)
-    check("no load.gate line: the lane gets no GATE rule", rc == 0 and "\nGATE:" not in open(got).read(), out)
+    sent = open(got).read()
+    check("no load.gate line: the lane queues through gate.py", rc == 0 and '/gate.py" --`' in sent, sent[-600:])
+    f.write("home/.claude/start-pm.md", before + "\nload.gate: off\n")
+    f.write("spec-g.md", "TICKET: x\n")
+    rc, out, calls = f.dispatch(spec=f.path("spec-g.md"), env=env)
+    check("load.gate: off leaves the GATE rule out", rc == 0 and "\nGATE:" not in open(got).read(), out)
     f.write("home/.claude/start-pm.md", before + "\nload.gate: queue --label {lane} --\n")
     f.write("spec-g.md", "TICKET: x\n")  # a dispatched spec file is removed
     rc, out, calls = f.dispatch(spec=f.path("spec-g.md"), env=env)

@@ -41,8 +41,8 @@ lane starts, so a lane never rebuilds it with `$(git rev-parse ...)` inside a co
 cannot read such a line for certain, and asks for permission even in bypass mode. A launch line without
 `--settings` and `lane-settings.json` gets a warning: that lane waits at such a prompt instead of being
 refused at once. The spec sent is the PM's file plus every rule of `lane-rules.md` it does not
-write itself; `STOPS:` always goes along. A `load.gate:` line in ~/.claude/start-pm.md adds a `GATE:` rule:
-the lane starts its heavy commands with that command. No line, no rule.
+write itself; `STOPS:` always goes along. A `GATE:` rule has the lane start its heavy commands through gate.py, or
+through the command of a `load.gate:` line in ~/.claude/start-pm.md; `load.gate: off` leaves the rule out.
 """
 import argparse, glob, json, os, re, shutil, subprocess, sys, tempfile
 
@@ -385,15 +385,18 @@ def with_rules(text, rules):
 
 
 def gate_rule():
-    """The `GATE:` rule, when the machine file names a command that queues heavy work; else nothing."""
+    """The `GATE:` rule: the machine file's own queue command, else gate.py; nothing when it says off."""
     try:
         with open(os.path.join(HOME, ".claude", "start-pm.md"), encoding="utf-8", errors="replace") as f:
             gate = next((v.strip() for k, sep, v in (line.partition(":") for line in f)
                          if k.strip() == "load.gate" and v.strip()), "")
     except OSError:
         gate = ""
-    if not gate:
+    if gate == "off":
         return ""
+    if not gate:
+        here = os.path.dirname(os.path.abspath(__file__))
+        gate = " ".join(f'"{p}"' for p in (sys.executable, os.path.join(here, "gate.py"))).replace("\\", "/") + " --"
     return (f"\nGATE: Start each heavy command (a whole test suite, e2e, a typecheck, a build) with\n"
             f"`{gate.replace('{lane}', os.path.basename(wt))}`\n"
             "and run it as WAITING says: it waits for a free slot on this machine, however long that takes, so set\n"

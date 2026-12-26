@@ -230,6 +230,7 @@ with tempfile.TemporaryDirectory() as home:
         p = os.path.join(hand, n)
         open(p, "w").write("x")
         os.utime(p, (time.time() - days * 86400,) * 2)
+    os.makedirs(os.path.join(leftovers.STATE, "gate"), exist_ok=True)
     open(os.path.join(leftovers.STATE, "open.md"), "w").write("r s1: x\n")
     got = [os.path.basename(p) for p, _ in leftovers.strays()]
     check("strays: a loose folder and an old handoff, never the state's own files or a fresh handoff",
