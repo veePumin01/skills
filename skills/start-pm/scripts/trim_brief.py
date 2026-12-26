@@ -5,7 +5,7 @@ Without a path it trims this session's brief. Nothing is deleted: done.md keeps 
   always   a `ticket:` line whose state is merged, done, closed or dropped (or, with no `state=`, that says
            merged), unless it still says it waits, or says done and names a PR but never says merged; and a `note:` that names such a ticket and no live one
   always   a `note: overlap` that dispatch.py wrote, once no live ticket line names either lane
-  --wave   after the digest: the `note:` lines too, `note: route` included, since the next wave picks its own;
+  --wave   after the digest: the `agreed:` and `note:` lines too, `note: route` included, since the next wave picks its own;
            a note that names a ticket or lane still in the brief stays
   --handed-on  the `open:` lines too, once the next session's brief or a handoff carries them
 A line `WARN cause` names a landed ticket with more fix rounds than causes in `fixes=<n>(<causes>)`.
@@ -16,7 +16,7 @@ Every other key stays as written: `ok:` is the approval record, and `open:`, `ru
 import argparse, glob, os, re, sys
 
 SETTLED = re.compile(r"(merged|done|closed|dropped)\b", re.I)
-PR = re.compile(r"\bPR[\s=]*#?(\d+)")
+PR = re.compile(r"\bPR[\s=]*((?:[\w.-]+/[\w.-]+#|#)?\d+)")  # `7`, `#7`, or `owner/repo#7` for a PR of another repo
 MAX_LINES, MAX_BRIEF, MAX_FOLDER, MAX_SCRATCH = 150, 16 * 1024, 10**6, 500 * 10**6
 WAITS = re.compile(r"\b(wait(?:s|ing)?|pending|until|unmerged|not yet)\b", re.I)
 
@@ -54,6 +54,8 @@ def split(text, wave, handed_on=False):
     gone = mentions([n for i in sorted(over) for n in names(lines[i])[:1]])
     over |= {i for i, l in enumerate(lines) if l.startswith("note:") and not (named and named.search(l))
              and (wave or (gone and gone.search(l)))}
+    if wave:  # not before: the digest answers every A line, those of landed tickets included
+        over |= {i for i, l in enumerate(lines) if l.startswith("agreed:") and not (named and named.search(l))}
     # by substring: the note has the worktree's name, the ticket line often a shorter one
     over |= {i for i, l in enumerate(lines) if l.startswith("note: overlap ") and not any(n in l for n in live if len(n) > 1)}
     if handed_on:

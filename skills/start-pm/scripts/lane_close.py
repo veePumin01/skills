@@ -15,7 +15,7 @@ Dispatches and terminals by its worktree. Then:
   0. keeps the lane untouched while any of its workers is not settled: Orca's state is the record;
   1. releases the workers and closes the terminals Orca ties to this lane, refusing when the worktree holds
      a terminal no worker of this lane names (a PM or user session);
-  2. keeps the worktree and branch when it has uncommitted changes, a commit no remote ref holds, or a branch
+  2. keeps the worktree and branch when it has uncommitted changes, a commit that no remote ref and no merged PR holds, or a branch
      `merged()` cannot prove merged (a fix round may still need it): exit 3, KEPT with the reason; a rerun
      after the merge closes both;
   3. otherwise removes the worktree, then the local and origin branches;
@@ -87,18 +87,14 @@ LOCAL_DATA = re.compile(r"(^|/)\.env($|\.)|\.(sqlite3?|db|pem|key)$")
 # regenerable caches are nobody's data: Nuxt Content's .data/content/contents.sqlite kept six merged lanes (~870 MB each) on 2026-11-11
 VENDORED = re.compile(r"(^|/)(node_modules|vendor|\.venv|dist|\.nuxt|\.output|\.data/content)/|\.env\.(example|sample|template)$")
 # Orca's teardown (2026-12-07): worker_done settles a lane, and stopReason `exited` proves the process gone.
-# A terminal state alone is no proof: silence and a timeout never are.
-DONE = {"completed", "succeeded", "failed", "cancelled", "canceled", "released", "abandoned"}
-
-
-def settled(w):
-    return (w.get("state") or w.get("dispatchStatus") or "unknown") in DONE or w.get("stopReason") == "exited"
+# A terminal state alone is no proof: silence and a timeout never are. sweep_husks.ended() holds the rule.
 # the orchestration guide (2026-12-04): every orca command names the server it acts on
 ENV = ["--environment", "local"]
 
 # ---- tokens (wave C, C6): what a lane cost, counted while its transcripts are still on disk.
 sys.path.insert(0, HERE)
 import sweep_husks as husks  # noqa: E402  its transcript discovery is the only path rule
+settled = husks.ended
 USAGE = ("input_tokens", "output_tokens", "cache_creation_input_tokens", "cache_read_input_tokens")
 TOKEN_KEYS = ("in", "out", "cache_write", "cache_read", "turns")
 
@@ -319,6 +315,19 @@ def merged(branch, repo):
     return False, "no PR reads MERGED and " + (", ".join(refs) or "no origin base") + " holds its tip", ""
 
 
+def in_merged_pr(repo, sha):
+    """GitHub says a merged PR holds this commit: after a squash merge and a deleted branch no remote ref does.
+    The PR's own commit list decides, since it stops at the merge: a commit pushed later is not in it."""
+    def ask(*args):
+        r = subprocess.run(["gh", "api", *args], cwd=repo, capture_output=True, timeout=NET, **TXT)
+        return r.stdout.split() if r.returncode == 0 else []
+    try:
+        prs = ask(f"repos/{{owner}}/{{repo}}/commits/{sha}/pulls", "--jq", ".[] | select(.merged_at != null) | .number")
+        return any(sha in ask(f"repos/{{owner}}/{{repo}}/pulls/{n}/commits", "--paginate", "--jq", ".[].sha") for n in prs)
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+
+
 def remote_free(branch, repo, head):
     """(ok, why): deleting a branch another open PR is stacked on closes that
     PR, so gh must first prove none is based on it, and origin's own tip must be the merge's (the PR's
@@ -472,6 +481,7 @@ for h in sorted(lane_terms):
 # 2. keep a worktree that still holds work no remote has, or a branch not merged yet
 kept = repo = branch = None
 head = ""
+landed = False
 if os.path.isdir(wt):
     remotes = [r.strip() for r in git("branch", "-r", "--contains", "HEAD")[1].splitlines() if "->" not in r]
     branch = git("rev-parse", "--abbrev-ref", "HEAD")[1]
@@ -479,7 +489,7 @@ if os.path.isdir(wt):
     repo = os.path.dirname(git("rev-parse", "--path-format=absolute", "--git-common-dir")[1])
     if git("status", "--porcelain")[1]:
         kept = "uncommitted changes"
-    elif not remotes:
+    elif not remotes and not (landed := in_merged_pr(repo, git("rev-parse", "HEAD")[1])):
         # a --no-pr lane merged locally (`git merge --no-ff`) is still held by some local branch
         kept = "a commit no remote ref holds"
     else:
@@ -492,7 +502,7 @@ if os.path.isdir(wt):
         # with it (removing the worktree first left a branch no rerun could find). A tip another remote
         # branch holds (a failed start on origin/<base>) has nothing of its own to lose.
         ok, why, head = merged(branch, repo)
-        if not ok and not [r for r in remotes if r != f"origin/{branch}"]:
+        if not ok and not landed and not [r for r in remotes if r != f"origin/{branch}"]:
             kept = f"branch {branch} not merged: {why}; rerun after the merge"
 if kept:
     print(f"KEPT {wt} ({kept}); terminal closed and worker released")

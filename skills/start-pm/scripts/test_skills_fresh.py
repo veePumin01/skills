@@ -19,7 +19,7 @@ def entry(path, sha):
 
 
 tree = []
-for path, sha in (("skills/a/map", "1"), ("skills/a/spec", "22"), ("skills/b/fresh", "3"), ("skills/deprecated/old", "4")):
+for path, sha in (("skills/a/map", "1"), ("skills/a/map/skills/child", "9"), ("skills/a/spec", "22"), ("skills/b/fresh", "3"), ("skills/deprecated/old", "4")):
     tree += [{"path": path, "type": "tree", "sha": sha}, {"path": path + "/SKILL.md", "type": "blob", "sha": "x"}]
 mine = {"map": entry("skills/a/map", "1"), "spec": entry("skills/a/spec", "2"), "lost": entry("skills/a/lost", "5")}
 check("same hash is current, another is changed, a missing folder is gone, an unknown one is new",

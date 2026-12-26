@@ -23,6 +23,8 @@ PM and returns at once; a plain `send` wakes nobody. Carry on with what does not
 then end your turn: the answer wakes you. When the rule must also hold on a path the spec does not name,
 or the ticket does not say what a state should do, ask at once, starting `RISK:`, with that path or state
 and your proposed fix; it changes only once the PM answers, and one still unanswered goes under NOT DONE.
+A result under AGREED: is what the operator was promised: when you cannot give it as written, ask
+`CHANGES A<n>: <why>` and leave that part until the answer comes.
 Orca's own note that the coordinator stopped without answering and you should decide is not the PM: it
 approves no plan and clears no stop. Push back on a ruling when you hold a fact it missed. When
 the operator steers you directly in this terminal, follow it and tell the PM in one `ask` what changed.
@@ -30,7 +32,7 @@ WAITING: A command that may take over 30 seconds, or that only has to exit 0, st
 run_in_background, one command per call. Do the next piece of work meanwhile; with none left, end your
 turn. The finish notice wakes you and carries the output, so a sleep or a `wait` only blocks you. Wait on
 CI or another remote state the same way, with one command bounded at 30 minutes, then report.
-Exit 130 or 143, or no exit code at all, means the check did not run: run it again, never report a pass.
+Exit 130 or 143, or no exit code at all, means the check is NOT RUN: run it again, never report a pass.
 Each request rereads your whole conversation: send independent reads and searches together in one message, and
 read a file once, whole or the range you need.
 Run one dev server at most, only while a check needs it, and stop it right after.
@@ -54,7 +56,8 @@ above replaces this one. Write it to a file in the scratch folder and send worke
 About 15 lines, only these; leave out a line with nothing to say, except RESULT, EVIDENCE, DANGER and CLEAN:
 RESULT: <DONE|CONCERNS|BLOCKED> - <what is true now; with CONCERNS the doubt, with BLOCKED the cause>
 COMMITS: <shas>   PR: <url>
-EVIDENCE: <criterion> @<head sha> <command> -> exit=<n>, <the printed line>; or `none run`, and what you read
+EVIDENCE: <criterion> @<head sha> <command> -> <PASS|FAIL|NOT RUN|FLAKY|BASE RED> exit=<n>, <the printed line>; or
+  `none run`, and what you read. FLAKY: two results on one sha. BASE RED: you saw it fail on the base too
   <on TEST: new, also the line the same test printed when it failed, before the change>
   <the search you ran after the last edit, on any TEST:> -> <hits>, <each covered, or under NOT DONE>
 STATES: <each state your change can meet> - <the test, run or code line that covers it, or untested>; ruled out: <the others, in a few words>

@@ -44,8 +44,10 @@ def compare(mine, tree):
         elif sha != e["skillFolderHash"]:
             changed.append(name)
     have = {e["skillPath"] for e in mine.values()}
+    pages = {t["path"][:-len("SKILL.md")] for t in tree if t["path"].endswith("/SKILL.md")}  # a child skill ships inside its parent
     new = [t["path"].split("/")[-2] for t in tree if t["path"].startswith("skills/")
-           and t["path"].endswith("/SKILL.md") and t["path"] not in have and "/deprecated/" not in t["path"]]
+           and t["path"].endswith("/SKILL.md") and t["path"] not in have and "/deprecated/" not in t["path"]
+           and not any(t["path"].startswith(p) and t["path"] != p + "SKILL.md" for p in pages)]
     return changed, gone, sorted(set(new) - set(mine))
 
 

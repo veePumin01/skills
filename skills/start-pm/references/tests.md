@@ -37,6 +37,16 @@ running page, or one call to the endpoint, is usually enough.
   rebuilds the base to prove it. In a test the diff touches, it is the lane's to fix.
 - A restructured test keeps every assertion and expected value; `verify.py` prints `LOOSENED` on a drop.
 
+## What a CHECK reads
+
+| State | When | Then |
+|---|---|---|
+| `PASS` | it ran at this sha and printed the line | counts as passed; nothing else does |
+| `FAIL` | it ran and did not | a fix |
+| `NOT RUN` | not started, cut off (exit 130, 143 or none), or no CI job runs it | run it, or name it in the digest |
+| `FLAKY` | one sha, different results | find the cause or prove the criterion another way; a green retry is no `PASS` |
+| `BASE RED` | it fails on the base too | a `rules: known red` line, and another check for this criterion |
+
 ## A result holds for its sha
 
 Evidence at the sha under review or merge is not run again by a reviewer or by you: spend that run on a

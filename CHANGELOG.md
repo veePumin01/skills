@@ -2,6 +2,26 @@
 
 Newest first, one line per PR. Each version is a [release](https://github.com/veePumin01/skills/releases).
 
+## 1.11.0 - 2026-12-26
+
+- **What you agreed on is what gets checked.** The PM lists each result as `A1`, `A2`, taken from the source itself, and shows the list
+  with the start question and in the brief (`agreed:`). Specs carry the lines word for word, a lane that must differ asks you through the PM, the reviewer answers each
+  line (same, different, missing, not checked), and the digest lists them. You see the first ticket's real page before the rest is built.
+- **Review findings have six levels**: CRITICAL and REQUIRED send work back, QUESTION waits for the PM's answer, and SUGGESTION, NIT and
+  PRE-EXISTING never start a fix round. They replace `NOTE`. Each finding is tagged with its axis and kind, and the verdict can be `UNPROVEN`.
+- **A check can read** `PASS`, `FAIL`, `NOT RUN`, `FLAKY` or `BASE RED`. Only `PASS` counts, and CI counts only for a check one of its jobs runs.
+- A skill's own flow runs as written: a brief adds facts, scope and checks. Changing a step is allowed, with the reason written down.
+- The class `ask`, with its plan check and Risk reviewer, follows the real risk: what a mistake would do and to whom, not the topic.
+- New page `references/messages.md`: the form of a hold, a ruling, a fix and a resume. New script `scripts/review_spec.py` prints the filled
+  review spec, the same for a lane and a subagent.
+- The PM runs every Bash command in the background, so a new order always reaches it. The three lane models are one question.
+- The brief's new first line, `start:`, tells the PM to load the skill again when a compaction dropped its text.
+- Real customer data and secrets never go into a spec.
+- Fixed: `lane_close.py` closes a lane Orca reports as stopped and exited, and one whose commit a merged PR holds. `kept:` lines may start
+  with `~`, and one that names nothing on disk warns. `closing.py` asks about a PR in the repo the line names. `dispatch.py` warns when a
+  review spec names no skill, and says how to remove the worktree of a failed start. `skills_fresh.py` no longer calls a child skill new.
+  `verify.py` prints who authored and committed the work.
+
 ## 1.10.0 - 2026-12-26
 
 - New skill `/create-verify-skill`: writes a repo's own guide to start the app, use it, keep evidence and stop it. In one trial an

@@ -19,6 +19,8 @@ ticket: #3 ship lane=docs state=MERGED; waiting for the smoke run
 ticket: #12 show lane=old state=dropped
 ok: merge cart 2026-12-22
 open: rotate the key - operator
+agreed: A1 the cart keeps its items - same #1
+agreed: A2 paying shows a receipt - same #2
 note: route spec, tickets - two tickets
 note: pay keeps the old rounding - the ledger needs it
 note: cart uses the old icon - design said so
@@ -47,8 +49,11 @@ with tempfile.TemporaryDirectory() as tmp:
           rc == 0 and read(done) == "ticket: #1 show lane=cart sha=a state=merged qa b1\n"
           "ticket: #12 show lane=old state=dropped\n", (out, read(done)))
     check("a merged ticket that still waits stays", "#3 ship" in read(brief), read(brief))
+    check("A lines stay until the digest has answered them, a landed ticket's too", read(brief).count("agreed:") == 2, read(brief))
     check("notes stay until the wave ends", read(brief).count("note:") == 3, read(brief))
     rc, out = run(brief, "--wave")
+    check("at the wave's end a landed ticket's A line moves, a live one's stays",
+          "agreed: A1" in read(done) and "agreed: A2" in read(brief) and "agreed: A1" not in read(brief), read(brief))
     check("at the wave's end the notes move, the route with them", "note: route" in read(done)
           and "note: route" not in read(brief) and "note: cart" in read(done), read(brief))
     check("a note on a live lane stays", "note: pay keeps" in read(brief), read(brief))

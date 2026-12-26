@@ -67,7 +67,7 @@ A PR carries the labels that change how someone handles it. The lane sets them w
 | it migrates, rewrites or deletes stored data | `risk/data` |
 | it changes a contract others use, so they must be told | `breaking-change` |
 | it fixes something broken in production now | `hotfix` |
-| the PM: a stop, an open Critical or Required finding, or an `open:` line holds it | `do-not-merge` |
+| the PM: a stop, an open CRITICAL or REQUIRED finding, an unanswered QUESTION, or an `open:` line holds it | `do-not-merge` |
 
 The PM takes `do-not-merge` off when the cause is gone, and merges no PR that carries it. Create a label the
 SOP names and the repo lacks; the repo's owner decides on any other.

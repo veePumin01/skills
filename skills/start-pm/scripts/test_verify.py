@@ -161,6 +161,12 @@ with tempfile.TemporaryDirectory() as tmp:
     rc, out = verify(d, "--report", "-", stdin="EVIDENCE: ./x -> exit=0\n")
     check("--report is gone: the PM reads EVIDENCE from the report itself", rc != 0, out)
 
+    d = repo(tmp, "identity", {"a.txt": "x\n"}, {"files": {"a.txt": "y\n"}})
+    sh("git", "-C", d, "-c", "user.email=me@home", "-c", "user.name=Me", "commit", "-q", "--amend", "--no-edit")
+    rc, out = verify(d)
+    check("each author and committer of the lane's commits is named once",
+          "IDENTITY t <t@t>: author of 1, committer of 0" in out and "IDENTITY Me <me@home>: author of 0, committer of 1" in out, out)
+
     d = repo(tmp, "verdict", {"a.txt": "x\n"}, {"files": {"a.txt": "y\n"}})
     rc, out = verify(d)
     check("no verdict line is printed", rc == 0

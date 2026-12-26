@@ -451,7 +451,7 @@ def pm_state(home, days=7, now=None, quiet=False):
         # owner, 2026-11-19: a running PM is never swept; a short --days took three live sessions' briefs at 15:34
         if idle < max(days, 1) or transcript_age(home, os.path.basename(d), now) < 86400:
             continue
-        kept = [p for p in re.findall(r"(?m)^kept:\s*(\S+)", read_brief(d)) if os.path.exists(p)]
+        kept = [p for p in kept_paths(d, home) if os.path.exists(p)]
         if kept:
             if not quiet:
                 print(f"SKIP {d} (kept: {kept[0]} is still on disk)")
@@ -494,6 +494,20 @@ def read_brief(d):
         return open(os.path.join(d, "brief.md"), encoding="utf-8", errors="replace").read()
     except OSError:
         return ""
+
+
+def ended(w):
+    """True when Orca's row proves this worker over: it reported, or its process exited. `stopped` alone is a
+    terminal state, not proof; with liveness `exited` it is (a real row, 2026-12-26)."""
+    state = w.get("state") or w.get("dispatchStatus") or "unknown"
+    return (state in DONE_STATES - {"stopped"} or w.get("stopReason") == "exited"
+            or (state == "stopped" and w.get("liveness") == "exited"))
+
+
+def kept_paths(d, home):
+    """The first word of each `kept:` line, `~` read as home."""
+    return [os.path.join(home, p[2:]) if p.startswith(("~/", "~\\")) else p
+            for p in re.findall(r"(?m)^kept:\s*(\S+)", read_brief(d))]
 
 
 def run_rows(run):

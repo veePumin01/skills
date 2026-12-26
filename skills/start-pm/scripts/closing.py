@@ -40,6 +40,10 @@ def field(text, key):
     return m.group(1) if m else ""
 
 
+def prs_in(line):
+    return [n.lstrip("#") for n in trim_brief.PR.findall(line)]
+
+
 def work(text):
     """[(kind, line)] the brief itself shows as open, and [(PR number, line)] of settled tickets to check on GitHub."""
     out, claims = [], []
@@ -50,7 +54,7 @@ def work(text):
             out.append(("WAITS", rest.strip()))
         elif kind == "ticket":
             if trim_brief.settled(line):
-                claims += [(n, rest.strip()) for n in trim_brief.PR.findall(line)]
+                claims += [(n, rest.strip()) for n in prs_in(line)]
             else:
                 n = ids.count((rest.split() or [""])[0])
                 out.append(("TICKET", rest.strip() + (f" (id on {n} ticket lines: keep one)" if n > 1 else "")))
@@ -71,15 +75,16 @@ def main(argv):
     unknown = []
     repo, run = field(text, "repo"), field(text, "run")
     prs = {}  # number: (state, "owner/repo#n"), named in full because a ticket may mean a PR of another repo
-    for n in dict.fromkeys([n for n, _ in claims] + [n for kind, l in items if kind == "TICKET" for n in trim_brief.PR.findall(l)]):
-        rc, out = call("gh", "pr", "view", n, "--json", "state,url", "--jq", '.state + " " + .url', cwd=repo or None)
+    for n in dict.fromkeys([n for n, _ in claims] + [n for kind, l in items if kind == "TICKET" for n in prs_in(l)]):
+        at, _, num = n.rpartition("#")  # `owner/repo#n` is asked in that repo, a bare number in the brief's own
+        rc, out = call("gh", "pr", "view", num, *(("-R", at) if at else ()), "--json", "state,url", "--jq", '.state + " " + .url', cwd=repo or None)
         state, _, url = out.strip().partition(" ")
-        prs[n] = ("", "") if rc else (state, "/".join(url.split("/")[-4:-2]) + f"#{n}")
+        prs[n] = ("", "") if rc else (state, "/".join(url.split("/")[-4:-2]) + f"#{num}")
         if rc:
-            unknown.append(f"PR #{n}: gh did not answer")
+            unknown.append(f"PR {n if at else '#' + n}: gh did not answer")
     # a merged PR does not settle its ticket: it may still wait for production
-    landed = lambda l: (ns := trim_brief.PR.findall(l)) and all(prs[n][0] in ("MERGED", "CLOSED") for n in ns)  # noqa: E731
-    items = [("SETTLE" if landed(l) else kind, l + "".join(f" ({prs[n][1]} is {prs[n][0]} on GitHub)" for n in dict.fromkeys(trim_brief.PR.findall(l)) if prs[n][0]))
+    landed = lambda l: (ns := prs_in(l)) and all(prs[n][0] in ("MERGED", "CLOSED") for n in ns)  # noqa: E731
+    items = [("SETTLE" if landed(l) else kind, l + "".join(f" ({prs[n][1]} is {prs[n][0]} on GitHub)" for n in dict.fromkeys(prs_in(l)) if prs[n][0]))
              if kind == "TICKET" else (kind, l) for kind, l in items]
     for n, line in claims:
         if prs[n][0] and prs[n][0] not in ("MERGED", "CLOSED"):
