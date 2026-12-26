@@ -111,14 +111,15 @@ Done when the brief exists, `orca status --json` and `git ls-remote origin` in t
 Open Matt's map and choose this wave's route from what it says today (`references/companions.md`). Is it
 clear how you will know each criterion is met? If not, or when the answer would change the tickets, ask
 first, with the map's interview skill; smaller decisions go with the start question. Offer the interview
-too when the work copies something that exists, or once the operator has corrected the same point twice.
-Look facts up; ask only for decisions, at most four at a time, each with your recommended answer.
+too when the work copies something, or once the operator has corrected the same point twice. Look facts
+up; ask only for decisions, at most four at a time, each with your recommended answer.
 
-**Write down what was agreed**, one line per result a user can see or do, and show the list with the
-start question and on the brief: `A1 <result> - asked | same | adapted | left out | my guess`. When the
-work follows a source (a design, a page, an old system), list its functions and its look from the source
-itself, not from memory or a screenshot. Small work has one to three lines. Each spec carries its A lines
-word for word.
+**Write down what was agreed** on the brief, one line per result a user can see or do:
+`A1 <result> - asked | same | adapted | left out | my guess`. A yes to the start covers each guess you
+showed and keeps its mark: `my guess, ok`. A guess that reverses an earlier decision, or has two
+reasonable answers a user would notice, is a question of its own. When the work follows a source (a
+design, a page, an old system), list its functions and look from the source itself. Each spec carries
+its A lines word for word.
 
 **How strict is this app?** When the work refuses something and the repo does not say, ask once what the
 app should block and what a user may do and correct. The answer is a `rules:` line for every lane, such
@@ -126,17 +127,16 @@ as `internal tool: saves overwrite; block only missing rights, wrong amounts and
 
 Cut the work into tickets that can each be checked alone. One lane is the default; add lanes, usually up
 to 4 live, when tickets share no files, fixtures or lockfile. A chain of small tickets that wait on each
-other goes to one lane, in order, a commit each; split it when a part is large, or needs its own review
-or an earlier merge, and start the next lane from the merged base.
+other goes to one lane, in order, a commit each; split off a part that is large or needs its own review
+or an earlier merge; the next lane starts from the merged base.
 
 The route is the map's flow for work of this size. A hotfix takes the same flow, shorter, and an audit or
 a list of findings feeds its ticket step instead of replacing it. A step only the operator can type, and
-what a chosen skill would ask them, go in the start question (`references/companions.md`). Leave out any
-step for a reason you can name. Write it on one brief line, where `dispatch.py` looks for it:
+what a chosen skill would ask them, go in the start question (`references/companions.md`). Leave out a
+step for a reason you can name, once you have read its skill. `dispatch.py` looks for the brief line
 `note: route <map or skill read>: <steps taken; steps skipped> - <why>`.
 
-Give each ticket a class, the higher one when it mixes two. Its check is the suggested one; a lighter one
-is yours to pick on ship and show:
+Give each ticket a class, the higher one of two. On ship and show a lighter check is yours to pick:
 
 | Class | For | Check before merge |
 |---|---|---|
@@ -146,8 +146,8 @@ is yours to pick on ship and show:
 
 **Real risk** is what a mistake in this change would do, not its topic: money, data or access lost or
 exposed, users stopped, or no way back by a revert. Look for it in payments, rights, personal data,
-migrations, API contracts and dependencies, and in shared code. A label on the payment page is no `ask`;
-one line in the shared login may be. The table names the harm, and who meets it.
+migrations, API contracts and dependencies, and in shared code: one line in the login may be `ask`, a
+label on the payment page is not. The table names the harm, and who meets it.
 
 *Plan ok*: the lane edits nothing until you approve its plan. Work that ends in this session needs no
 issue; for one, a milestone or a PR label: `references/tracker.md`.
@@ -156,15 +156,15 @@ A hard-to-undo decision is worth a fresh subagent that tries to prove it wrong b
 Write the brief's `name:` (titles the session once).
 
 **Then stop and ask.** Show the operator the table (ticket, files, class, proof, skills and who attached
-each: operator or you), how many lanes run and which reviews. Ask through `AskUserQuestion` whether to
-start, your recommended answer first; until the operator has picked this session's three lane models,
-that question goes in the same call. Dispatch on their answer; one that changes the plan brings you back
-here. Every wave gets this question, a one-ticket fix and a plan reached by talking it through included.
+each: operator or you), the A lines with their marks, each step left out and why, how many lanes run and
+which reviews. Ask through `AskUserQuestion` whether to start, your recommended answer first, and in the
+same call, as one question, for the three lane models this session lacks. Dispatch on their answer; one
+that changes the plan brings you back here. Every wave gets this question, a one-ticket fix and a plan
+reached by talking it through included.
 
 Done when every ticket has a class, files and a way to tell it is done, every A line has a ticket or
-reads `left out`, the issues you chose to open exist and their specs' `TICKET:` names them, `name:` and
-`note: route` are written, the operator has answered the start question and the brief holds the three
-lane models.
+reads `left out`, each issue you opened is named in its spec's `TICKET:`, `name:` and `note: route` are
+written, the operator has answered the start question and the brief holds the three lane models.
 
 ## 3. Dispatch
 
