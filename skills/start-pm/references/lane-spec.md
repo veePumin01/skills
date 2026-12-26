@@ -37,7 +37,9 @@ for it and report the output. If it does, fix the other cases of the class insid
 the PM the rest as a `RISK:`. A rule for a class gets one table CHECK over every member and state>
 CHECKPOINT: plan        <- ask tickets only, with § Plan checkpoint copied in
 TEST: <new|run|none>    <- optional, references/tests.md; on new, the CHECK lines are the agreed test seams
-STEPS: Call the Skill tool: <a skill you chose for this ticket; one line each, in order>
+CASES: <optional, for a ticket with a rule and no plan checkpoint: each state you already know matters -> what
+happens then. Settled here, a review does not find them one round at a time>
+STEPS: Call the Skill tool: <a skill you chose for this ticket; one line each, in order; or `STEPS: none - <why>`>
 RULES: <the brief's rules: lines>
 CHECK: <command> -> <the printed line that proves one criterion>    <- as many as the ticket is worth
 SCOPE:
@@ -79,7 +81,8 @@ and the lane's worktree as its folder:
 
 ```
 Read only. Find what this plan gets wrong: a place PATHS leaves out or wrongly calls covered, a state
-STATES leaves out, an assumption the code contradicts. Check each against the code, not the plan's word.
+STATES leaves out, an assumption the code contradicts, a part the ticket does not need. For each risk, name the
+smallest change that removes it. Check each against the code, not the plan's word.
 Report each as <file:line> <what goes wrong, for whom>, or "nothing found" and what you checked.
 ```
 

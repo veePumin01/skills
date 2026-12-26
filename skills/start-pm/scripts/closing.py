@@ -4,11 +4,13 @@ Read-only. Without a path it reads this session's brief. It prints one line per 
   WAITS    an `open:` line: a decision, follow-up or key rotation, and on whom
   TICKET   a `ticket:` line not merged, done, closed or dropped, or one that still says it waits;
            it adds what GitHub says of its PR, and an id that several ticket lines share
+  SETTLE   such a ticket whose every PR is merged or closed on GitHub: write it done, or what it still waits for
   CLAIM    a ticket written as settled whose PR GitHub does not show as merged or closed
   MAIL     messages of the run nobody has read (peeked at, so they stay unread)
-  LEFT     what leftovers.py finds on this machine: lanes, worktrees, claims, processes, files
+  LEFT     what leftovers.py finds on this machine: lanes, worktrees, claims, processes, files;
+           several files of this session's own folder are one line
   UNKNOWN  a source that did not answer: never read it as "nothing open"
-The last line is `close=yes`, or `close=no open=<n> unknown=<n>` with exit 1. What no script can see is the
+The last line is `close=yes`, or `close=no open=<n> unknown=<n> (<n per kind>)` with exit 1. What no script can see is the
 checklist in skills/open/SKILL.md.
 """
 import json, os, re, subprocess, sys
@@ -76,7 +78,8 @@ def main(argv):
         if rc:
             unknown.append(f"PR #{n}: gh did not answer")
     # a merged PR does not settle its ticket: it may still wait for production
-    items = [(kind, l + "".join(f" ({prs[n][1]} is {prs[n][0]} on GitHub)" for n in dict.fromkeys(trim_brief.PR.findall(l)) if prs[n][0]))
+    landed = lambda l: (ns := trim_brief.PR.findall(l)) and all(prs[n][0] in ("MERGED", "CLOSED") for n in ns)  # noqa: E731
+    items = [("SETTLE" if landed(l) else kind, l + "".join(f" ({prs[n][1]} is {prs[n][0]} on GitHub)" for n in dict.fromkeys(trim_brief.PR.findall(l)) if prs[n][0]))
              if kind == "TICKET" else (kind, l) for kind, l in items]
     for n, line in claims:
         if prs[n][0] and prs[n][0] not in ("MERGED", "CLOSED"):
@@ -93,15 +96,22 @@ def main(argv):
     left = 0
     if run:
         rc, out = call(sys.executable, os.path.join(HERE, "leftovers.py"), "--run", run)
-        print(out.rstrip())
         m = re.search(r"(?m)^left=(\d+)", out)
         left = int(m.group(1)) if m else 0
+        own = [l for l in out.splitlines() if l.startswith("LEFT state ")]
+        if len(own) > 1:
+            out = "\n".join(l for l in out.splitlines() if l not in own)
+            print(f"LEFT state {len(own)} files in this session's folder -> leftovers.py --run {run} names each")
+            left -= len(own) - 1
+        print(out.rstrip())
         if rc not in (0, 1) or not m:
             unknown.append("leftovers.py did not finish")
     for u in unknown:
         print("UNKNOWN", u)
     n = len(items) + left
-    print("close=yes" if not n and not unknown else f"close=no open={n} unknown={len(unknown)}")
+    kinds = [k for k, _ in items] + ["LEFT"] * left
+    by = ", ".join(f"{k} {kinds.count(k)}" for k in dict.fromkeys(kinds))
+    print("close=yes" if not n and not unknown else f"close=no open={n} unknown={len(unknown)}" + (f" ({by})" if by else ""))
     return 1 if n or unknown else 0
 
 

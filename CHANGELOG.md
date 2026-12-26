@@ -2,6 +2,29 @@
 
 Newest first, one line per PR. Each version is a [release](https://github.com/veePumin01/skills/releases).
 
+## 1.10.0 - 2026-12-26
+
+- New skill `/create-verify-skill`: writes a repo's own guide to start the app, use it, keep evidence and stop it. In one trial an
+  agent that read only that guide was signed in within a minute.
+- From a look-back over a long hotfix session (6,288 requests, about 200k tokens read by each):
+  - A hotfix takes the same flow, shorter. A step only the operator can type is offered in the start question, and `dispatch.py`
+    warns when a build spec names no skill and gives no reason.
+  - One review and one fix round is the default; a second round is a choice with a reason. The spec may settle its states in `CASES:`.
+  - Independent reads go in one message, and the PM runs anything over about 10 seconds in the background.
+- `start-pm:close`, from its first real use: before it deletes anything it checks that the way back of each production change
+  survives, and offers the look back while the transcripts exist. `closing.py` counts by kind, and marks a landed ticket `SETTLE`.
+- The plan check also asks what the ticket does not need. Lanes never loosen a check to go green.
+- Lanes start heavy commands through the new `scripts/gate.py`, so they do not all run their test suites at the same moment.
+  It needs no setup; `load.gate:` in `~/.claude/start-pm.md` names your own queue command instead, or `off`.
+- A machine with no `merge:` line asks before each merge; the page did not say so.
+- Lanes remove a test container together with its volume.
+- Lanes: exit 130 or 143, or no exit code, means a check did not run, never that it passed; one dev server at most, stopped
+  right after use.
+- `references/proof.md` is under half its size and keeps the lines closest to what our own tickets ran into. The link to the agent-skills checklists
+  is gone, and so are the sections on dependencies, running services and AI models.
+- New there: count a copy at both ends with rows on the edge of a batch, and paste a printed command into an interactive shell.
+- `references/review.md`: the `PROOF:` line is optional, and a few lines are shorter.
+
 ## 1.9.2 - 2026-12-25
 
 - Less text for the PM to carry, after a count over 17 PM sessions and 7,456 turns. The skill's text is about 2% of what a

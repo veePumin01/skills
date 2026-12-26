@@ -9,6 +9,7 @@ Built for Vee and the team's interns. Anyone may use them, with no promise of su
 | [`/start-pm:open`](skills/start-pm/skills/open/SKILL.md) | สรุปงานค้างจากสถานะจริง และบอกว่าปิด session ได้ไหม มาพร้อม `start-pm` |
 | [`/start-pm:close`](skills/start-pm/skills/close/SKILL.md) | ปิด session: เก็บงาน ลบของที่ session นี้เปิด แล้วรายงานสิ่งที่ยังค้าง มาพร้อม `start-pm` |
 | [`/no-comments`](skills/no-comments/SKILL.md) | ลบ comment ที่ไม่มีประโยชน์ออกจากโค้ด โดยไม่แตะตัวโค้ด |
+| [`/create-verify-skill`](skills/create-verify-skill/SKILL.md) | เขียนคู่มือประจำ repo: เปิดแอป ลองใช้แบบผู้ใช้จริง เก็บหลักฐาน แล้วปิด |
 
 ## ติดตั้ง
 

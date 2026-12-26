@@ -116,7 +116,7 @@ class Fixture:
         """spec=None writes a default spec file and passes it; pass a path to send that one."""
         if spec is None:
             spec = self.path("spec-lane-1.md")
-            self.write("spec-lane-1.md", "TICKET: inline\n")
+            self.write("spec-lane-1.md", "TICKET: inline\nSTEPS: none - test\n")
         return self.cli(["--name", "lane-1", "--repo", self.repo, "--base", "main", "--job", job,
                          "--run", "run_1", "--title", "t", "--spec-file", spec, *extra],
                         env=env, cwd=cwd)
@@ -451,7 +451,7 @@ def test_parallel_trust(tmp):
     lanes, procs = [], []
     for i in range(8):
         spec = f.path(f"spec-par-{i}.md")  # one spec file per lane, as the PM writes them
-        f.write(f"spec-par-{i}.md", "TICKET: inline\n")
+        f.write(f"spec-par-{i}.md", "TICKET: inline\nSTEPS: none - test\n")
         wt = os.path.join(tmp, "workspaces", f"par-{i}")
         # the fake worktree create adds it from the lane's own clone: a real worktree holds the scratch folder
         repo = os.path.join(tmp, "repos", f"repo-{i}")  # own clone: concurrent fetches cannot fight
@@ -638,13 +638,17 @@ def test_ticket_note(tmp):
     os.makedirs(os.path.dirname(brief))
     open(brief, "w").write("name: t\nlaunch.build: hro\nnote: route x - y\n")
     env = dict(ORCA_TERMS=f.terminals(), ORCA_SCREEN=f.screen(*PROMPT), CLAUDE_CODE_SESSION_ID=sid)
-    f.write("spec-t.md", "TICKET: migrate the dashboard\n")
+    f.write("spec-t.md", "TICKET: migrate the dashboard\nSTEPS: Call the Skill tool: x\n")
     rc, out, calls = f.dispatch(spec=spec, env=env)
     check("a free-text TICKET passes without a word",
           rc == 0 and "WARN" not in out and "note: ticket" not in open(brief).read(), (out, open(brief).read()))
-    f.write("spec-t.md", "TICKET: https://github.com/o/r/issues/12\n")
+    f.write("spec-t.md", "TICKET: https://github.com/o/r/issues/12\nSTEPS: none - test\n")
     rc, out, calls = f.dispatch(spec=spec, env=env)
     check("an issue link passes without a word", rc == 0 and "WARN" not in out and "note: ticket" not in open(brief).read(), out)
+    f.write("spec-t.md", "TICKET: migrate the dashboard\n")
+    rc, out, calls = f.dispatch(spec=spec, env=env)
+    check("a build spec that names no skill and no reason warns, and still starts",
+          rc == 0 and "WARN the spec names no skill" in out, out)
 
 
 def test_scratch_filled(tmp):
@@ -686,6 +690,28 @@ def test_lane_rules(tmp):
     check("a reviewer's own REPORT: is the only one, and no spec can drop the kit's STOPS",
           rc == 0 and sent.count("\nREPORT:") == 1 and "RESULT: <DONE" not in sent
           and "\nSTOPS: Ask the PM and wait before anything that reaches production" in sent, sent[-300:])
+
+
+def test_load_gate(tmp):
+    f = Fixture(tmp)
+    got = f.path("sent.md")
+    env = {"ORCA_TERMS": f.terminals(), "ORCA_SCREEN": f.screen(*PROMPT), "ORCA_SPEC_COPY": got}
+    f.write("spec-g.md", "TICKET: x\n")
+    machine = f.path("home/.claude/start-pm.md")
+    before = open(machine).read()
+    rc, out, calls = f.dispatch(spec=f.path("spec-g.md"), env=env)
+    sent = open(got).read()
+    check("no load.gate line: the lane queues through gate.py", rc == 0 and '/gate.py" --`' in sent, sent[-600:])
+    f.write("home/.claude/start-pm.md", before + "\nload.gate: off\n")
+    f.write("spec-g.md", "TICKET: x\n")
+    rc, out, calls = f.dispatch(spec=f.path("spec-g.md"), env=env)
+    check("load.gate: off leaves the GATE rule out", rc == 0 and "\nGATE:" not in open(got).read(), out)
+    f.write("home/.claude/start-pm.md", before + "\nload.gate: queue --label {lane} --\n")
+    f.write("spec-g.md", "TICKET: x\n")  # a dispatched spec file is removed
+    rc, out, calls = f.dispatch(spec=f.path("spec-g.md"), env=env)
+    sent = open(got).read()
+    check("a load.gate line reaches the lane with its own name in it",
+          rc == 0 and sent.count("\nGATE:") == 1 and "`queue --label " in sent and "{lane}" not in sent, sent[-600:])
 
 
 def test_settings_warning(tmp):
@@ -735,7 +761,7 @@ def test_compact_window(tmp):
         check(f"compact window: `{line}` is left alone", var not in sent(line, "{}"))
 
 
-for test in (test_compact_window, test_ticket_note, test_lane_rules, test_scratch_filled, test_settings_warning, test_overlap, test_issue_claim, test_issue_held, test_issue_record, test_issue_label_created, test_issue_released_on_refusal,
+for test in (test_compact_window, test_ticket_note, test_lane_rules, test_load_gate, test_scratch_filled, test_settings_warning, test_overlap, test_issue_claim, test_issue_held, test_issue_record, test_issue_label_created, test_issue_released_on_refusal,
              test_issue_dry_run, test_trust, test_home_config, test_spare_from_list, test_first_terminal, test_shell_refusal, test_windows_shell_refusal,
              test_dialog_refusal, test_menu_refusal, test_trust_word_in_path, test_idle_failure, test_roles, test_unknown_job,
              test_missing_line, test_session_launch_line, test_fresh_base, test_fetch_failure, test_spec_file, test_failed_start_keeps_spec,

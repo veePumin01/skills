@@ -14,8 +14,8 @@ took and skipped, so write it after reading the map.
 - **The repo's own skill** for a step comes first.
 - **Read a skill's SKILL.md before you rely on it.** What it says today beats the map, this kit and your
   memory.
-- **The map is not the whole shelf.** It leaves out new and single-job skills. When the work is something the map has no step for, or its step fits poorly, print
-  every skill with its description and read the one that matches:
+- **The map is not the whole shelf.** When it has no step for the work, or its step fits poorly, print every
+  skill with its description and read the one that matches:
   `npx -y skills add mattpocock/skills --list`. It installs nothing.
 - **Named in the map or the list but not installed**: `npx -y skills add mattpocock/skills --skill <name> -g -y`.
 - **No map, or no skill fits**: pick by the descriptions of the installed skills, or do the step yourself
@@ -36,8 +36,12 @@ The Skill tool refuses a skill with `disable-model-invocation: true`, so:
 - **It needs the operator** (it interviews them, or its result is theirs to decide): say which skill and
   why in one line, and give the exact `/<name> <arguments>` to type. In away mode it waits on an `open:`
   line.
-- **It does not** (it turns what is settled into a spec, tickets or lessons): open its SKILL.md with Read,
-  follow it yourself, and write a `note:`. This kit's owner allows that.
+- **It does not** (it turns what is settled into a spec, tickets or lessons): the start question offers
+  both ways, the operator types `/<name>` or you follow its SKILL.md, with your pick first. In away mode follow it
+  yourself and write a `note:`. This kit's owner allows that.
+
+When lanes keep working out how to start the app, suggest `/create-verify-skill` to the operator: it writes that
+down once in the repo, and a lane then names that skill on its `STEPS:` line.
 
 ## Fitting one into a wave
 

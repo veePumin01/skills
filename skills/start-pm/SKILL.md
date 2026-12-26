@@ -31,9 +31,11 @@ in the start question if you can. The answer is a `rules:` line; until it comes,
 answers in about 15 lines. When you need to know something from code, a diff, a log or a browser, send
 your own subagent and ask for the answer in 15 lines; several questions go to several subagents at once.
 
-**Run waits in the background.** A command that may take over 30 seconds, or that you run only to see
-it exit 0, starts with `run_in_background`; then do other work, or end the turn: the finish notice wakes
-you, so never `sleep` for it. CI or a deploy gets one bounded command (`gh run watch <id>`), 30 minutes.
+**Run waits in the background.** A command that may take over 10 seconds, or that you run only to see
+it exit 0, starts with `run_in_background`, so a new order reaches you at once; then do other work, or
+end the turn: the finish notice wakes you, so never `sleep` for it. Quick reads stay in the foreground,
+several in one message, because each request sends the whole conversation again. CI or a deploy gets
+one bounded command (`gh run watch <id>`), 30 minutes.
 
 ## The six stops
 
@@ -100,7 +102,8 @@ exits 0.
 
 Open Matt's map and choose this wave's route from what it says today (`references/companions.md`). Is it
 clear how you will know each criterion is met: a command, a look at the page, a read of the diff? If not,
-ask first, with the map's interview skill. When the work follows something the operator
+ask first, with the map's interview skill. Offer it too when the work copies something that exists, or
+once the operator has corrected the same point twice. When the work follows something the operator
 showed (a design, a page), the start question says what it takes from it and what it leaves out, the
 look included. Look facts up; ask only for decisions, at most four at a time,
 each with your recommended answer.
@@ -115,10 +118,13 @@ lanes of their own: a chain of small ones usually goes to one lane, in order, as
 each. Split a chain when a part is large, or needs its own review or an earlier merge; the next lane then
 starts from the merged base.
 
-Two or more tickets are what the map calls a multi-session build, one ticket its same-session branch; the
-map's main flow for that case is the default, and `references/tracker.md` says when its spec and ticket
-steps are worth running. The route is yours, and any step may be left out. Write it on one brief line,
-where `dispatch.py` looks for it: `note: route <steps taken; steps skipped> - <why>`.
+Two or more tickets are what the map calls a multi-session build, one ticket its same-session branch;
+the map's main flow for that case is the default, and `references/tracker.md` says when its spec and
+ticket steps are worth running. A hotfix takes the same flow, shorter, and an audit or a list of
+findings feeds the ticket step instead of replacing it. A step only the operator can type is offered in
+the start question (`references/companions.md`), not dropped in silence. The route is yours, and any
+step may be left out for a reason you can name. Write it on one brief line, where `dispatch.py` looks
+for it: `note: route <steps taken; steps skipped> - <why>`.
 
 Give each ticket a class. Its check is the suggested one; a lighter one is yours to pick on ship and
 show:
@@ -206,14 +212,13 @@ runs once, at the sha you merge. Lint, typecheck and unit tests need one run by 
 builder.
 
 **Stop the loop by cause.** Only a Critical or Required finding sends a fix back, and it goes back as
-the class of fault, not the one line (`FIXES:` in `references/lane-spec.md`). Pause when the same
-finding fails its second fix, or when a re-review finds a fault the fix itself made. After a fix-made
-fault the default is to cut scope: restore the base behaviour and give the rest its own ticket. A fresh
-lane, a question to the operator or one more round is for when you can say why it beats the cut. Keep
-each round's cause in `fixes=`, such as `fixes=2(edge,fix-made)`: `edge` (a missed caller, state or
-input), `fix-made`, `docs`, `test`, `spec` (your own spec, example or ruling caused it, also when a fix
-carried it in). After it, write `cut=1` when you cut, and `escaped=<n>` for faults found after the
-merge, in `done.md` too.
+the class of fault, not the one line (`FIXES:` in `references/lane-spec.md`). The default is one review
+and one fix round. Before a second round, whatever its cause, choose: cut scope, write a new spec, take
+a fresh lane, or one more round with a reason you can state. After a fix-made fault the default is to
+cut: restore the base behaviour and give the rest its own ticket. Keep each round's cause in `fixes=`,
+such as `fixes=2(edge,fix-made)`: `edge` (a missed caller, state or input), `fix-made`, `docs`, `test`,
+`spec` (your own spec, example or ruling caused it, also when a fix carried it in). After it, write
+`cut=1` when you cut, and `escaped=<n>` for faults found after the merge, in `done.md` too.
 
 **Learn in the same turn.** A miss that cost a fix round or a red base becomes a `rules:` line at once,
 so the next spec carries it; a `note:` reaches no lane.
@@ -222,13 +227,14 @@ Done when every ticket is verified, or its blocker is written on its `ticket:` l
 
 ## 5. Land
 
-Under `merge: standing`, merge each verified ticket into a non-production base yourself; under `ask`,
-the operator says yes to each. Check that `gh pr view --json state,baseRefName` names your base, merge
-with `gh pr merge --match-head-commit <the sha you checked>` and the repo's method (`--squash`,
-`--merge` or `--rebase`), and look again: it landed when that prints MERGED. After a rebase, compare
-`git diff <base>..<head> | git patch-id --stable` before and after, each with its own base: equal keeps
-the review; different needs `verify.py` again and a review of what changed. Tell running lanes that
-share files to rebase. After the wave's last merge: `references/tests.md` § After the wave.
+Under `merge: standing`, merge each verified ticket into a non-production base yourself; under `ask`, or
+with no `merge:` line, the operator says yes to each. Check that `gh pr view --json state,baseRefName`
+names your base, merge with `gh pr merge --match-head-commit <the sha you checked>` and the repo's
+method (`--squash`, `--merge` or `--rebase`), and look again: it landed when that prints MERGED. After a
+rebase, compare `git diff <base>..<head> | git patch-id --stable` before and after, each with its own
+base: equal keeps the review; different needs `verify.py` again and a review of what changed. Tell
+running lanes that share files to rebase. After the wave's last merge: `references/tests.md` § After the
+wave.
 
 **A release or a hotfix** passes the first stop, and a hotfix branches from production. While it deploys,
 old and new run side by side: deploy first the side that works with both versions. When one merge deploys
@@ -255,8 +261,9 @@ was not tested.
 
 Propose at most one of the wave's `rules:` lines for the repo's own docs, where every PM reads it; the
 operator decides. When the wave went sideways, the map's look-back step may be worth it before the
-session clears. Suggest a fresh session for the next wave: `/start-pm continue <brief path>`. The
-fresh PM takes over as `references/files.md` § Handing over says.
+session clears. Suggest a fresh session for the next wave, `/start-pm continue <brief path>`, since a
+long conversation is what makes each request expensive. The fresh PM takes over as
+`references/files.md` § Handing over says.
 
 **Clean up once the work has ended**, after the digest, in the background: `scripts/trim_brief.py --wave`
 (the settled notes and the route go too), `scripts/sweep_husks.py --delete-pm-state` (other sessions'

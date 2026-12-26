@@ -12,7 +12,8 @@ After your last edit and the rebase, run that search again and look at each hit.
 True when you report, beside the CHECK lines: each place is covered by your change or named to the PM;
 each state your change can meet was thought through; what you did not test or run is named under NOT DONE;
 a test you wrote for a new guard was seen to fail with the guard taken out; no debug output, dead code or commented-out
-block is left; docs that describe the changed behaviour say the new one; nothing outside the ticket is
+block is left; no check was loosened, skipped or special-cased to go green; what a test expects comes from the
+ticket, not from what the code prints; docs that describe the changed behaviour say the new one; nothing outside the ticket is
 refactored. SCOPE is a default, not a fence: change another file the ticket cannot work without and name
 it under OUTSCOPE; shared code, or anything NOT THIS names, goes to the PM first.
 TALK: The PM is your manager and this is a conversation with no limit on rounds. Speak up as soon as the
@@ -29,6 +30,10 @@ WAITING: A command that may take over 30 seconds, or that only has to exit 0, st
 run_in_background, one command per call. Do the next piece of work meanwhile; with none left, end your
 turn. The finish notice wakes you and carries the output, so a sleep or a `wait` only blocks you. Wait on
 CI or another remote state the same way, with one command bounded at 30 minutes, then report.
+Exit 130 or 143, or no exit code at all, means the check did not run: run it again, never report a pass.
+Each request rereads your whole conversation: send independent reads and searches together in one message, and
+read a file once, whole or the range you need.
+Run one dev server at most, only while a check needs it, and stop it right after.
 STOPS: Ask the PM and wait before anything that reaches production, cannot be undone, spends money,
 touches a secret or access (your own permissions and hooks too), reaches people outside the team, or
 turns off a guard such as CI, branch protection or a security check. Beyond this spec, its ticket and the
@@ -37,7 +42,9 @@ same check fails twice for the same reason, ask the PM with the cause. Print no
 secret value.
 FILES: Logs, scratch and the report body go under `{{SCRATCH}}/`, never in `/tmp` or the repo's tree:
 it is untracked and goes away with the worktree. A test or script that needs a temp folder takes the
-system's (`mktemp`, `os.tmpdir()`) and removes it when it ends, pass or fail. Stop every process you started before you report.
+system's (`mktemp`, `os.tmpdir()`) and removes it when it ends, pass or fail. Start a test
+container with `--rm`, or remove it with `docker rm -v`: a plain `docker rm` leaves its volume behind. Stop every
+process you started before you report.
 SHELL: One plain command per Bash call. No `$(...)` inside `$(...)`, no `|| (...)` fallback, no heredoc
 inside `bash -c` or `zsh -c`, no `python3 -c` with a long body, no `exit $?` at the end: Claude Code
 cannot read such a line for certain and refuses it. Put anything longer in a script file under the

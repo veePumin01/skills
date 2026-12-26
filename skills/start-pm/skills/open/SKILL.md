@@ -10,7 +10,7 @@ Read-only: nothing is closed, merged or deleted here. Answer from **live state**
 summary can say merged while the PR is open.
 
 1. **Run `python3 "${CLAUDE_SKILL_DIR}/../../scripts/closing.py"`** when this session has a PM brief. Each line it prints is open
-   work; `UNKNOWN` is a source to ask again, not a pass. Without a brief it says so, and step 2 is the whole
+   work, except that `SETTLE` is a landed ticket whose line only needs its state written; `UNKNOWN` is a source to ask again, not a pass. Without a brief it says so, and step 2 is the whole
    check.
 2. **Check what it cannot see.** Reread the session, compacted parts included, then ask the live source of each:
    - every request the operator made: done, partly done or never started

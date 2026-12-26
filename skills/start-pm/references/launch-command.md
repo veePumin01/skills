@@ -34,6 +34,15 @@ it must also do, which you ask about or see in the shortcut's text, never by pri
   lane lines only: in `~/.claude/settings.json` it would refuse your own prompts as well. Needs Claude
   Code 2.1.319.
 
+## Queue heavy work
+
+Lanes start their heavy commands through `scripts/gate.py`, which lets one run per four CPU cores (1 to 4)
+and holds the rest until a slot is free. A `load.gate:` line in `~/.claude/start-pm.md` changes that:
+
+- `load.gate: off`: no queue.
+- `load.gate: <command> --`: this machine's own queue, where other tools wait too. It must pass on the exit
+  code of what it runs; `{lane}` in it becomes the lane's name.
+
 ## When a lane compacts
 
 Every call rereads the lane's whole context, and `ollama launch` lets a 1M model fill nearly all of it.

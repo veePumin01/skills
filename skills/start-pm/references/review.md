@@ -7,8 +7,7 @@ lane for an ask ticket, shared code, a large diff, or when a fix round adds logi
 
 Start a review lane with `--job review`, or `--job review.risk` for an ask ticket, and the builder's
 pushed branch as `--base`, so its worktree holds the code under review. The review skill you chose
-(`references/companions.md`) owns the method; `references/proof.md` adds what each
-kind of ticket must prove.
+(`references/companions.md`) owns the method; `references/proof.md` holds lines for some kinds of ticket.
 
 ## The spec
 
@@ -22,9 +21,9 @@ TABLE: <optional, the default for money, access or personal data: before reading
 table by script: each place that writes or shows the data x each state x each action, the expected result
 from the ticket's rule and not from the code. Run it; a place that skips the rule is a finding>
 EVIDENCE: <the builder's runs: command, sha, printed lines>
-Skip one of those runs only when its sha is <head sha> and its output names the tests and fits the diff.
-Rerun any you doubt or a finding needs, then run what they leave out.
-PROOF: <the sections of references/proof.md this ticket needs, pasted in>
+Trust a run whose sha is <head sha> and whose output fits the diff. Rerun one you doubt, then run what they
+leave out.
+PROOF: <optional: the lines of references/proof.md this ticket needs, pasted in>
 EARLIER: <re-review only: the findings to re-check; findings the PM rejected, with the reason>
 <a lane gets the lines of lane-rules.md from dispatch.py; a reviewer edits nothing and
 checks that the diff meets the BAR: line, finding the states itself>
@@ -52,9 +51,8 @@ An agent with no Skill tool opens the skill's SKILL.md under `~/.agents/skills/`
   `base`.
 - **NOT CHECKED** is a gap, never a pass: send it to a subagent, or name it in the digest. An UNPROVEN
   `SAFE BECAUSE:` on an ask ticket holds the merge.
-- A missing test is a NOTE, unless the spec asked for one. The wrong behaviour it would
-  have caught is the finding.
-- Style with no repo rule behind it is left out. "No findings" is a good review.
+- A missing test is a NOTE, unless the spec asked for one. Style with no repo rule behind it is left out.
+  "No findings" is a good review.
 
 A script that runs once is proven by a run on throwaway or copied data, not by review rounds: read its output,
 fix what failed, and review it once only where a mistake loses data or leaks a secret.

@@ -41,7 +41,8 @@ lane starts, so a lane never rebuilds it with `$(git rev-parse ...)` inside a co
 cannot read such a line for certain, and asks for permission even in bypass mode. A launch line without
 `--settings` and `lane-settings.json` gets a warning: that lane waits at such a prompt instead of being
 refused at once. The spec sent is the PM's file plus every rule of `lane-rules.md` it does not
-write itself; `STOPS:` always goes along.
+write itself; `STOPS:` always goes along. A `GATE:` rule has the lane start its heavy commands through gate.py, or
+through the command of a `load.gate:` line in ~/.claude/start-pm.md; `load.gate: off` leaves the rule out.
 """
 import argparse, glob, json, os, re, shutil, subprocess, sys, tempfile
 
@@ -252,6 +253,13 @@ def route_note():
                   "`note: route <steps taken; steps skipped> - <why>`")
 
 
+def steps_note(text):
+    """Warn when a build spec names no skill and gives no reason: a skipped method is a choice, so it shows."""
+    if a.job == "build" and not re.search(r"(?m)^STEPS:.*(?:\bSkill tool\b|\bnone - \S)", text):
+        print("WARN the spec names no skill: write `STEPS: Call the Skill tool: <skill>` (references/companions.md) "
+              "or `STEPS: none - <why>`")
+
+
 def ticket_note(text):
     """Warn when --issue names an issue the spec does not. Whether work has one at all is references/tracker.md's."""
     m = re.search(r"(?m)^TICKET:[ \t]*(.*)$", text)
@@ -376,6 +384,26 @@ def with_rules(text, rules):
     return text.rstrip("\n") + "\n\n" + "".join(p for p in parts if p.startswith("STOPS:") or not own(p))
 
 
+def gate_rule():
+    """The `GATE:` rule: the machine file's own queue command, else gate.py; nothing when it says off."""
+    try:
+        with open(os.path.join(HOME, ".claude", "start-pm.md"), encoding="utf-8", errors="replace") as f:
+            gate = next((v.strip() for k, sep, v in (line.partition(":") for line in f)
+                         if k.strip() == "load.gate" and v.strip()), "")
+    except OSError:
+        gate = ""
+    if gate == "off":
+        return ""
+    if not gate:
+        here = os.path.dirname(os.path.abspath(__file__))
+        gate = " ".join(f'"{p}"' for p in (sys.executable, os.path.join(here, "gate.py"))).replace("\\", "/") + " --"
+    return (f"\nGATE: Start each heavy command (a whole test suite, e2e, a typecheck, a build) with\n"
+            f"`{gate.replace('{lane}', os.path.basename(wt))}`\n"
+            "and run it as WAITING says: it waits for a free slot on this machine, however long that takes, so set\n"
+            "no short timeout. It takes one command: put a line with `&&` or a pipe in a script file. A quick check\n"
+            "of one file runs without it.\n")
+
+
 def fill_scratch():
     """Write the spec, with the rules of lane-rules.md it does not write itself, to a copy whose
     `{{SCRATCH}}` is the lane's scratch folder as an absolute path, and make the folder.
@@ -385,7 +413,7 @@ def fill_scratch():
         text = f.read()
     try:
         with open(RULES, encoding="utf-8") as f:
-            text = with_rules(text, f.read())
+            text = with_rules(text, f.read()) + gate_rule()
     except OSError as e:
         refuse(f"cannot read {RULES}: {e.strerror}")
     rc, out = run("git", "-C", wt, "rev-parse", "--path-format=absolute", "--git-path", "start-pm")
@@ -518,7 +546,9 @@ if empty:
     sys.exit(f"dispatch: the spec file {spec} is empty; write the spec into it first")
 overlap()
 with open(spec, encoding="utf-8", errors="replace") as f:
-    ticket_note(f.read())
+    text = f.read()
+ticket_note(text)
+steps_note(text)
 route_note()
 if a.issue:
     claim()
