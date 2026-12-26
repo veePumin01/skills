@@ -15,7 +15,7 @@ to another session, or to nobody you can name, stays as found and is listed. Pat
    **junk**. Work that exists only on this machine is open, never junk.
 2. **Settle.** Collect the result of each running agent, or stop it. Finish what takes minutes and needs no
    approval. Commit local work to its own branch when the task commits there; else leave it and note its path.
-   Give each open item a home a fresh session can find: an issue, an `open:` line or the handoff.
+   Give each open item a home a fresh session can find: an issue or an `open:` line; a handoff only points at it, since the system may clear it.
 3. **Hand off** only when the work goes on in another session or the operator asks:
    `../../references/files.md` § Writing a handoff. Do it before the clean-up, which can delete its sources.
 4. **Before anything is deleted**, two questions:

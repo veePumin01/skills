@@ -1,7 +1,10 @@
 # Tests: optional, and the PM's call
 
-Writing tests, running them and running e2e are each a choice you make per ticket. A repo rule that demands more than you would choose is a question for the operator
-(SKILL.md, When sources disagree). Required CI checks stay on: let them do the work where they cover the ticket.
+The goal is a small suite and fast shipping. Whether to write a test, run one, or run e2e is your choice for each
+ticket, by what a mistake would cost and what would show it soonest; most tickets need none. Prefer changing a
+test over adding one, and drop one that guards nothing. Evidence is still owed: when no test runs, say what you
+looked at. A repo rule that demands more than you would choose is a question for the operator (SKILL.md, When
+sources disagree). Required CI checks stay on: let them do the work where they cover the ticket.
 
 `TEST:` in the spec says what you chose. Without the line, the lane picks the cheapest check that would
 show its change wrong.
@@ -9,7 +12,7 @@ show its change wrong.
 | `TEST:` | Worth it for | The lane |
 |---|---|---|
 | `new` | money, access, stored data, a bug that came back | writes the test beside the change, and sees it fail once for the right reason |
-| `run` | a refactor, shared code | runs the touched tests, then the fast suite; writes none |
+| `run` | a refactor, shared code | runs the tests that cover it, the fast suite when you name it; writes none |
 | `none` | docs, copy, styling, config, a spike, or what CI covers | runs none and says so |
 
 On `new` for money or stored data, the test takes the writers from the router or the schema and fails on one it
@@ -26,8 +29,7 @@ running page, or one call to the endpoint, is usually enough.
 ## When tests run
 
 - While it edits: the one test that covers the edit, or the one that is red. A set that takes minutes runs
-  once, after the last edit and the rebase; so does the whole fast suite of the side the ticket touched, its
-  parts in parallel only when the machine has room.
+  once, after the last edit and the rebase, and only when you asked for it.
 - One heavy run at a time, in the background, with a timeout. A run still alive at 20 minutes, not counting
   a wait in a `GATE:` queue, ends: report it, and change something before running it again.
 - Three reds in a row is a real red; one red that passes on retry is flaky, and reported.

@@ -63,5 +63,7 @@ RULED: <each decision made since the pause>
 CHANGED: <new base, handles or files>
 ```
 
-Read the lane's model before you send: a lane that Orca reopened can run on another model than you picked. Then
-end it with `orca orchestration worker-stop` and start it again with `scripts/dispatch.py --retry-of`.
+After a crash or a restart of Orca or the machine, every terminal handle is new: `orca orchestration run-use --id <run>`,
+then take the handles from `orca orchestration worker-list --run <id> --json`, never from your notes.
+Read the lane's model before you send: a lane that Orca reopened can run on another model than you picked. Only
+when it does, end it with `orca orchestration worker-stop` and start it again with `scripts/dispatch.py --retry-of`.

@@ -544,6 +544,30 @@ with tempfile.TemporaryDirectory() as tmp:
     merged_pr(tip)
     rc4, out4 = run(tmp, home, "--run", "run_1", "--worktree", wt4, env_extra=late)
     check("a commit no remote holds, but a merged PR does, closes", rc4 == 0 and not os.path.isdir(wt4), out4)
+    # the tracking ref outlives origin's branch: a commit pushed after the merge lives nowhere else
+    repo, wt5, br5 = lane(tmp, "settle-e")
+    first = sh("git", "-C", wt5, "rev-parse", "HEAD").strip()
+    sh("git", "-C", wt5, "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q", "--allow-empty", "-m", "after the merge")
+    sh("git", "-C", wt5, "push", "-q", "origin", br5)
+    sh("git", "-C", os.path.join(tmp, "remote.git"), "update-ref", "-d", f"refs/heads/{br5}")
+    hub = os.path.join(tmp, "github.com.git")  # merged() asks gh only for a github.com remote
+    os.symlink(os.path.join(tmp, "remote.git"), hub)
+    sh("git", "-C", repo, "remote", "set-url", "origin", hub)
+    ghx = os.path.join(tmp, "bin-gh-stale"); os.makedirs(ghx)
+    def stale_gh(holds):
+        with open(os.path.join(ghx, "gh"), "w") as g:
+            g.write(f'#!/bin/sh\ncase "$*" in "pr view"*) echo MERGED {first};; *"/pulls/7/commits"*) echo {holds};; '
+                    f'*/pulls*) echo 7;; *) exit 1;; esac\n')
+        os.chmod(os.path.join(ghx, "gh"), 0o755)
+    stale_gh(first)
+    w = workers(tmp, [("task_set5", "ctx_set5", "term_set5", wt5)], name="stale.json")
+    stale = {"ORCA_WORKERS": w, "PATH": ghx + os.pathsep + os.environ["PATH"]}
+    rc5, out5 = run(tmp, home, "--run", "run_1", "--worktree", wt5, env_extra=stale)
+    check("a commit pushed after the merge is kept when origin's branch is gone", rc5 == 3 and os.path.isdir(wt5), out5)
+    stale_gh(f"{first} $(git -C {wt5} rev-parse HEAD)")
+    rc5, out5 = run(tmp, home, "--run", "run_1", "--worktree", wt5, env_extra=stale)
+    check("the same lane closes once a merged PR holds that commit", rc5 == 0 and not os.path.isdir(wt5), out5)
+    sh("git", "-C", repo, "remote", "set-url", "origin", os.path.join(tmp, "remote.git"))
     check("stopReason exited settles the lane: closed",
           rc == 0 and not os.path.isdir(wt) and "worker-release --dispatch ctx_set" in calls, out + calls)
 

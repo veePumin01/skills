@@ -171,6 +171,8 @@ npx -y skills remove <ชื่อ> -g -y
 
 - `nuxt-ui` มาจากเว็บ ไม่ใช่ GitHub จึงไม่มีสถานะ ให้ลงใหม่เป็นครั้งคราว
 - MCP ของ Nuxt และ Nuxt UI อยู่ใน `MCP` ของ `companions.py` ผลของ `skills_fresh.py` ไม่รวมสองตัวนี้
+- `SKILL.md` ของ `start-pm` ต้องไม่เกินราว 18,500 ตัวอักษร เพราะหลัง compact Claude Code เก็บ skill แต่ละตัวไว้แค่ 5,000 token แรก
+- hook อยู่ใน `skills/start-pm/hooks/hooks.json` ไม่ใช่ frontmatter ของ `SKILL.md` เพราะ hook ใน frontmatter ไม่ทำงานตอน compact (anthropics/claude-code#103350)
 - Matt เปลี่ยนวิธีทำงาน: อ่าน `ask-matt` ใหม่ แล้วดูว่า `SKILL.md` และ `references/companions.md` ยังเข้ากันไหม
 - caveman กับ ponytail เป็น plugin จึงไม่อยู่ในผลของ `skills_fresh.py` อัปเดตผ่าน `/plugin` ใน Claude Code
 - ถ้าต้นทางเปลี่ยนเจ้าของหรือมีคำสั่งแปลกๆ ให้หยุดอัปเดต ถอดออก แล้วแจ้งทีม

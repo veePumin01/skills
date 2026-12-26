@@ -253,7 +253,7 @@ def route_note():
     with open(b, encoding="utf-8", errors="replace") as f:
         if not re.search(r"(?m)^note: route\b", f.read()):
             print("WARN the brief has no `note: route` line: open the map (references/companions.md), then write "
-                  "`note: route <steps taken; steps skipped> - <why>`")
+                  "`note: route <map or skill read>: <steps taken; steps skipped> - <why>`")
 
 
 def steps_note(text):

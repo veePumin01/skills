@@ -3,14 +3,17 @@
 A review is fresh: it never reviews its own work and sees the ticket and the diff, not the builder's
 reasoning. An ask ticket gets the Risk reviewer lane: its class says the
 risk is real (SKILL.md § 2), so when the diff shows more or less risk than planned, change the class first. Shared code, a large diff, or a fix round that
-adds logic gets a review lane. A small show ticket (one module, no shared code) may get a fresh subagent of
-yours instead, with the lane's worktree as its folder, on the model the operator picked as `launch.review`;
-when your Agent tool cannot give it that model, use a lane.
+adds logic gets a review lane. A diff of a few lines you may read yourself. A small
+show ticket (one module, no shared code) may get a fresh subagent of yours instead, with the lane's worktree as
+its folder, on the model the operator picked as `launch.review`; when your Agent tool cannot give it that model, use a lane.
 
 Start a review lane with `--job review`, or `--job review.risk` for an ask ticket, and the builder's
 pushed branch as `--base`, so its worktree holds the code under review. The review skill you chose
 (`references/companions.md`) owns the method, and runs as written, its subagents included, in a lane
 and in your own subagent alike. `references/proof.md` holds lines for some kinds of ticket.
+A ticket built with a stack skill is reviewed with it too, on a second `STEPS:` line, when the risk sits there.
+The reviewer must be able to open every source it judges against: give it a copy of one it cannot reach, or it
+reports `not checked`.
 
 ## The spec
 
@@ -68,7 +71,7 @@ An agent with no Skill tool opens the skill's SKILL.md under `~/.agents/skills/`
 - **Verdict**: `BLOCK` with a CRITICAL open, `FIX` with a REQUIRED. `UNPROVEN` with neither, while a CHECK is not
   `PASS`, an A line is `not checked` or a QUESTION is open: get the proof or the answer, no fix round.
   `PASS` otherwise.
-- You answer the A lines of a ship ticket yourself, from its evidence. An A line that is `different` or `missing` is REQUIRED, unless the operator agreed to it.
+- You answer the A lines of a ticket without a reviewer yourself, from its evidence. An A line that is `different` or `missing` is REQUIRED, unless the operator agreed to it.
 - **Reach**: before an edge case sends a fix back, name who meets it and how. One that no real use reaches
   is a SUGGESTION. Exempt is a case that ends in a wrong amount, lost data,
   or someone seeing or doing what they have no right to.
@@ -92,6 +95,13 @@ fix what failed, and review it once only where a mistake loses data or leaks a s
 when that one closed, then rule.
 - A finding you reject is a `note:` with the reason; the next reviewer gets it under `EARLIER:`.
 - Only the operator dismisses a CRITICAL finding on money, access or personal data.
+
+## Causes
+
+`fixes=2(edge,fix-made)` on the ticket's line says why each round was needed: `edge` (a missed caller, state or
+input), `fix-made`, `docs`, `test`, `spec` (your own spec, example or ruling caused it, also when a fix carried it
+in). After a `fix-made` fault the default is to cut: restore the base behaviour and give the rest its own ticket.
+Add `cut=1` when you cut, and `escaped=<n>` for faults found after the merge, in `done.md` too.
 
 Done when no CRITICAL or REQUIRED finding and no QUESTION is open, and an `UNPROVEN` got its proof or a `note:`
 that accepts the gap, which the digest repeats (on an ask ticket the operator accepts it); or the loop stopped by cause (SKILL.md § 4).

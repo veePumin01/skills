@@ -17,8 +17,7 @@ Read-only. Each line names the leftover, its size and the command or step that c
   WARN brief       (--run) a brief key SKILL.md does not define; not counted
   WARN kept        a `kept:` line that names nothing on disk, so it protects nothing; not counted
   WARN size        (--run) the brief, this session's folder or its scratchpad is past its ceiling; not counted
-  LEFT stray       (--all) a file or folder beside `sessions/` in start-pm's state, or a handoff nobody has
-                   touched for 30 days
+  LEFT stray       (--all) a file or folder beside `sessions/` in start-pm's state
   LEFT label       (--all) a closed issue that still carries `in-lane`
   LEFT status      (--all) closed issues that still carry a status label (`ready-for-agent`,
                    `ready-for-human`, `needs-triage`, `needs-info`): one line per repo, counted once
@@ -28,7 +27,7 @@ Read-only. Each line names the leftover, its size and the command or step that c
 The last line is `left=<n> kept=<n> disk_free=<n>GB`. Exit 1 while anything is left, 2 when Orca could not say.
 It does not see containers, volumes, test records or files a lane made elsewhere: the lane's CLEAN line does.
 """
-import argparse, collections, glob, json, os, re, shutil, subprocess, sys, tempfile, time
+import argparse, collections, contextlib, glob, io, json, os, re, shutil, subprocess, sys, tempfile, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import trim_brief  # noqa: E402  the ceilings
@@ -43,7 +42,7 @@ HOME = os.environ.get("START_PM_HOME") or os.path.expanduser("~")
 STATE = os.path.join(HOME, ".local", "state", "start-pm")
 key = lambda p: os.path.normcase(os.path.realpath(p))  # noqa: E731
 BRIEF_KEYS = {"start", "name", "repo", "base", "run", "launch.build", "launch.review", "launch.review.risk", "merge",
-              "agreed", "ticket", "ok", "open", "note", "rules", "kept"}  # SKILL.md § 1 Set up, the brief block
+              "goal", "next", "agreed", "ticket", "ok", "open", "note", "rules", "kept"}  # SKILL.md § 1 Set up, the brief block
 OWN_STATE = {"sessions", "claims", "gate", "open.md", "trash", "retire"}  # sweep_husks.py clears the last two
 
 def brief_warnings(text):
@@ -53,17 +52,10 @@ def brief_warnings(text):
     return [f"WARN brief key {k}: not a brief key; fold it into open:, note: or rules:" for k in odd]
 
 
-def strays(now=None):
-    """Entries nothing else clears: beside sessions/ in the state folder, and handoffs idle for 30 days."""
-    now, out = now or time.time(), []
-    for p in sorted(glob.glob(os.path.join(STATE, "*"))):
-        if os.path.basename(p) not in OWN_STATE:
-            out.append((p, "a handoff belongs in ~/.claude/handoffs; delete the rest once nobody reads it"))
-    for p in sorted(glob.glob(os.path.join(HOME, ".claude", "handoffs", "*"))):
-        files = [os.path.join(d, n) for d, _, fs in os.walk(p) for n in fs] or [p]
-        if now - max(os.lstat(f).st_mtime for f in files) > 30 * 86400:
-            out.append((p, "a handoff idle for 30 days: carry on what is still open, then delete it"))
-    return out
+def strays():
+    """Entries beside sessions/ in the state folder: nothing else clears them."""
+    return [(p, "delete it once nobody reads it") for p in sorted(glob.glob(os.path.join(STATE, "*")))
+            if os.path.basename(p) not in OWN_STATE]
 
 
 def temp_roots():
@@ -336,9 +328,11 @@ def main():
             print(f"LEFT stray {path} {size(path)} -> {fix}")
             left += 1
     for s, run, scratch in jobs:
-        if a.all:
+        with contextlib.redirect_stdout(io.StringIO()) as said:
+            n = check(s, run, transcripts, scratch, not a.all)
+        if a.all and said.getvalue():
             print(f"-- session {s} {run}")
-        n = check(s, run, transcripts, scratch, not a.all)
+        print(said.getvalue(), end="")
         left, kept, unknown = left + n[0], kept + n[1], unknown + n[2]
     if a.run:
         folder = os.path.join(STATE, "sessions", sid)

@@ -29,7 +29,7 @@ with tempfile.TemporaryDirectory() as tmp:
     fake = os.path.join(tmp, "orca")
     sh_rows = rows.replace("\\", "/")
     every = sh_rows + ".every"  # what Orca lists without --run; the run's own rows while the file is absent
-    fake = fake_cli(fake, f'#!/bin/sh\n[ -f "{sh_rows}" ] || exit 1\ncase "$*" in *--run*) cat "{sh_rows}"; exit 0;; esac\n'
+    fake = fake_cli(fake, f'#!/bin/sh\n[ -f "{sh_rows}" ] || exit 1\ncase "$*" in *run_clean*) echo \'{{"ok":true,"result":{{"workers":[{{"state":"succeeded"}}]}}}}\'; exit 0;; *--run*) cat "{sh_rows}"; exit 0;; esac\n'
                           f'if [ -f "{every}" ]; then cat "{every}"; else cat "{sh_rows}"; fi\n')
     env = dict(os.environ, START_PM_HOME=home, ORCA_CLI_COMMAND=fake, CLAUDE_CODE_SESSION_ID="me")
 
@@ -122,6 +122,8 @@ with tempfile.TemporaryDirectory() as tmp:
     open(os.path.join(me, "brief.md"), "w").write(text)
 
     # --all: a quiet session's leftovers, never a busy one's
+    os.makedirs(os.path.join(state, "sessions", "clean"))
+    open(os.path.join(state, "sessions", "clean", "brief.md"), "w").write("run: run_clean\n")
     for sid, age in (("quiet", 2), ("busy", 0)):
         os.makedirs(os.path.join(state, "sessions", sid))
         open(os.path.join(state, "sessions", sid, "brief.md"), "w").write(f"run: run_{sid}\n")
@@ -132,6 +134,7 @@ with tempfile.TemporaryDirectory() as tmp:
         os.utime(f, (time.time() - age * 86400,) * 2)
     orca(("a", "succeeded", wt))
     rc, out = run("--all")
+    check("--all prints no header for a session with nothing left", "session clean" not in out, out)
     check("--all reads the quiet session only", "session quiet" in out and "session busy" not in out
           and "session me" not in out and f"LEFT worktree {wt}" in out, out)
 
@@ -223,6 +226,11 @@ with tempfile.TemporaryDirectory() as tmp:
 sys.path.insert(0, str(HERE))
 import leftovers  # noqa: E402
 
+page = (HERE.parent / "SKILL.md").read_text(encoding="utf-8")
+block = page.split("brief.md`", 1)[1].split("```", 2)[1]
+keys = set(re.findall(r"(?m)^\s*([a-z.]+):", block))
+check("the keys leftovers.py accepts are the ones SKILL.md defines", keys == leftovers.BRIEF_KEYS, keys ^ leftovers.BRIEF_KEYS)
+check("SKILL.md gives an open: line's owner after the last dash", re.search(r"open: <[^>]+> - <operator\|", block), block)
 good = "name: r fix\nrun: run_1\nlaunch.review.risk: x\nticket: T1 ship lane=a sha=1 fixes=0 state=merged\nok: go 2026-12-21\n"
 check("brief: defined keys and a small brief warn nothing", leftovers.brief_warnings(good) == [], leftovers.brief_warnings(good))
 w = leftovers.brief_warnings(good + "followup: ask Miw\njudgment: x\n")
@@ -239,8 +247,7 @@ with tempfile.TemporaryDirectory() as home:
     os.makedirs(os.path.join(leftovers.STATE, "gate"), exist_ok=True)
     open(os.path.join(leftovers.STATE, "open.md"), "w").write("r s1: x\n")
     got = [os.path.basename(p) for p, _ in leftovers.strays()]
-    check("strays: a loose folder and an old handoff, never the state's own files or a fresh handoff",
-          got == ["handoff-shots", "old.md"], got)
+    check("strays: a loose folder, never the state's own files nor another skill's handoffs", got == ["handoff-shots"], got)
 
 with tempfile.TemporaryDirectory() as tmp:
     repo, root = os.path.join(tmp, "repo"), os.path.join(tmp, "t")

@@ -2,6 +2,7 @@
 
 A menu: paste the lines this ticket needs into the review spec's `PROOF:` line, or into the builder's `CHECK`
 lines where a command can show it. Most tickets need none; the `BAR:` line covers every ticket.
+Where RTK shortens output and every line of a diff or log is the proof, run `rtk bypass <command>`.
 
 ## Risk: money, access, personal data
 

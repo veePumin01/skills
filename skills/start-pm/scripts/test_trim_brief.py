@@ -18,6 +18,10 @@ ticket: #2 ask lane=pay sha=b state=building
 ticket: #3 ship lane=docs state=MERGED; waiting for the smoke run
 ticket: #12 show lane=old state=dropped
 ok: merge cart 2026-12-22
+ok: pay may use the live key 2026-12-22
+ok: away 2026-12-22
+goal: a customer can pay
+next: read the pay plan
 open: rotate the key - operator
 agreed: A1 the cart keeps its items - same #1
 agreed: A2 paying shows a receipt - same #2
@@ -50,14 +54,16 @@ with tempfile.TemporaryDirectory() as tmp:
           "ticket: #12 show lane=old state=dropped\n", (out, read(done)))
     check("a merged ticket that still waits stays", "#3 ship" in read(brief), read(brief))
     check("A lines stay until the digest has answered them, a landed ticket's too", read(brief).count("agreed:") == 2, read(brief))
-    check("notes stay until the wave ends", read(brief).count("note:") == 3, read(brief))
+    check("notes and approvals stay until the wave ends", read(brief).count("note:") == 3 and read(brief).count("ok:") == 3, read(brief))
     rc, out = run(brief, "--wave")
     check("at the wave's end a landed ticket's A line moves, a live one's stays",
           "agreed: A1" in read(done) and "agreed: A2" in read(brief) and "agreed: A1" not in read(brief), read(brief))
     check("at the wave's end the notes move, the route with them", "note: route" in read(done)
           and "note: route" not in read(brief) and "note: cart" in read(done), read(brief))
     check("a note on a live lane stays", "note: pay keeps" in read(brief), read(brief))
-    check("ok, open and rules stay", all(k in read(brief) for k in ("ok: merge", "open: rotate", "rules: run")), read(brief))
+    check("at the wave's end a spent ok: moves; one that names a live ticket, and away, stay", "ok: merge" in read(done)
+          and "ok: merge" not in read(brief) and "ok: pay" in read(brief) and "ok: away" in read(brief), read(brief))
+    check("goal, next, open and rules stay", all(k in read(brief) for k in ("goal:", "next:", "open: rotate", "rules: run")), read(brief))
     check("no line is lost", sorted((read(brief) + read(done)).splitlines()) == sorted(BRIEF.splitlines()))
     before = read(brief), read(done)
     run(brief, "--wave")

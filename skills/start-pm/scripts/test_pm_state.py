@@ -87,10 +87,12 @@ with tempfile.TemporaryDirectory() as home:
           f"SKIP {live} (run run_live: 2 live workers)" in buf.getvalue(), buf.getvalue())
     check("a session whose kept: worktree still exists is not listed",
           kept not in dirs and gone in dirs, dirs)
-    check("a session whose brief still holds an open: line is not listed", waiting not in dirs, dirs)
+    check("an idle session with an open: line is listed: its line is carried, not hidden for a month", waiting in dirs, dirs)
     r = cli("--delete-pm-state")
     check("--delete-pm-state moves the gone-kept dir and leaves the kept and live ones",
           os.path.isdir(kept) and os.path.isdir(live) and not os.path.isdir(gone), r.stdout + r.stderr)
+    got = open(os.path.join(home, ".local/state/start-pm/open.md")).read()
+    check("the idle session's open: line is in open.md", "waiting: rotate the qa key - operator" in got, got)
 
 with tempfile.TemporaryDirectory() as home:
     # a brief no Orca run can vouch for stays a month, then goes: nothing else would ever remove it
@@ -161,6 +163,74 @@ with tempfile.TemporaryDirectory() as home:
           and not os.path.exists(shed), buf.getvalue())
     check("recent scratch, another program's session and this session's own stay",
           all(map(os.path.isdir, (recent, notpm, mine))), buf.getvalue())
+
+with tempfile.TemporaryDirectory() as home:
+    # a headless trial whose temp folder is gone leaves its transcript; nothing else ever clears it
+    proj, gone_dir = os.path.join(home, ".claude/projects/-trial"), os.path.join(home, "tmp", "x", "scratchpad", "trial")
+    os.makedirs(proj)
+    os.makedirs(os.path.join(home, "work"))
+    os.makedirs(os.path.join(home, "tmp"))
+    os.makedirs(os.path.join(home, ".claude/skill-dev"))
+    def talk(n, cwd, days, entry="sdk-cli"):
+        p = os.path.join(proj, f"{n}aaaaaa-0000-0000-0000-000000000000.jsonl")
+        open(p, "w").write(sweep_husks.json.dumps({"type": "user", "cwd": cwd, "entrypoint": entry, "message": {"content": "hi"}}) + "\n")
+        os.utime(p, (time.time() - days * 86400,) * 2)
+        return p
+    spent, young = talk("00", gone_dir, 2), talk("11", gone_dir, 0.5)
+    alive, typed = talk("22", os.path.join(home, "work"), 9), talk("33", gone_dir, 9, entry="cli")
+    renamed = talk("44", os.path.join(home, "renamed-repo"), 9)
+    unmounted = talk("55", os.path.join(home, "disk", "scratchpad", "proj"), 9)
+    dev = talk("66", os.path.join(home, ".claude/skill-dev/mine"), 9, entry="cli")
+    with contextlib.redirect_stdout(io.StringIO()) as buf:
+        sweep_husks.cmd_delete_pm_state(home, os.path.join(home, "tmp"), None)
+    check("a headless session of a gone scratch folder, a day idle, is deleted and counted",
+          not os.path.exists(spent) and "trial sessions deleted: 1" in buf.getvalue(), buf.getvalue())
+    check("a young one, a live folder's, the operator's own, a gone repo's and an unmounted disk's stay",
+          all(map(os.path.exists, (young, alive, typed, renamed, unmounted, dev))), os.listdir(proj))
+
+if sys.platform != "win32":  # a fake gh on PATH
+    with tempfile.TemporaryDirectory() as home:
+        git = lambda *a: subprocess.run(["git", "-C", repo, "-c", "user.email=t@t", "-c", "user.name=t", *a],  # noqa: E731
+                                        capture_output=True, text=True, check=True).stdout.strip()
+        repo, remote = os.path.join(home, "shop"), os.path.join(home, "remote.git")
+        subprocess.run(["git", "init", "-q", "--bare", remote], check=True)
+        subprocess.run(["git", "init", "-q", "-b", "main", repo], check=True)
+        git("commit", "-q", "--allow-empty", "-m", "base")
+        git("remote", "add", "origin", remote)
+        for b in ("landed", "later", "closed", "held", "pushed"):
+            git("switch", "-q", "-c", b, "main" if b != "landed" else "HEAD")
+            git("commit", "-q", "--allow-empty", "-m", b)
+            git("push", "-q", "-u", "origin", b)
+        tips = {b: git("rev-parse", b) for b in ("landed", "later", "held")}
+        git("switch", "-q", "later")
+        git("commit", "-q", "--allow-empty", "-m", "after the merge")
+        git("switch", "-q", "main")
+        git("switch", "-q", "-c", "local-only")
+        git("switch", "-q", "main")
+        git("worktree", "add", "-q", os.path.join(home, "wt"), "held")
+        for b in ("landed", "later", "closed", "held"):
+            git("push", "-q", "origin", "--delete", b)
+        git("update-ref", "refs/remotes/origin/landed", tips["landed"])  # GitHub deleted it; nobody fetched since
+        d = session(home, "s", 0.1)
+        open(os.path.join(d, "brief.md"), "w").write(f"repo: {repo}\n")
+        bindir = os.path.join(home, "bin")
+        os.makedirs(bindir)
+        open(os.path.join(bindir, "gh"), "w").write('#!/bin/sh\ncase "$*" in ' + " ".join(
+            f'*"--head {b} "*) echo {t};;' for b, t in tips.items()) + " esac\n")
+        os.chmod(os.path.join(bindir, "gh"), 0o755)
+        path, os.environ["PATH"] = os.environ["PATH"], bindir + os.pathsep + os.environ["PATH"]
+        with contextlib.redirect_stdout(io.StringIO()) as buf:
+            sweep_husks.cmd_delete_merged_branches(home)
+        git("remote", "set-url", "origin", os.path.join(home, "nowhere"))
+        with contextlib.redirect_stdout(io.StringIO()) as blind:
+            sweep_husks.cmd_delete_merged_branches(home)
+        os.environ["PATH"] = path
+        check("a repo whose origin does not answer is skipped by name", f"SKIP {os.path.realpath(repo)}" in blind.getvalue(), blind.getvalue())
+        left = set(git("branch", "--format=%(refname:short)").split())
+        check("a branch gone at origin goes only when its tip is a merged PR's head", "landed" not in left
+              and {"main", "later", "closed", "held", "pushed", "local-only"} <= left, (left, buf.getvalue()))
+        check("the deleted branch's sha is printed, so it can come back", f"landed {tips['landed']}" in buf.getvalue()
+              and "KEPT branch" in buf.getvalue(), buf.getvalue())
 
 with tempfile.TemporaryDirectory() as home:
     # legacy state an older kit left: trash and retire folders, and its timestamped settings backups

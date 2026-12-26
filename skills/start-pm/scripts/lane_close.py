@@ -504,6 +504,11 @@ if os.path.isdir(wt):
         ok, why, head = merged(branch, repo)
         if not ok and not landed and not [r for r in remotes if r != f"origin/{branch}"]:
             kept = f"branch {branch} not merged: {why}; rerun after the merge"
+        # a tracking ref outlives origin's branch: a commit pushed after the merge would live nowhere else
+        tip = git("rev-parse", "HEAD")[1]
+        if ok and head and tip != head and remotes == [f"origin/{branch}"] and not in_merged_pr(repo, tip) and \
+                run("git", "-C", repo, "ls-remote", "--exit-code", "--heads", "origin", branch, timeout=NET)[0]:
+            kept = "a commit made after the merge, and origin no longer has the branch"
 if kept:
     print(f"KEPT {wt} ({kept}); terminal closed and worker released")
     if a.release_claim:
