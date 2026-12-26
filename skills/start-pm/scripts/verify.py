@@ -12,6 +12,7 @@ Prints one line per fact and judges nothing. The PM reads the lines and decides;
   CONFIG <file>                 a Claude, agent or CI config path in the diff
   OUTSCOPE <file>               a changed file no SCOPE path line names
   STRAY <file>                  an untracked file in the worktree
+  IDENTITY <name> <email>       who authored and committed the lane's commits, with a count of each
   MIGRATION <old> -> <new>      a migration renamed to a different number
 A SCOPE line is a path when it is one word holding a /, a backslash or a dot, or named like Makefile. In backticks,
 any one word is a path, and so is a name with spaces that starts with a folder or ends in / or a file extension.
@@ -215,6 +216,12 @@ def main(argv):
         for p in changed:
             if paths and not in_scope(p, paths):
                 say(f"OUTSCOPE {p}")
+    who = {}
+    for line in git(repo, "log", "--format=%an <%ae>%x00%cn <%ce>", rng).splitlines():
+        for i, name in enumerate(line.split("\0")):
+            who.setdefault(name, [0, 0])[i] += 1
+    for name, (wrote, committed) in who.items():
+        say(f"IDENTITY {name}: author of {wrote}, committer of {committed}")
     for line in git(repo, "status", "--porcelain", "-z", "--untracked-files=all").split("\0"):
         if line.startswith("?? "):
             say(f"STRAY {line[3:]}")

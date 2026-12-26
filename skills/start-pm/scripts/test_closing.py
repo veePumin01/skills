@@ -19,7 +19,8 @@ def run(text, pr="MERGED", mail='{"result":{"messages":[]}}', left=(0, "left=0 k
     def call(*cmd, cwd=None):
         seen.append(cmd)
         if cmd[0] == "gh":
-            return rc, f"{pr} https://github.com/o/r/pull/{cmd[3]}\n"
+            at = cmd[cmd.index("-R") + 1] if "-R" in cmd else "o/r"
+            return rc, f"{pr} https://github.com/{at}/pull/{cmd[3]}\n"
         return left if cmd[1].endswith("leftovers.py") else (rc, mail)
     closing.call = call
     with tempfile.TemporaryDirectory() as d:
@@ -59,4 +60,7 @@ code, out, _ = run(CLEAN, rc=1)
 check("a source that does not answer is unknown, never a yes", code == 1 and "unknown=2" in out, out)
 code, out, _ = run(CLEAN, left=(2, "UNKNOWN run run_1\n"))
 check("leftovers that cannot say is unknown", code == 1 and "unknown=1" in out, out)
+code, out, seen = run(CLEAN + "ticket: #9 ask PR a-b/c.d#7 state=building\n", pr="OPEN")
+check("a PR of another repo is asked for there, beside the same number here",
+      "(a-b/c.d#7 is OPEN" in out and "CLAIM o/r#7 is OPEN" in out, out)
 sys.exit(1 if fails else 0)

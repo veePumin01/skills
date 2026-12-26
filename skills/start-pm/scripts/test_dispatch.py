@@ -21,7 +21,7 @@ case "$1 $2" in
     [ -e "$ORCA_WT" ] || git -C "$ORCA_REPO" worktree add -q --detach "$ORCA_WT" "$base" >/dev/null 2>&1 || exit 1
     if [ "${ORCA_WT_TERM-term_wt}" = "" ]; then printf '{"ok":true,"result":{"worktree":{"path":"%s"}}}\\n' "$ORCA_WT"; else printf '{"ok":true,"result":{"worktree":{"path":"%s"},"terminal":{"handle":"%s"}}}\\n' "$ORCA_WT" "${ORCA_WT_TERM-term_wt}"; fi; exit 0;;
   "terminal create")
-    printf '{"ok":true,"result":{"terminal":{"handle":"%s"}}}\n' "${ORCA_NEW_TERM:-term_new}"; exit 0;;
+    printf '{"ok":true,"result":{"terminal":{"handle":"%s"}}}\n' "${ORCA_NEW_TERM-term_new}"; exit 0;;
   "terminal close") exit 0;;
   "terminal list") cat "$ORCA_TERMS"; exit 0;;
   "terminal wait") exit "${ORCA_WAIT_RC:-0}";;
@@ -343,6 +343,10 @@ def test_failed_start_keeps_spec(tmp):
     check("a failed start prints the agent terminal, the worktree and the close command",
           "term_new" in out and f.wt in out and "lane_close.py" in out and "--terminal term_new" in out
           and f"--spec {p}" in out, out)
+    f = Fixture(tempfile.mkdtemp(dir=tmp))
+    rc, out, calls = f.dispatch(env={"ORCA_TERMS": f.terminals(), "ORCA_NEW_TERM": ""})
+    check("a start that never got an agent terminal prints how to remove its worktree",
+          rc != 0 and "no agent started" in out and f"orca worktree rm --worktree path:{f.wt}" in out, out)
 
 
 def test_stale_lock(tmp):
@@ -636,7 +640,7 @@ def test_ticket_note(tmp):
     sid, spec = "s2", f.path("spec-t.md")
     brief = os.path.join(f.home, ".local/state/start-pm/sessions", sid, "brief.md")
     os.makedirs(os.path.dirname(brief))
-    open(brief, "w").write("name: t\nlaunch.build: hro\nnote: route x - y\n")
+    open(brief, "w").write("name: t\nlaunch.build: hro\nlaunch.review.risk: hro\nnote: route x - y\n")
     env = dict(ORCA_TERMS=f.terminals(), ORCA_SCREEN=f.screen(*PROMPT), CLAUDE_CODE_SESSION_ID=sid)
     f.write("spec-t.md", "TICKET: migrate the dashboard\nSTEPS: Call the Skill tool: x\n")
     rc, out, calls = f.dispatch(spec=spec, env=env)
@@ -647,6 +651,9 @@ def test_ticket_note(tmp):
     check("an issue link passes without a word", rc == 0 and "WARN" not in out and "note: ticket" not in open(brief).read(), out)
     f.write("spec-t.md", "TICKET: migrate the dashboard\n")
     rc, out, calls = f.dispatch(spec=spec, env=env)
+    f.write("bare-review.md", "TICKET: inline\n")
+    _, rev, _ = f.dispatch(spec=f.path("bare-review.md"), job="review.risk", env=env)
+    check("a review spec that names no skill warns too", "WARN the spec names no skill" in rev, rev)
     check("a build spec that names no skill and no reason warns, and still starts",
           rc == 0 and "WARN the spec names no skill" in out, out)
 

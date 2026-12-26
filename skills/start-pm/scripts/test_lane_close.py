@@ -523,6 +523,20 @@ with tempfile.TemporaryDirectory() as tmp:
                 extra={"stopReason": "exited"})
     rc, out = run(tmp, home, "--run", "run_1", "--worktree", wt, env_extra={"ORCA_WORKERS": w})
     calls = open(log).read()[len(before):]
+    repo, wt3, br3 = lane(tmp, "settle-c")
+    merge(repo, br3)
+    w = workers(tmp, [("task_set3", "ctx_set3", "term_set3", wt3)], state="stopped", name="gone.json", extra={"liveness": "exited"})
+    rc3, out3 = run(tmp, home, "--run", "run_1", "--worktree", wt3, env_extra={"ORCA_WORKERS": w})
+    check("state stopped with liveness exited settles the lane: closed", rc3 == 0 and not os.path.isdir(wt3), out3)
+    # a review lane on a builder's branch: the PR merged as a squash and origin's branch is gone
+    repo, wt4, br4 = lane(tmp, "settle-d", pushed=False)
+    ghm = os.path.join(tmp, "bin-gh-merged"); os.makedirs(ghm)
+    open(os.path.join(ghm, "gh"), "w").write('#!/bin/sh\ncase "$*" in *"/commits/"*"/pulls"*) echo true;; *) exit 1;; esac\n')
+    os.chmod(os.path.join(ghm, "gh"), 0o755)
+    w = workers(tmp, [("task_set4", "ctx_set4", "term_set4", wt4)], name="sq.json")
+    rc4, out4 = run(tmp, home, "--run", "run_1", "--worktree", wt4,
+                    env_extra={"ORCA_WORKERS": w, "PATH": ghm + os.pathsep + os.environ["PATH"]})
+    check("a commit no remote holds, but a merged PR does, closes", rc4 == 0 and not os.path.isdir(wt4), out4)
     check("stopReason exited settles the lane: closed",
           rc == 0 and not os.path.isdir(wt) and "worker-release --dispatch ctx_set" in calls, out + calls)
 

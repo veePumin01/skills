@@ -66,6 +66,12 @@ with tempfile.TemporaryDirectory() as tmp:
           rc == 1 and f"LEFT worktree {wt}" in out and f"lane_close.py --run run_1 --worktree {wt}" in out, out)
     open(brief, "a").write(f"kept: {wt} waits for the merge\n")
     rc, out = run()
+    text = open(brief).read()
+    open(brief, "w").write(text.replace(f"kept: {wt}", f"kept: ~/{os.path.relpath(wt, home)}") + "kept: lane-by-name waits\n")
+    rc2, out2 = run()
+    check("a kept: line may start with ~, and one that names nothing on disk warns",
+          f"KEPT worktree {wt}" in out2 and "WARN kept: lane-by-name" in out2, out2)
+    open(brief, "w").write(text)
     check("a kept: line makes it KEPT, exit 0", rc == 0 and f"KEPT worktree {wt}" in out and "kept=1" in out, out)
 
     if shutil.which("lsof"):

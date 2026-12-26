@@ -108,6 +108,9 @@ def refuse(why, tail=""):
         # no worker row exists for a failed start, so lane_close needs the agent terminal by its handle
         sys.stderr.write(f"agent terminal: {h}\nclose it: python3 {os.path.join(HERE, 'lane_close.py')} --run {a.run} "
                          f"--worktree {wt} --terminal {h}" + (f" --spec {spec}" if spec else "") + "\n")
+    elif wt and not a.retry_of:  # no terminal and no worker row: lane_close has nothing to go by
+        sys.stderr.write(f"no agent started. When `git -C {wt} status --short` prints nothing, remove it: "
+                         f"orca worktree rm --worktree path:{wt} --force\n")
     sys.exit(1)
 
 
@@ -254,8 +257,8 @@ def route_note():
 
 
 def steps_note(text):
-    """Warn when a build spec names no skill and gives no reason: a skipped method is a choice, so it shows."""
-    if a.job == "build" and not re.search(r"(?m)^STEPS:.*(?:\bSkill tool\b|\bnone - \S)", text):
+    """Warn when a spec names no skill and gives no reason: a skipped method is a choice, so it shows."""
+    if not re.search(r"(?m)^STEPS:.*(?:\bSkill tool\b|\bnone - \S)", text):
         print("WARN the spec names no skill: write `STEPS: Call the Skill tool: <skill>` (references/companions.md) "
               "or `STEPS: none - <why>`")
 

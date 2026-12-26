@@ -16,7 +16,7 @@ Every other key stays as written: `ok:` is the approval record, and `open:`, `ru
 import argparse, glob, os, re, sys
 
 SETTLED = re.compile(r"(merged|done|closed|dropped)\b", re.I)
-PR = re.compile(r"\bPR[\s=]*#?(\d+)")
+PR = re.compile(r"\bPR[\s=]*((?:[\w.-]+/[\w.-]+#|#)?\d+)")  # `7`, `#7`, or `owner/repo#7` for a PR of another repo
 MAX_LINES, MAX_BRIEF, MAX_FOLDER, MAX_SCRATCH = 150, 16 * 1024, 10**6, 500 * 10**6
 WAITS = re.compile(r"\b(wait(?:s|ing)?|pending|until|unmerged|not yet)\b", re.I)
 

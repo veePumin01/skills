@@ -41,7 +41,7 @@ for _s in (sys.stdout, sys.stderr):  # a cp1252 console must not crash on a non-
 HOME = os.environ.get("START_PM_HOME") or os.path.expanduser("~")
 STATE = os.path.join(HOME, ".local", "state", "start-pm")
 key = lambda p: os.path.normcase(os.path.realpath(p))  # noqa: E731
-BRIEF_KEYS = {"name", "repo", "base", "run", "launch.build", "launch.review", "launch.review.risk", "merge",
+BRIEF_KEYS = {"start", "name", "repo", "base", "run", "launch.build", "launch.review", "launch.review.risk", "merge",
               "ticket", "ok", "open", "note", "rules", "kept"}  # SKILL.md § 1 Set up, the brief block
 OWN_STATE = {"sessions", "claims", "gate", "open.md", "trash", "retire"}  # sweep_husks.py clears the last two
 
@@ -163,7 +163,11 @@ def check(sid, run, transcripts, scratch, own):
     if rows is None:
         print(f"UNKNOWN run {run}: Orca did not list its workers")
         return 0, 0, 1
-    keep = {key(p) for p in re.findall(r"(?m)^kept:\s*(\S+)", husks.read_brief(folder))}
+    named = husks.kept_paths(folder, HOME)
+    keep = {key(p) for p in named}
+    for p in named:
+        if not os.path.exists(p):
+            print(f"WARN kept: {p} names nothing on disk, so it protects nothing: write the absolute path, or drop the line")
     trees = {}
     for w in rows:
         path = (w.get("workspace") or w.get("worktreePath") or "").split("::", 1)[-1]
@@ -174,7 +178,7 @@ def check(sid, run, transcripts, scratch, own):
     held, working = set(), set()
     for path, ws in trees.items():
         busy = [w for w in ws if (w.get("state") or w.get("dispatchStatus") or "unknown") not in husks.DONE_STATES
-                and w.get("stopReason") != "exited"]
+                and not husks.ended(w)]
         if busy:
             working.add(path)
         for w in busy:
