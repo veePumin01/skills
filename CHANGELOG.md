@@ -11,6 +11,8 @@ Newest first, one line per PR. Each version is a [release](https://github.com/ve
     warns when a build spec names no skill and gives no reason.
   - One review and one fix round is the default; a second round is a choice with a reason. The spec may settle its states in `CASES:`.
   - Independent reads go in one message, and the PM runs anything over about 10 seconds in the background.
+- `start-pm:close`, from its first real use: before it deletes anything it checks that the way back of each production change
+  survives, and offers the look back while the transcripts exist. `closing.py` counts by kind, and marks a landed ticket `SETTLE`.
 - The plan check also asks what the ticket does not need. Lanes never loosen a check to go green.
 - Optional `load.gate:` line in `~/.claude/start-pm.md`: lanes start their heavy commands with it, so several lanes do not
   run their test suites at the same moment. No line, no change.
