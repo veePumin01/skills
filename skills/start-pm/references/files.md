@@ -43,7 +43,7 @@ Given `/start-pm continue <path>`, the path is a brief or a handoff:
 1. Copy `repo:`, `base:`, the `rules:` and every unsettled line into your own brief. Check each against live
    state as you copy: a line can have been settled since.
 2. Leave each line one owner. From a brief: `scripts/trim_brief.py <old brief> --wave --handed-on`. From a
-   handoff: delete the file and its folder.
+   handoff: delete that one file, and nothing beside it: it sits in the shared temp folder.
 3. Ask the questions of `SKILL.md` § 1 and § 2 anew: approvals and models do not carry over.
 
 Done when the old brief holds no `open:` line, or the handoff is gone, and yours holds every line still live.

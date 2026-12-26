@@ -166,9 +166,11 @@ with tempfile.TemporaryDirectory() as home:
 
 with tempfile.TemporaryDirectory() as home:
     # a headless trial whose temp folder is gone leaves its transcript; nothing else ever clears it
-    proj, gone_dir = os.path.join(home, ".claude/projects/-trial"), os.path.join(home, "x", "scratchpad", "trial")
+    proj, gone_dir = os.path.join(home, ".claude/projects/-trial"), os.path.join(home, "tmp", "x", "scratchpad", "trial")
     os.makedirs(proj)
     os.makedirs(os.path.join(home, "work"))
+    os.makedirs(os.path.join(home, "tmp"))
+    os.makedirs(os.path.join(home, ".claude/skill-dev"))
     def talk(n, cwd, days, entry="sdk-cli"):
         p = os.path.join(proj, f"{n}aaaaaa-0000-0000-0000-000000000000.jsonl")
         open(p, "w").write(sweep_husks.json.dumps({"type": "user", "cwd": cwd, "entrypoint": entry, "message": {"content": "hi"}}) + "\n")
@@ -177,12 +179,14 @@ with tempfile.TemporaryDirectory() as home:
     spent, young = talk("00", gone_dir, 2), talk("11", gone_dir, 0.5)
     alive, typed = talk("22", os.path.join(home, "work"), 9), talk("33", gone_dir, 9, entry="cli")
     renamed = talk("44", os.path.join(home, "renamed-repo"), 9)
+    unmounted = talk("55", os.path.join(home, "disk", "scratchpad", "proj"), 9)
+    dev = talk("66", os.path.join(home, ".claude/skill-dev/mine"), 9, entry="cli")
     with contextlib.redirect_stdout(io.StringIO()) as buf:
         sweep_husks.cmd_delete_pm_state(home, os.path.join(home, "tmp"), None)
     check("a headless session of a gone scratch folder, a day idle, is deleted and counted",
           not os.path.exists(spent) and "trial sessions deleted: 1" in buf.getvalue(), buf.getvalue())
-    check("a young one, a live folder's, the operator's own and a gone repo's stay",
-          all(map(os.path.exists, (young, alive, typed, renamed))), os.listdir(proj))
+    check("a young one, a live folder's, the operator's own, a gone repo's and an unmounted disk's stay",
+          all(map(os.path.exists, (young, alive, typed, renamed, unmounted, dev))), os.listdir(proj))
 
 if sys.platform != "win32":  # a fake gh on PATH
     with tempfile.TemporaryDirectory() as home:
@@ -206,6 +210,7 @@ if sys.platform != "win32":  # a fake gh on PATH
         git("worktree", "add", "-q", os.path.join(home, "wt"), "held")
         for b in ("landed", "later", "closed", "held"):
             git("push", "-q", "origin", "--delete", b)
+        git("update-ref", "refs/remotes/origin/landed", tips["landed"])  # GitHub deleted it; nobody fetched since
         d = session(home, "s", 0.1)
         open(os.path.join(d, "brief.md"), "w").write(f"repo: {repo}\n")
         bindir = os.path.join(home, "bin")
@@ -216,7 +221,11 @@ if sys.platform != "win32":  # a fake gh on PATH
         path, os.environ["PATH"] = os.environ["PATH"], bindir + os.pathsep + os.environ["PATH"]
         with contextlib.redirect_stdout(io.StringIO()) as buf:
             sweep_husks.cmd_delete_merged_branches(home)
+        git("remote", "set-url", "origin", os.path.join(home, "nowhere"))
+        with contextlib.redirect_stdout(io.StringIO()) as blind:
+            sweep_husks.cmd_delete_merged_branches(home)
         os.environ["PATH"] = path
+        check("a repo whose origin does not answer is skipped by name", f"SKIP {os.path.realpath(repo)}" in blind.getvalue(), blind.getvalue())
         left = set(git("branch", "--format=%(refname:short)").split())
         check("a branch gone at origin goes only when its tip is a merged PR's head", "landed" not in left
               and {"main", "later", "closed", "held", "pushed", "local-only"} <= left, (left, buf.getvalue()))

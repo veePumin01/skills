@@ -49,13 +49,14 @@ def split(text, wave, handed_on=False):
     lines = text.splitlines(keepends=True)
     over = {i for i, l in enumerate(lines) if settled(l)}
     live = [n for i, l in enumerate(lines) if l.startswith("ticket:") and i not in over for n in names(l)]
+    live += [n[1:] for n in live if re.fullmatch(r"#\d+", n)]  # an approval says `ticket 12` for `ticket: #12`
     named = mentions(live)
     # mid-wave by ticket id only: a lane called `docs` would match an unrelated note
     gone = mentions([n for i in sorted(over) for n in names(lines[i])[:1]])
     over |= {i for i, l in enumerate(lines) if l.startswith("note:") and not (named and named.search(l))
              and (wave or (gone and gone.search(l)))}
     if wave:  # not before: the digest answers every A line, and an approval binds until its wave is over
-        over |= {i for i, l in enumerate(lines) if l.startswith(("agreed:", "ok:")) and not l.startswith("ok: away")
+        over |= {i for i, l in enumerate(lines) if l.startswith(("agreed:", "ok:")) and not re.match(r"(?i)ok:\s*away\b", l)
                  and not (named and named.search(l))}
     # by substring: the note has the worktree's name, the ticket line often a shorter one
     over |= {i for i, l in enumerate(lines) if l.startswith("note: overlap ") and not any(n in l for n in live if len(n) > 1)}

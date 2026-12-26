@@ -14,6 +14,8 @@ Newest first, one line per PR. Each version is a [release](https://github.com/ve
 - Lanes write, subagents read and judge. After a crash, the PM takes new terminal handles before it writes to a lane.
 - Fewer issue labels: `regression`, `test-failing`, `tech-debt` and `blocked` are gone. A handoff goes to the system's temp folder.
 - RTK, which shortens command output, is an optional companion; the PM asks before it installs it.
+- After a compaction, a plugin hook gives the PM the path of its brief. It is silent in every other session. A hook in the skill's own
+  frontmatter does not fire then, a known Claude Code fault (anthropics/claude-code#103350).
 - Clean-up: `sweep_husks.py --delete-merged-branches` removes local branches whose merged PR holds their tip, and `--delete-pm-state` removes headless
   trial sessions whose folder is gone and carries `open:` lines after 7 idle days. `leftovers.py --all` names only sessions with something left.
 - Fixed: `lane_close.py` keeps a commit pushed after the merge when origin's branch is gone; before, it was deleted with the lane.

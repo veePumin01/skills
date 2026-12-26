@@ -171,6 +171,15 @@ def in_os_temp(cwd):
     return os.path.normcase(os.path.dirname(os.path.normpath(cwd))) == tmp
 
 
+def trial_folder_gone(cwd, home, temp_store):
+    """True when cwd is gone and the throwaway root it sat in is still there: an unmounted disk takes both."""
+    if not cwd or os.path.exists(cwd):
+        return False
+    norm = lambda p: os.path.normcase(os.path.realpath(p))  # noqa: E731
+    return (in_os_temp(cwd) or any(os.path.isdir(r) and norm(cwd).startswith(norm(r) + os.sep)
+                                   for r in (temp_store, os.path.join(home, ".claude", "skill-dev"))))
+
+
 def owner_transcripts(slug_dir, home):
     """Transcripts in a slug folder that no sweep may take: run in a gone folder outside the lane roots."""
     out = []
@@ -829,8 +838,8 @@ def clear_trials(home, temp_store, now=None):
     """Delete headless sessions idle for a day whose throwaway folder is gone, with their side stores."""
     now, ids = now or time.time(), []
     for s in sessions(home, os.environ.get("CLAUDE_CODE_SESSION_ID")):
-        cwd = read_session(s["path"])[0]
-        if (s["kind"] in ("eval", "husk") and cwd and not os.path.exists(cwd)
+        cwd, _, entry = read_session(s["path"])
+        if (s["kind"] in ("eval", "husk") and entry == "sdk-cli" and trial_folder_gone(cwd, home, temp_store)
                 and now - os.path.getmtime(s["path"]) > 86400 and usage_safe(home, s["path"])):
             for p in (s["path"], s["path"][:-6], os.path.join(temp_store, s["slug"], s["id"])):
                 Deleted(quiet=True).put(p)
@@ -847,19 +856,29 @@ def cmd_delete_merged_branches(home):
     repos = set()
     for d in glob.glob(os.path.join(home, ".local/state/start-pm/sessions/*/")):
         repos |= {os.path.realpath(r) for r in re.findall(r"(?m)^repo:\s*(.+?)\s*$", read_brief(d)) if os.path.isdir(r)}
-    say = lambda *c, cwd: subprocess.run(c, cwd=cwd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)  # noqa: E731
+
+    def say(*c):
+        """(exit code, output); a command that cannot run or hangs is a failure, not a crash"""
+        try:
+            r = subprocess.run(c, cwd=repo, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
+            return r.returncode, r.stdout
+        except (OSError, subprocess.TimeoutExpired):
+            return 1, ""
+
     gone = kept = 0
     for repo in sorted(repos):
-        refs = say("git", "for-each-ref", "refs/heads", "--format=%(refname:short)|%(objectname)|%(upstream:track)|%(worktreepath)", cwd=repo)
-        for name, sha, track, tree in (l.split("|", 3) for l in refs.stdout.splitlines()):
-            if track != "[gone]" or tree:
+        rc, refs = say("git", "for-each-ref", "refs/heads", "--format=%(refname:short)|%(objectname)|%(upstream:short)|%(worktreepath)")
+        rc2, heads = say("git", "ls-remote", "--heads", "origin")  # a tracking ref can outlive origin's branch
+        if rc or rc2:
+            print(f"SKIP {repo} (git could not read its branches or origin)")
+            continue
+        there = {l.split("refs/heads/", 1)[1] for l in heads.splitlines() if "refs/heads/" in l}
+        for name, sha, upstream, tree in (l.split("|", 3) for l in refs.splitlines()):
+            if not upstream.startswith("origin/") or upstream[len("origin/"):] in there or tree:
                 continue
-            try:
-                heads = say("gh", "pr", "list", "--state", "merged", "--head", name, "--json", "headRefOid", "--jq", ".[].headRefOid", cwd=repo)
-                why = "" if sha in heads.stdout.split() else "no merged PR has its tip as head" if not heads.returncode else "gh did not answer"
-            except (OSError, subprocess.TimeoutExpired):
-                why = "gh did not answer"
-            if not why and say("git", "branch", "-D", name, cwd=repo).returncode:
+            rc, tips = say("gh", "pr", "list", "--state", "merged", "--head", name, "--json", "headRefOid", "--jq", ".[].headRefOid")
+            why = "gh did not answer" if rc else "" if sha in tips.split() else "no merged PR has its tip as head"
+            if not why and say("git", "branch", "-D", name)[0]:
                 why = "git refused"
             gone, kept = gone + (not why), kept + bool(why)
             print(f"KEPT branch {repo} {name} ({why})" if why else f"DELETED branch {repo} {name} {sha}")

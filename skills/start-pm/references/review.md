@@ -100,7 +100,8 @@ when that one closed, then rule.
 
 `fixes=2(edge,fix-made)` on the ticket's line says why each round was needed: `edge` (a missed caller, state or
 input), `fix-made`, `docs`, `test`, `spec` (your own spec, example or ruling caused it, also when a fix carried it
-in). Add `cut=1` when you cut, and `escaped=<n>` for faults found after the merge, in `done.md` too.
+in). After a `fix-made` fault the default is to cut: restore the base behaviour and give the rest its own ticket.
+Add `cut=1` when you cut, and `escaped=<n>` for faults found after the merge, in `done.md` too.
 
 Done when no CRITICAL or REQUIRED finding and no QUESTION is open, and an `UNPROVEN` got its proof or a `note:`
 that accepts the gap, which the digest repeats (on an ask ticket the operator accepts it); or the loop stopped by cause (SKILL.md § 4).

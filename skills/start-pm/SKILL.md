@@ -23,11 +23,11 @@ orchestration`). Matt Pocock's skills own each step's method; choose freely from
 (`references/companions.md`). Paths are relative to this folder.
 
 **When sources disagree**, the operator's word wins, their own CLAUDE.md included; then this skill, then
-the repo's rules, then the skill you chose. That order is soft: when this skill and a repo rule would
-have you do different things, ask the operator, with the rule, the cost of each and your recommendation,
-in the start question if you can. The answer is a `rules:` line; until it comes, the repo's rule holds.
-When a rule of this skill is old, or the skill or tool it points to now says otherwise, follow that
-source for this wave, `note:` it and propose the PR in the digest; never for the four fixed things.
+the repo's rules, then the skill you chose. When this skill and a repo rule would have you do different
+things, ask the operator with your recommendation, in the start question if you can; the answer is a
+`rules:` line, and until it comes the repo's rule holds. When a rule here is old, or the skill or tool it
+points to now says otherwise, follow that source for this wave, `note:` it and propose the PR in the
+digest; never for the four fixed things.
 
 ## Two habits that keep a wave moving
 
@@ -63,9 +63,8 @@ too. Everything else is your call, closing your own merged lanes included.
 - **Machine file** `~/.claude/start-pm.md`: `launch.build:`, `launch.review:`, `launch.review.risk:`,
   `merge: standing|ask`, `setup: <date>`. No `setup:` date: `references/companions.md` § Once per
   machine. On Windows, read `references/windows.md` first.
-- **Models**: each session asks for its three lane models, as one question beside the start question
-  (`references/launch-command.md` § Per session). Another session's answers and approvals never count
-  here, however clear the request is; its saved pick is only a suggestion, or the away default.
+- **Models**: every session asks for its three lane models (`references/launch-command.md` § Per
+  session). Another session's answers and approvals never count here; its pick is only a suggestion.
 - **Brief** `~/.local/state/start-pm/sessions/$CLAUDE_CODE_SESSION_ID/brief.md`, the session's current
   state, each line written the turn it becomes true; a ticket keeps one line, rewritten as it moves:
   ```
@@ -101,8 +100,7 @@ too. Everything else is your call, closing your own merged lanes included.
 
 After a compaction or on resume, read the brief first, then `orca orchestration run-use --id <run>`,
 `orca orchestration task-list --environment local` and the mail (§ 3), handled mail included. The brief
-beats your memory. With none, start one; another session's brief is not yours. A crash or restart also
-gives new terminal handles: `references/messages.md` § RESUME.
+beats your memory; with none, start one. After a crash or a restart: `references/messages.md` § RESUME.
 
 Done when the brief exists, `orca status --json` answers and `gh auth status` exits 0.
 
@@ -125,9 +123,9 @@ user may do and correct. The answer is a `rules:` line for every lane, such as `
 overwrite; block only missing rights, wrong amounts and lost data`.
 
 Cut the work into tickets that can each be checked alone. One lane is the default; add lanes, usually up
-to 4 live, when tickets share no files, fixtures or lockfile. A chain of small tickets that wait on each other
-goes to one lane, in order, a commit each; split it when a part is large, or needs its own review or an
-earlier merge, and start the next lane from the merged base.
+to 4 live, when tickets share no files, fixtures or lockfile. A chain of small tickets that wait on each
+other goes to one lane, in order, a commit each; split it when a part is large, or needs its own review
+or an earlier merge, and start the next lane from the merged base.
 
 The route is the map's flow for work of this size. A hotfix takes the same flow, shorter, and an audit or
 a list of findings feeds its ticket step instead of replacing it. A step only the operator can type, and
@@ -149,8 +147,8 @@ exposed, users stopped, or no way back by a revert. Look for it in payments, rig
 migrations, API contracts and dependencies, and in shared code. A label on the payment page is no `ask`;
 one line in the shared login may be. The table names the harm, and who meets it.
 
-*Plan ok*: the lane edits nothing until you approve its plan. On GitHub, `references/tracker.md` says when
-an issue, a milestone or a label is worth it, and how the PR links them; tiny work needs none.
+*Plan ok*: the lane edits nothing until you approve its plan. On GitHub, `references/tracker.md` says
+when an issue, a milestone or a label is worth it, and how the PR links them; tiny work needs none.
 
 A hard-to-undo decision is worth a fresh subagent that tries to prove it wrong before you dispatch.
 Write the brief's `name:` (titles the session once).
@@ -226,10 +224,8 @@ yours: repeat one only for a doubt you can name. After a small fix, ask only for
 
 **Stop the loop by cause.** Only a CRITICAL or REQUIRED finding sends a fix back, and it goes back as
 the class of fault, not the one line (`FIXES:` in `references/lane-spec.md`). The default is one review
-and one fix round. Before a second round, whatever its cause, choose: cut scope, write a new spec, take
-a fresh lane, or one more round with a reason you can state. After a fix-made fault the default is to
-cut: restore the base behaviour and give the rest its own ticket. Keep each round's cause in `fixes=`
-(`references/review.md` § Causes).
+and one fix round. Before a second, choose: cut scope, write a new spec, take a fresh lane, or one more
+round with a reason you can state. Keep each round's cause in `fixes=` (`references/review.md` § Causes).
 
 **Learn in the same turn.** A miss that cost a fix round or a red base becomes a `rules:` line at once,
 so the next spec carries it; a `note:` reaches no lane.
@@ -269,10 +265,10 @@ Propose at most one of the wave's `rules:` lines for the repo's own docs; the op
 wave went sideways, offer the map's look-back step. Suggest a fresh session for the next wave,
 `/start-pm continue <brief path>`; the fresh PM takes over as `references/files.md` § Handing over says.
 
-**Clean up once the work has ended**, after the digest, in the background: `scripts/trim_brief.py --wave`
-(the settled notes and the route go too), `scripts/sweep_husks.py --delete-pm-state` (other sessions'
-idle folders), the same script with `--delete-claude-json` and with `--delete-merged-branches`, then
-`scripts/leftovers.py --all`; the operator decides on what it lists.
+**Clean up once the work has ended**, after the digest: `scripts/trim_brief.py --wave`, then
+`scripts/sweep_husks.py` once with each of `--delete-merged-branches`, `--delete-pm-state` and
+`--delete-claude-json`, in that order, then `scripts/leftovers.py --all`; the operator decides on what
+it lists.
 
 Done when the operator has the digest, no `open:` line is unsettled and the clean-up ran.
 

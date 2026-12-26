@@ -20,9 +20,9 @@ took and skipped, so write it after reading the map.
 - **A skill whose body only calls other skills** (many interviews): call those yourself with the Skill tool.
 - **The repo set-up the map asks for**: when a chosen skill writes to the tracker and the repo has no
   `docs/agents/issue-tracker.md`, ask the operator once whether to run that set-up.
-- **Named in the map or the list but not installed**: `npx -y skills add mattpocock/skills --skill <name> -g -y`.
+- **Named in the map or the list but not installed**: offer it, and on a yes run `npx -y skills add mattpocock/skills --skill <name> -g -y`.
 - **No map, or no skill fits**: pick by the descriptions of the installed skills, or do the step yourself
-  and name the gap in the digest. A review is the exception: install a review skill first.
+  and name the gap in the digest. A review is the exception: ask for a review skill to be installed first.
 
 ## Starting one
 
