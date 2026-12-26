@@ -688,6 +688,23 @@ def test_lane_rules(tmp):
           and "\nSTOPS: Ask the PM and wait before anything that reaches production" in sent, sent[-300:])
 
 
+def test_load_gate(tmp):
+    f = Fixture(tmp)
+    got = f.path("sent.md")
+    env = {"ORCA_TERMS": f.terminals(), "ORCA_SCREEN": f.screen(*PROMPT), "ORCA_SPEC_COPY": got}
+    f.write("spec-g.md", "TICKET: x\n")
+    machine = f.path("home/.claude/start-pm.md")
+    before = open(machine).read()
+    rc, out, calls = f.dispatch(spec=f.path("spec-g.md"), env=env)
+    check("no load.gate line: the lane gets no GATE rule", rc == 0 and "\nGATE:" not in open(got).read(), out)
+    f.write("home/.claude/start-pm.md", before + "\nload.gate: queue --label {lane} --\n")
+    f.write("spec-g.md", "TICKET: x\n")  # a dispatched spec file is removed
+    rc, out, calls = f.dispatch(spec=f.path("spec-g.md"), env=env)
+    sent = open(got).read()
+    check("a load.gate line reaches the lane with its own name in it",
+          rc == 0 and sent.count("\nGATE:") == 1 and "`queue --label " in sent and "{lane}" not in sent, sent[-600:])
+
+
 def test_settings_warning(tmp):
     f = Fixture(tmp)
     env = {"ORCA_TERMS": f.terminals(), "ORCA_SCREEN": f.screen(*PROMPT)}
@@ -735,7 +752,7 @@ def test_compact_window(tmp):
         check(f"compact window: `{line}` is left alone", var not in sent(line, "{}"))
 
 
-for test in (test_compact_window, test_ticket_note, test_lane_rules, test_scratch_filled, test_settings_warning, test_overlap, test_issue_claim, test_issue_held, test_issue_record, test_issue_label_created, test_issue_released_on_refusal,
+for test in (test_compact_window, test_ticket_note, test_lane_rules, test_load_gate, test_scratch_filled, test_settings_warning, test_overlap, test_issue_claim, test_issue_held, test_issue_record, test_issue_label_created, test_issue_released_on_refusal,
              test_issue_dry_run, test_trust, test_home_config, test_spare_from_list, test_first_terminal, test_shell_refusal, test_windows_shell_refusal,
              test_dialog_refusal, test_menu_refusal, test_trust_word_in_path, test_idle_failure, test_roles, test_unknown_job,
              test_missing_line, test_session_launch_line, test_fresh_base, test_fetch_failure, test_spec_file, test_failed_start_keeps_spec,

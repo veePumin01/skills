@@ -34,6 +34,15 @@ it must also do, which you ask about or see in the shortcut's text, never by pri
   lane lines only: in `~/.claude/settings.json` it would refuse your own prompts as well. Needs Claude
   Code 2.1.319.
 
+## Queue heavy work
+
+Optional, for a machine where several lanes run test suites at once. One line in `~/.claude/start-pm.md`:
+
+    load.gate: <command that waits for a free slot, then runs the rest> --
+
+`{lane}` in it becomes the lane's name. Every lane then gets a `GATE:` rule to start its heavy commands with
+it; without the line nothing changes. The command must pass on the exit code of what it runs.
+
 ## When a lane compacts
 
 Every call rereads the lane's whole context, and `ollama launch` lets a 1M model fill nearly all of it.

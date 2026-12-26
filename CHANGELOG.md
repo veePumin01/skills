@@ -4,6 +4,10 @@ Newest first, one line per PR. Each version is a [release](https://github.com/ve
 
 ## 1.9.3 - 2026-12-26
 
+- Optional `load.gate:` line in `~/.claude/start-pm.md`: lanes start their heavy commands with it, so several lanes do not
+  run their test suites at the same moment. No line, no change.
+- Lanes: exit 130 or 143, or no exit code, means a check did not run, never that it passed; one dev server at most, stopped
+  right after use.
 - `references/proof.md` is under half its size and keeps the lines closest to what our own tickets ran into. The link to the agent-skills checklists
   is gone, and so are the sections on dependencies, running services and AI models.
 - New there: count a copy at both ends with rows on the edge of a batch, and paste a printed command into an interactive shell.
