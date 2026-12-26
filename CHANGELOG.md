@@ -2,6 +2,13 @@
 
 Newest first, one line per PR. Each version is a [release](https://github.com/veePumin01/skills/releases).
 
+## 1.9.3 - 2026-12-26
+
+- `references/proof.md` is under half its size and keeps the lines closest to what our own tickets ran into. The link to the agent-skills checklists
+  is gone, and so are the sections on dependencies, running services and AI models.
+- New there: count a copy at both ends with rows on the edge of a batch, and paste a printed command into an interactive shell.
+- `references/review.md`: the `PROOF:` line is optional, and a few lines are shorter.
+
 ## 1.9.2 - 2026-12-25
 
 - Less text for the PM to carry, after a count over 17 PM sessions and 7,456 turns. The skill's text is about 2% of what a
