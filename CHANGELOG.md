@@ -2,7 +2,7 @@
 
 Newest first, one line per PR. Each version is a [release](https://github.com/veePumin01/skills/releases).
 
-## Unreleased
+## 1.14.0 - 2026-12-27
 
 - **You see what the PM left out, and what it made up.** The start question shows each step it skips with the reason, and each result with its
   mark. A result the PM proposed stays marked `my guess, ok` after your yes, one that reverses an earlier decision or has two reasonable answers
