@@ -5,7 +5,7 @@ operator asks for. The steps are defaults: a clear one-line fault needs few of t
 
 1. **Say the fault in one sentence**: what happened, what was expected, in which session or ticket. Ask the
    operator only for what the notes do not show.
-2. **Look at real use before a theory.** `scripts/look_back.py` prints the fix rounds and their causes, the
+2. **Look at real use before a theory.** `scripts/look_back.py` prints the PM's requests and tokens, the fix rounds and their causes, the
    costliest lanes and the slowest tools of the last 14 days; `--session <id>` narrows it. Then read the brief,
    `done.md` or transcript of the one case. A closed lane's transcript is gone, so study a lane before you close
    it. Get one number that would change if the fault were fixed.

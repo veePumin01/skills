@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """What the PM sessions of the last days cost and where they looped: python3 look_back.py [--days 14] [--session <id>]
 
-Reads the briefs and done.md files under ~/.local/state/start-pm/sessions and prints; it writes nothing. The sweep
+Reads the briefs and done.md files under ~/.local/state/start-pm/sessions, and those sessions' transcripts under
+~/.claude/projects, and prints; it writes nothing. The sweep
 clears idle sessions after 7 to 30 days, so older work is not in the numbers."""
-import argparse, collections, glob, os, re, sys, time
+import argparse, collections, glob, json, os, re, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import trim_brief  # noqa: E402  one rule for "settled"
 
@@ -17,6 +18,35 @@ if hasattr(sys.stdout, "reconfigure"):
 
 CAUSES = ("edge", "fix-made", "docs", "test", "spec")  # SKILL.md § 4
 tickets, past, lanes, read = {}, [], [], 0
+pm = collections.Counter()
+
+
+def transcript(path):
+    """Add one PM transcript to `pm`: requests, tokens read, tool messages, and wakes by a finished background command."""
+    seen, calls, started = {}, collections.defaultdict(set), set()
+    for l in open(path, encoding="utf-8", errors="replace"):
+        try:
+            d = json.loads(l)
+        except ValueError:
+            continue
+        m = d.get("message") if isinstance(d, dict) else None
+        if isinstance(m, dict) and d.get("type") == "assistant":
+            u = m.get("usage") or {}
+            seen[m.get("id")] = sum(u.get(k) or 0 for k in
+                                    ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens"))
+            for x in m.get("content") or []:
+                if isinstance(x, dict) and x.get("type") == "tool_use":
+                    calls[m.get("id")].add(x.get("id"))
+                    if x.get("name") == "Bash" and (x.get("input") or {}).get("run_in_background"):
+                        started.add(x.get("id"))
+        elif "<task-notification>" in l:  # logged more than once: each command counts at its first notice
+            done = started & set(re.findall(r"<tool-use-id>(\w+)</tool-use-id>", l))
+            pm["wakes"] += len(done)
+            started -= done
+    pm.update(requests=len(seen), read=sum(seen.values()), calling=len(calls),
+              single=sum(len(c) == 1 for c in calls.values()))
+
+
 sha = lambda l: re.search(r"\bsha=(\S*)|$", l)[1]  # noqa: E731
 folders = glob.glob(os.path.join(a.home, ".local/state/start-pm/sessions", a.session + "*"))
 for folder in sorted(folders, key=os.path.getmtime):  # a ticket handed on is read in its last session last
@@ -24,6 +54,8 @@ for folder in sorted(folders, key=os.path.getmtime):  # a ticket handed on is re
     if not notes or time.time() - max(map(os.path.getmtime, notes)) > a.days * 86400:
         continue
     read += 1
+    for t in glob.glob(os.path.join(a.home, ".claude/projects/*", os.path.basename(folder) + ".jsonl")):
+        transcript(t)
     lines = [l.strip() for n in notes for l in open(n, encoding="utf-8", errors="replace")]
     repo = next((os.path.basename(l[5:].strip().rstrip("/\\")) for l in lines if l.startswith("repo:")), "?")
     for l in lines:
@@ -36,6 +68,10 @@ for folder in sorted(folders, key=os.path.getmtime):  # a ticket handed on is re
             lanes.append(m.groups())
 
 print(f"{read} sessions touched in {a.days:g} days, {len(tickets) + len(past)} tickets")
+if pm["requests"]:
+    print(f"PM: {pm['requests']} requests, {pm['read'] / 1e6:.0f}M read, {pm['read'] / pm['requests'] / 1e3:.0f}k each; "
+          f"{pm['wakes']} finished background commands; {100 * pm['single'] / max(1, pm['calling']):.0f}% of "
+          f"{pm['calling']} tool messages held one call")
 repos = collections.defaultdict(lambda: [0, 0, 0, 0, 0, collections.Counter()])
 for (repo, _), l in [*past, *tickets.items()]:
     r = repos[repo]

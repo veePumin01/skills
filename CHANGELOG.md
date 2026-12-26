@@ -2,7 +2,7 @@
 
 Newest first, one line per PR. Each version is a [release](https://github.com/veePumin01/skills/releases).
 
-## Unreleased
+## 1.13.0 - 2026-12-27
 
 - **A kept lane takes more work, with a limit.** The PM sends a fix or a related ticket back to the lane that knows the code, and takes a fresh
   one when the old one was compacted, failed for the same cause or gets unrelated work. It reads Orca's receipt: `started_fresh` means the
@@ -11,6 +11,10 @@ Newest first, one line per PR. Each version is a [release](https://github.com/ve
   code already reviewed no longer holds a merge, unless it is CRITICAL or breaks what you agreed on. A plan stops at a third `REVISE`, and a check
   that is cut off or flaky twice is not run a third time. Trial: in 197 tickets, 19 took three rounds or more; count again with `look_back.py`
   after about 40 new ones.
+- **Short reads no longer wake the PM.** A command that only reads runs in front for 10 seconds at most, then moves to the background by itself;
+  everything else still starts in the background, so a new order waits about 10 seconds at most. Lanes follow the same rule, and both send all the
+  calls they need in one message. `look_back.py` prints the PM's requests, its finished background commands and the share of tool messages with one
+  call (60% before this change).
 
 ## 1.12.0 - 2026-12-27
 

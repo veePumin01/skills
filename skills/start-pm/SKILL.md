@@ -36,11 +36,12 @@ your subagents read and judge, and never edit the repo. Read a few known files, 
 yourself; for more, send a subagent and ask for the answer in 15 lines: related questions to one,
 unrelated ones to several at once. A plain look-up may use a cheaper model.
 
-**Run every Bash command in the background**: `run_in_background: true` each time, with no guess at its
-length, so a new order always reaches you. Put what belongs together in one command, with absolute paths
-or `git -C`, since a `cd` does not carry over; send independent ones in one message. Then do other work,
-or end the turn: the finish notice wakes you, so never `sleep` for it. CI or a deploy gets one bounded
-command (`gh run watch <id>`), 30 minutes.
+**Run Bash in the background** (`run_in_background: true`), so a new order always reaches you. Only a
+command that just reads runs in front, with `timeout: 10000`: past that it moves to the background by
+itself, so never start it again. Each request and wake rereads your whole context: ask for all you need
+now in one message, with absolute paths or `git -C`. Then do other work, or end the turn: the finish
+notice wakes you, so never `sleep`. CI or a deploy gets one bounded command (`gh run watch <id>`), 30
+minutes.
 
 ## The six stops
 
