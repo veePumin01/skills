@@ -3,6 +3,11 @@
 Start the subject with the kind (`HOLD: release of api`). One fact per line; leave out a line with nothing to
 say; long evidence is a path, not a paste. A lane's own spec and report are in `references/lane-spec.md`.
 
+## No wake
+
+Outside an Orca terminal, keep one `scripts/messages.py --run <run> --wait --timeout-ms 1800000` in the background,
+as the only reader of the mail.
+
 ## HOLD and FREE
 
 To another PM on this repo, before a release, a merge freeze or a heavy run. Send it with
@@ -39,6 +44,36 @@ CHECKED: <what was tried against the plan>
 
 An `ADD:` says what must hold and never a how you did not try: a ruling with an untested how is a common cause
 of the next fix round. A `CHANGES A<n>` question is the operator's: answer the lane with their words.
+
+## Same lane or a fresh one
+
+A kept lane has read the code and knows why it is written that way. It also rereads its whole conversation on
+every call, and it defends its own idea. So weigh the two:
+
+| Take | When |
+|---|---|
+| the same lane | a fix, or more work on the same files, while its context is whole |
+| the same lane, for a small fix only | its context was compacted (its report says `COMPACTED:`): repeat the decisions and the CHECK lines |
+| a fresh lane | its fix left the same fault standing; the work is unrelated or can run beside it; a large change after a compaction |
+| a fresh reviewer | an ask ticket whose fix adds logic; a reviewer that repeats a finding already fixed |
+
+A fresh builder starts with `scripts/dispatch.py --base <the old lane's pushed branch>`. Its spec carries the old
+report, the decisions and what was tried and failed, and its PR replaces the old one.
+
+**Read the receipt of every `send` to a finished lane.** `follow_up` and `reopened` keep the conversation.
+`started_fresh` is a new agent without the lane rules: end it with `orca orchestration worker-stop`, and start a fresh
+lane as above.
+
+## MORE WORK
+
+A new ticket for a kept lane, on the files it knows. It is a ticket like any other: a line on the brief, a class,
+the start question unless it was in a table the operator approved, and its own fix count. `dispatch.py` does not see it, so
+compare its SCOPE with the running lanes yourself.
+
+```
+START: <a new branch from origin/<base> when the last PR merged; else the branch and sha to go on from>
+<TICKET, GOAL, AGREED, STEPS, CHECK, SCOPE and FINISH, as in references/lane-spec.md>
+```
 
 ## FIX
 

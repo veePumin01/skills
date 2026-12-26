@@ -69,7 +69,7 @@ Copy this into an ask ticket's spec:
 ```
 Read the ticket and the code it touches. Before any edit, send `orca orchestration ask --question` with
 the lines below, then end your turn. Start on APPROVE. On REVISE, change the plan or argue your case
-with evidence, and send it again, for as many rounds as it takes.
+with evidence, and send it again. A point the PM has ruled on twice is settled.
 PLAN: <the approach, at most five lines>
 TOUCHES: <what you expect to touch>
 PATHS: <each place that reads, writes, copies, logs or exports what this ticket governs, and each test that
@@ -91,6 +91,7 @@ Report each as <file:line> <what goes wrong, for whom>, or "nothing found" and w
 ```
 
 Rule on each finding: one that holds goes back in `REVISE`, one you reject gets a `note:`. After a `REVISE`,
-test only what changed. When a plan touches a file or two, you may read the code behind PATHS and STATES
+test only what changed. In place of a third `REVISE`, send `APPROVE` with what is missing as an `ADD:`, or split a
+ticket that is too big; the operator settles a point that is theirs. When a plan touches a file or two, you may read the code behind PATHS and STATES
 yourself instead. The `APPROVE` says what was checked. When you do
 prescribe the how of a fix on an ask ticket, it is a plan too: try to break it before it goes out.

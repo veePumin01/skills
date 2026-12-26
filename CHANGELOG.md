@@ -2,6 +2,16 @@
 
 Newest first, one line per PR. Each version is a [release](https://github.com/veePumin01/skills/releases).
 
+## Unreleased
+
+- **A kept lane takes more work, with a limit.** The PM sends a fix or a related ticket back to the lane that knows the code, and takes a fresh
+  one when the old one was compacted, failed for the same cause or gets unrelated work. It reads Orca's receipt: `started_fresh` means the
+  lane remembers nothing. A lane's report says when it was compacted.
+- **Loops end.** After a second failed fix round the PM lands what is proven or asks you, and a new lane does not restart the count. A late finding in
+  code already reviewed no longer holds a merge, unless it is CRITICAL or breaks what you agreed on. A plan stops at a third `REVISE`, and a check
+  that is cut off or flaky twice is not run a third time. Trial: in 197 tickets, 19 took three rounds or more; count again with `look_back.py`
+  after about 40 new ones.
+
 ## 1.12.0 - 2026-12-27
 
 - **Fewer fixed rules.** Four things stay fixed: the six stops, the start question, evidence that the work works, and saying what was not

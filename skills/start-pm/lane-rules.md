@@ -33,7 +33,7 @@ WAITING: A command that may take over 30 seconds, or that only has to exit 0, st
 run_in_background, one command per call. Do the next piece of work meanwhile; with none left, end your
 turn. The finish notice wakes you and carries the output, so a sleep or a `wait` only blocks you. Wait on
 CI or another remote state the same way, with one command bounded at 30 minutes, then report.
-Exit 130 or 143, or no exit code at all, means the check is NOT RUN: run it again, never report a pass.
+Exit 130 or 143, or no exit code at all, means the check is NOT RUN: run it once more. Cut off twice, report NOT RUN with the cause, never a pass.
 Each request rereads your whole conversation: send independent reads and searches together in one message, and
 read a file once, whole or the range you need.
 Run one dev server at most, only while a check needs it, and stop it right after.
@@ -66,6 +66,7 @@ DANGER: <one-way|two-way> door - reaches <what breaks if this is wrong> - undo: 
 OUTSCOPE: <file> - <reason>
 DECIDED: <a choice the spec left open> - <why>
 PROPOSE: <a better idea or a follow-up> - <why>
+COMPACTED: yes   <only when your conversation was summarized on the way>
 NOT DONE: <what is unfinished, or what you did not check> - <why>
 CLEAN: <processes stopped; and each container, volume, test record or file made outside this worktree:
 removed, or where it is>
