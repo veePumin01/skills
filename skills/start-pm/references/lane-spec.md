@@ -25,6 +25,8 @@ only, and `STOPS:` always goes along.
 ```
 TICKET: <path, issue link or the text itself>
 GOAL: <one sentence: the rule that holds on every path when this lane is done, not the files that change>
+AGREED: <this ticket's A lines word for word, and the source they come from, as a link or path. A lane that
+must differ from one asks first: `CHANGES A3: <why>`>
 START: <the files, docs or past PR to read first, so the lane does not search for them>
 VERSIONS: <each library this ticket leans on, at its lockfile version, or the target version
 when the ticket changes it; read the docs of that version>
@@ -50,6 +52,8 @@ FINISH: Commit on your branch, rebase onto the base once, push and open a ready 
 <with `Closes #<n>` or `Part of #<n>` in its body, when the ticket is an issue>
 <and `--label <the labels references/tracker.md gives this PR>`>; the PM merges.
 ```
+
+Real customer data and secrets never go into a spec: invent the sample, and name where a secret lives.
 
 The PR template's danger part repeats the report's `DANGER:` line. A two-way door can be
 undone by a revert; a one-way door cannot (data, a message sent, a published contract).

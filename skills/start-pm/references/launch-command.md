@@ -59,11 +59,12 @@ new session, so note that key before and put it back at once.
 
 ## Per session
 
-Ask in the same `AskUserQuestion` call as the start question, until all three are answered, in the
-operator's language: **Builder** (`launch.build`), **Reviewer** (`launch.review`), **Risk reviewer**
-(`launch.review.risk`). Ask all three even when one command answers two. Another session's brief, a
-continued plan or a request that is already clear answers none of them. Suggest the machine file's line
-first. Label each option with its model and put the full command in its description. Write the three
+Ask one question for all three, in the same `AskUserQuestion` call as the start question, in the operator's
+language: **Builder** (`launch.build`), **Reviewer** (`launch.review`), **Risk reviewer**
+(`launch.review.risk`). The first option is the machine file's three lines, its label the three models and its
+description the full commands; the next ones are other sets that make sense, and the last says "change one",
+after which you ask for that one only. With no lines saved, ask for each. Another session's brief, a continued
+plan or a request that is already clear answers nothing here. Write the three
 answers to the brief; they hold for this session, a compaction and a resume included. When a pick differs
 from the machine file, save the whole picked command as that line, keeping its lane flags (`--settings`,
 permission mode, blocked tools); prove a command this machine has not run first. Say in the question that
