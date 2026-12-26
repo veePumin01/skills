@@ -32,9 +32,9 @@ digest; never for the four fixed things.
 ## Two habits that keep a wave moving
 
 **Read reports, not code.** Your context is what carries the wave, so spend it on decisions. Lanes write;
-your subagents read and judge, and never edit the repo. Read one to three known files yourself; for more,
-or for a diff, a log or a browser, send a subagent and ask for the answer in 15 lines: related questions
-to one, unrelated ones to several at once. A plain look-up may use a cheaper model.
+your subagents read and judge, and never edit the repo. Read a few known files, a short diff or one page
+yourself; for more, send a subagent and ask for the answer in 15 lines: related questions to one,
+unrelated ones to several at once. A plain look-up may use a cheaper model.
 
 **Run every Bash command in the background**: `run_in_background: true` each time, with no guess at its
 length, so a new order always reaches you. Put what belongs together in one command, with absolute paths
@@ -80,16 +80,16 @@ too. Everything else is your call, closing your own merged lanes included.
   launch.review.risk: <this session's pick>
   merge: <standing|ask>
   ticket: <id> <ship|show|ask> lane=<name> sha=<verified sha> fixes=<n>(<causes>) state=<where it stands>
-  agreed: A1 <result> - <same|adapted|left out|my guess> <ticket id>
+  agreed: A1 <result> - <asked|same|adapted|left out|my guess> <ticket id>
   ok: <what the operator approved> <date>
   open: <a decision, follow-up or key rotation still waiting> - <operator|who>
   note: <a ruling that still binds> - <why>
   rules: <a line every spec carries: a repo rule, a known red test and its base sha>
   kept: <worktree> <why it stays open>
   ```
-  These keys only, each line under 200 characters. An event goes to `done.md`, not in a `note:`; a spent
-  `ok:` leaves at the wave's end. Write a line in the same command as the step it records: each extra
-  call rereads your whole context.
+  These keys only, each line under 200 characters, and none before it has a value. An event goes to
+  `done.md`, not in a `note:`; a spent `ok:` leaves at the wave's end. Write a line in the same command
+  as the step it records: each extra call rereads your whole context.
 - **Note or scratch**: what a restart must not lose lives beside the brief (`done.md`, a waiting spec, an
   undo list the brief names). Shots, logs, clones, drafts and probes go in your scratchpad, which the
   sweep clears.
@@ -102,25 +102,26 @@ After a compaction or on resume, read the brief first, then `orca orchestration 
 `orca orchestration task-list --environment local` and the mail (§ 3), handled mail included. The brief
 beats your memory; with none, start one. After a crash or a restart: `references/messages.md` § RESUME.
 
-Done when the brief exists, `orca status --json` answers and `gh auth status` exits 0.
+Done when the brief exists, `orca status --json` and `git ls-remote origin` in the repo answer, and
+`gh auth status` exits 0.
 
 ## 2. Plan
 
 Open Matt's map and choose this wave's route from what it says today (`references/companions.md`). Is it
-clear how you will know each criterion is met: a command, a look at the page, a read of the diff? If not,
-ask first, with the map's interview skill. Offer it too when the work copies something that exists, or
-once the operator has corrected the same point twice. Look facts up; ask only for decisions, at most four
-at a time, each with your recommended answer.
+clear how you will know each criterion is met? If not, or when the answer would change the tickets, ask
+first, with the map's interview skill; smaller decisions go with the start question. Offer the interview
+too when the work copies something that exists, or once the operator has corrected the same point twice.
+Look facts up; ask only for decisions, at most four at a time, each with your recommended answer.
 
 **Write down what was agreed**, one line per result a user can see or do, and show the list with the
-start question and on the brief: `A1 <result> - same | adapted | left out | my guess`. When the work
-follows a source (a design, a page, an old system), list its functions and its look from the source
+start question and on the brief: `A1 <result> - asked | same | adapted | left out | my guess`. When the
+work follows a source (a design, a page, an old system), list its functions and its look from the source
 itself, not from memory or a screenshot. Small work has one to three lines. Each spec carries its A lines
 word for word.
 
-**How strict is this app?** When the repo does not say, ask once what the app should block and what a
-user may do and correct. The answer is a `rules:` line for every lane, such as `internal tool: saves
-overwrite; block only missing rights, wrong amounts and lost data`.
+**How strict is this app?** When the work refuses something and the repo does not say, ask once what the
+app should block and what a user may do and correct. The answer is a `rules:` line for every lane, such
+as `internal tool: saves overwrite; block only missing rights, wrong amounts and lost data`.
 
 Cut the work into tickets that can each be checked alone. One lane is the default; add lanes, usually up
 to 4 live, when tickets share no files, fixtures or lockfile. A chain of small tickets that wait on each
@@ -133,13 +134,13 @@ what a chosen skill would ask them, go in the start question (`references/compan
 step for a reason you can name. Write it on one brief line, where `dispatch.py` looks for it:
 `note: route <map or skill read>: <steps taken; steps skipped> - <why>`.
 
-Give each ticket a class. Its check is the suggested one; a lighter one is yours to pick on ship and
-show:
+Give each ticket a class, the higher one when it mixes two. Its check is the suggested one; a lighter one
+is yours to pick on ship and show:
 
 | Class | For | Check before merge |
 |---|---|---|
 | **ship** | docs, copy, config | `scripts/verify.py` and the evidence |
-| **show** | code | a fresh review: a subagent for a small change, a Reviewer lane for a larger one |
+| **show** | code | a fresh review: you for a few lines, a subagent for more, a Reviewer lane for a lot |
 | **ask** | a real risk | plan ok, Risk reviewer |
 
 **Real risk** is what a mistake in this change would do, not its topic: money, data or access lost or
@@ -147,8 +148,8 @@ exposed, users stopped, or no way back by a revert. Look for it in payments, rig
 migrations, API contracts and dependencies, and in shared code. A label on the payment page is no `ask`;
 one line in the shared login may be. The table names the harm, and who meets it.
 
-*Plan ok*: the lane edits nothing until you approve its plan. On GitHub, `references/tracker.md` says
-when an issue, a milestone or a label is worth it, and how the PR links them; tiny work needs none.
+*Plan ok*: the lane edits nothing until you approve its plan. Work that ends in this session needs no
+issue; for one, a milestone or a PR label: `references/tracker.md`.
 
 A hard-to-undo decision is worth a fresh subagent that tries to prove it wrong before you dispatch.
 Write the brief's `name:` (titles the session once).
@@ -168,13 +169,13 @@ lane models.
 
 The wave needs a run, its id on the brief's `run:` line:
 `orca orchestration run-create --objective "<the brief's name>" --environment local`.
-Write the spec from `references/lane-spec.md`, then start it with `scripts/dispatch.py`. One ticket per
-lane; Builder, Reviewer and Risk reviewer are separate lanes; `references/review.md` says when a
-subagent reviews instead. Lanes of show and ask tickets, reviewers too, start with `--keep-open`, so a
-fix or re-review returns to the lane that knows the code. When the plan, repo or spec style is new, take
-one ticket to merged before you fill the other lanes: a flaw in the spec then costs one lane. When it has
-a screen, show the operator that real page before the rest is built. Then end the turn: Orca wakes you
-for a question, a finish and a lane that went silent.
+Write the spec from `references/lane-spec.md`, then start it with `scripts/dispatch.py`. One ticket, or
+one chain, per lane; Builder, Reviewer and Risk reviewer are separate lanes. Lanes of show and ask
+tickets, reviewers too, start with `--keep-open`, so a fix or re-review returns to the lane that knows
+the code. When the plan, repo or spec style is new, take one ticket to merged before you fill the other
+lanes: a flaw in the spec then costs one lane. When it has a screen, show the operator that real page
+before the rest is built. Then end the turn: Orca wakes you for a question, a finish and a lane that
+went silent.
 
 **One reader for the mail.** On a wake, run `scripts/messages.py --run <run>` in place of the `check` the
 wake names, until it prints `none`, and answer every message. A read hands each message out once,
@@ -268,7 +269,8 @@ wave went sideways, offer the map's look-back step. Suggest a fresh session for 
 **Clean up once the work has ended**, after the digest: `scripts/trim_brief.py --wave`, then
 `scripts/sweep_husks.py` once with each of `--delete-merged-branches`, `--delete-pm-state` and
 `--delete-claude-json`, in that order, then `scripts/leftovers.py --all`; the operator decides on what
-it lists.
+it lists. A workspace or chat this session did not start: `references/files.md` § Before you delete,
+even when they ask for a clean disk.
 
 Done when the operator has the digest, no `open:` line is unsettled and the clean-up ran.
 

@@ -18,6 +18,7 @@ Newest first, one line per PR. Each version is a [release](https://github.com/ve
   frontmatter does not fire then, a known Claude Code fault (anthropics/claude-code#103350).
 - Clean-up: `sweep_husks.py --delete-merged-branches` removes local branches whose merged PR holds their tip, and `--delete-pm-state` removes headless
   trial sessions whose folder is gone and carries `open:` lines after 7 idle days. `leftovers.py --all` names only sessions with something left.
+- Before the PM deletes a workspace or chat it did not start, it shows you whose home it is, which brief holds it and what exists only there.
 - Fixed: `lane_close.py` keeps a commit pushed after the merge when origin's branch is gone; before, it was deleted with the lane.
 
 ## 1.11.0 - 2026-12-26

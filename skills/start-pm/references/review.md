@@ -3,9 +3,9 @@
 A review is fresh: it never reviews its own work and sees the ticket and the diff, not the builder's
 reasoning. An ask ticket gets the Risk reviewer lane: its class says the
 risk is real (SKILL.md § 2), so when the diff shows more or less risk than planned, change the class first. Shared code, a large diff, or a fix round that
-adds logic gets a review lane. A small show ticket (one module, no shared code) may get a fresh subagent of
-yours instead, with the lane's worktree as its folder, on the model the operator picked as `launch.review`;
-when your Agent tool cannot give it that model, use a lane.
+adds logic gets a review lane. A diff of a few lines you may read yourself. A small
+show ticket (one module, no shared code) may get a fresh subagent of yours instead, with the lane's worktree as
+its folder, on the model the operator picked as `launch.review`; when your Agent tool cannot give it that model, use a lane.
 
 Start a review lane with `--job review`, or `--job review.risk` for an ask ticket, and the builder's
 pushed branch as `--base`, so its worktree holds the code under review. The review skill you chose
@@ -71,7 +71,7 @@ An agent with no Skill tool opens the skill's SKILL.md under `~/.agents/skills/`
 - **Verdict**: `BLOCK` with a CRITICAL open, `FIX` with a REQUIRED. `UNPROVEN` with neither, while a CHECK is not
   `PASS`, an A line is `not checked` or a QUESTION is open: get the proof or the answer, no fix round.
   `PASS` otherwise.
-- You answer the A lines of a ship ticket yourself, from its evidence. An A line that is `different` or `missing` is REQUIRED, unless the operator agreed to it.
+- You answer the A lines of a ticket without a reviewer yourself, from its evidence. An A line that is `different` or `missing` is REQUIRED, unless the operator agreed to it.
 - **Reach**: before an edge case sends a fix back, name who meets it and how. One that no real use reaches
   is a SUGGESTION. Exempt is a case that ends in a wrong amount, lost data,
   or someone seeing or doing what they have no right to.

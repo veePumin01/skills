@@ -20,6 +20,20 @@ stay few and scratch clears itself.
   folders treats the symptom: propose a ticket that makes that file remove what it creates, pass or fail.
 - **`LEFT stray`** names a file beside `sessions/`. The operator decides.
 
+## Before you delete a workspace or a chat
+
+An old, quiet workspace can be another PM's home: its chats resume only from that path, and its brief may
+say what is not saved yet. "Clean the disk" does not tell you the operator knows that. For each one:
+
+- **Who lives there**: the chats whose `cwd` is that path (`~/.claude/projects/`), by title and last use.
+- **Who holds it**: `grep` its path and name in every `sessions/*/brief.md` and in `open.md`. A `kept:`,
+  `open:` or "do not remove" line is a hold: settle it first.
+- **What exists only there**: unpushed commits, and uncommitted, untracked and ignored files (`.env`, data)
+  that no branch at origin holds. Save them, or name them.
+
+Put those three answers in the question itself, one row each. A yes to a question without them is not an ok
+for what they would have shown.
+
 ## Writing a handoff
 
 The reader has none of this conversation, so every item carries its path, issue, PR or command. In English,
