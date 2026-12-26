@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """look_back.py adds up fixes, causes, tokens and tool times, and writes nothing. python3 test_look_back.py"""
-import os, subprocess, sys, tempfile, time
+import json, os, subprocess, sys, tempfile, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 fails = 0
@@ -48,6 +48,21 @@ with tempfile.TemporaryDirectory() as home:
     check("a session older than --days is left out", "old" not in out and "fixes old: 1 of 1" in look(home, "--days", "30"), out)
     check("--session picks one", "1 sessions" in look(home, "--days", "30", "--session", "bb"), out)
     check("it writes nothing", files(home) == before)
+    check("without a transcript there is no PM line", "PM:" not in out, out)
+
+    def said(mid, tokens, *uses):
+        return json.dumps({"type": "assistant", "message": {"id": mid, "usage": {"cache_read_input_tokens": tokens}, "content": [
+            {"type": "tool_use", "id": i, "name": "Bash", "input": {"run_in_background": bg}} for i, bg in uses]}})
+
+    d = os.path.join(home, ".claude/projects/x")
+    os.makedirs(d)
+    notice = json.dumps({"type": "user", "message": {"content": "<task-notification><tool-use-id>t1</tool-use-id>"}})
+    with open(os.path.join(d, "aaa.jsonl"), "w", encoding="utf-8") as f:
+        f.write("\n".join([said("m1", 1000000, ("t1", True)), said("m2", 2000000, ("t2", False)),
+                           said("m2", 2000000, ("t3", False)), notice, notice, "cut sho", said("m3", 3000000)]))
+    check("the PM line counts a request, a call and a finish notice once each",
+          "PM: 3 requests, 6M read, 2000k each; 1 finished background commands; 50% of 2 tool messages held one call"
+          in look(home), look(home))
     note("ccc", "done.md", "repo: /x/two\nticket: T1 show sha=a fixes=1(race, state read twice) state=merged\n")
     note("ccc", "brief.md", "repo: /x/two\nticket: T1 show sha=b fixes=2(edge,edge) state=building\n")
     out = look(home, "--session", "ccc")

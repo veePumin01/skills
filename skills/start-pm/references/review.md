@@ -77,6 +77,8 @@ An agent with no Skill tool opens the skill's SKILL.md under `~/.agents/skills/`
   or someone seeing or doing what they have no right to.
 - **A new refusal or confirm** as the fix is the PM's decision, a missing rights check aside: propose first
   how the user's action can simply work.
+- **Proof that will not come**: a CHECK that stays `FLAKY` or `NOT RUN` after one more try, the lane's or a subagent's, is not run a third time.
+  Prove the criterion another way, or accept the gap as below.
 - **NOT CHECKED** is a gap, never a pass: send it to a subagent, or name it in the digest. An UNPROVEN
   `SAFE BECAUSE:` on an ask ticket holds the merge.
 - A missing test is a SUGGESTION, unless the spec asked for one. Style with no repo rule behind it is left out.
@@ -87,9 +89,12 @@ fix what failed, and review it once only where a mistake loses data or leaks a s
 
 ## Closing
 
-- **CRITICAL**, or a fix that adds logic: a re-review of the fix diff only. It marks a fault the fix
+- **CRITICAL**, or a fix that adds logic: a re-review of the fix diff only, on files read again at the new sha. It marks a fault the fix
   itself brought `fix-made`, the sign to pause the loop (SKILL.md § 4).
-- **REQUIRED**: closes on the lane's evidence for that finding.
+- **A late finding**, in code an earlier review already passed and the fix did not touch, holds the merge only when
+  it is CRITICAL or an A line is not met. You lower any other to a SUGGESTION with its own ticket, and the digest names it:
+  a review that may always look wider never ends.
+- **Any other REQUIRED**: closes on the lane's evidence for that finding.
 - **The rest**: a SUGGESTION or PRE-EXISTING worth keeping becomes an issue or an `open:` line.
 - A builder may dispute a finding with a run; carry it to the reviewer, or to a new review lane
 when that one closed, then rule.
@@ -100,7 +105,8 @@ when that one closed, then rule.
 
 `fixes=2(edge,fix-made)` on the ticket's line says why each round was needed: `edge` (a missed caller, state or
 input), `fix-made`, `docs`, `test`, `spec` (your own spec, example or ruling caused it, also when a fix carried it
-in). After a `fix-made` fault the default is to cut: restore the base behaviour and give the rest its own ticket.
+in). After a `fix-made` fault the default is to cut: restore the base behaviour and give the rest its own ticket. The cut is
+no round: the lane takes code out and adds none, and you read that diff.
 Add `cut=1` when you cut, and `escaped=<n>` for faults found after the merge, in `done.md` too.
 
 Done when no CRITICAL or REQUIRED finding and no QUESTION is open, and an `UNPROVEN` got its proof or a `note:`
