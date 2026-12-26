@@ -15,7 +15,7 @@ Dispatches and terminals by its worktree. Then:
   0. keeps the lane untouched while any of its workers is not settled: Orca's state is the record;
   1. releases the workers and closes the terminals Orca ties to this lane, refusing when the worktree holds
      a terminal no worker of this lane names (a PM or user session);
-  2. keeps the worktree and branch when it has uncommitted changes, a commit no remote ref holds, or a branch
+  2. keeps the worktree and branch when it has uncommitted changes, a commit that no remote ref and no merged PR holds, or a branch
      `merged()` cannot prove merged (a fix round may still need it): exit 3, KEPT with the reason; a rerun
      after the merge closes both;
   3. otherwise removes the worktree, then the local and origin branches;
@@ -316,11 +316,14 @@ def merged(branch, repo):
 
 
 def in_merged_pr(repo, sha):
-    """GitHub says a merged PR holds this commit: after a squash merge and a deleted branch no remote ref does."""
+    """GitHub says a merged PR holds this commit: after a squash merge and a deleted branch no remote ref does.
+    The PR's own commit list decides, since it stops at the merge: a commit pushed later is not in it."""
+    def ask(*args):
+        r = subprocess.run(["gh", "api", *args], cwd=repo, capture_output=True, timeout=NET, **TXT)
+        return r.stdout.split() if r.returncode == 0 else []
     try:
-        r = subprocess.run(["gh", "api", f"repos/{{owner}}/{{repo}}/commits/{sha}/pulls", "--jq", "any(.[]; .merged_at != null)"],
-                           cwd=repo, capture_output=True, timeout=NET, **TXT)
-        return r.returncode == 0 and r.stdout.strip() == "true"
+        prs = ask(f"repos/{{owner}}/{{repo}}/commits/{sha}/pulls", "--jq", ".[] | select(.merged_at != null) | .number")
+        return any(sha in ask(f"repos/{{owner}}/{{repo}}/pulls/{n}/commits", "--paginate", "--jq", ".[].sha") for n in prs)
     except (OSError, subprocess.TimeoutExpired):
         return False
 

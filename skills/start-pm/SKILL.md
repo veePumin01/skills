@@ -78,6 +78,7 @@ too. Everything else is your call, closing your own merged lanes included.
   launch.review.risk: <this session's pick>
   merge: <standing|ask>
   ticket: <id> <ship|show|ask> lane=<name> sha=<verified sha> fixes=<n>(<causes>) state=<where it stands>
+  agreed: A1 <result> - <same|adapted|left out|my guess> <ticket id>
   ok: <what the operator approved> <date>
   open: <a decision, follow-up or key rotation still waiting, and on whom>
   note: <a ruling you made> - <why>
@@ -110,9 +111,10 @@ once the operator has corrected the same point twice. Look facts up; ask only fo
 at a time, each with your recommended answer.
 
 **Write down what was agreed**, one line per result a user can see or do, and show the list with the
-start question: `A1 <result> - same | adapted | left out | my guess`. When the work follows a source (a
-design, a page, an old system), list its functions and its look from the source itself, not from memory
-or a screenshot. Small work has one to three lines. Each spec carries its A lines word for word.
+start question and on the brief: `A1 <result> - same | adapted | left out | my guess`. When the work
+follows a source (a design, a page, an old system), list its functions and its look from the source
+itself, not from memory or a screenshot. Small work has one to three lines. Each spec carries its A lines
+word for word.
 
 **How strict is this app?** When the repo does not say, ask once what the app should block and what a
 user may do and correct. The answer is a `rules:` line for every lane, such as `internal tool: saves
@@ -221,7 +223,8 @@ Then the ticket's review: `references/review.md`.
 
 **Check each fact once.** A reviewer's read of the diff, and its runs or CI's at the merge sha, count as
 yours: repeat one only for a doubt you can name. After a small fix, ask for what it touched; the full set
-runs once, at the sha you merge, by someone other than the builder.
+runs once, at the sha you merge. Lint, typecheck and unit tests need one run by someone other than the
+builder.
 
 **Stop the loop by cause.** Only a CRITICAL or REQUIRED finding sends a fix back, and it goes back as
 the class of fault, not the one line (`FIXES:` in `references/lane-spec.md`). The default is one review

@@ -15,6 +15,7 @@ Read-only. Each line names the leftover, its size and the command or step that c
   LEFT state       a file beside brief.md in this session's folder; one the brief names as a path is KEPT
   LEFT scratch     this session's scratchpad is not empty
   WARN brief       (--run) a brief key SKILL.md does not define; not counted
+  WARN kept        a `kept:` line that names nothing on disk, so it protects nothing; not counted
   WARN size        (--run) the brief, this session's folder or its scratchpad is past its ceiling; not counted
   LEFT stray       (--all) a file or folder beside `sessions/` in start-pm's state, or a handoff nobody has
                    touched for 30 days
@@ -42,7 +43,7 @@ HOME = os.environ.get("START_PM_HOME") or os.path.expanduser("~")
 STATE = os.path.join(HOME, ".local", "state", "start-pm")
 key = lambda p: os.path.normcase(os.path.realpath(p))  # noqa: E731
 BRIEF_KEYS = {"start", "name", "repo", "base", "run", "launch.build", "launch.review", "launch.review.risk", "merge",
-              "ticket", "ok", "open", "note", "rules", "kept"}  # SKILL.md § 1 Set up, the brief block
+              "agreed", "ticket", "ok", "open", "note", "rules", "kept"}  # SKILL.md § 1 Set up, the brief block
 OWN_STATE = {"sessions", "claims", "gate", "open.md", "trash", "retire"}  # sweep_husks.py clears the last two
 
 def brief_warnings(text):

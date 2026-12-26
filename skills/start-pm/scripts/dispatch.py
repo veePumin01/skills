@@ -110,7 +110,7 @@ def refuse(why, tail=""):
                          f"--worktree {wt} --terminal {h}" + (f" --spec {spec}" if spec else "") + "\n")
     elif wt and not a.retry_of:  # no terminal and no worker row: lane_close has nothing to go by
         sys.stderr.write(f"no agent started. When `git -C {wt} status --short` prints nothing, remove it: "
-                         f"orca worktree rm --worktree path:{wt} --force\n")
+                         f"orca worktree rm --worktree path:{wt} --force --environment local\n")
     sys.exit(1)
 
 

@@ -40,6 +40,18 @@ with tempfile.TemporaryDirectory() as tmp:
         f.write("make test PASS\n")
     rc, out, err = run("--evidence", ev, "--with", "table")
     check("evidence goes in, and --with keeps its block only", "make test PASS" in out and "\nTABLE: " in out and "\nPROOF: " not in out, out)
+    rc, out, err = run()
+    check("the BAR: line of lane-rules.md comes along, once and before the report",
+          len(re.findall(r"(?m)^BAR: ", out)) == 1 and out.index("\nBAR: ") < out.index("\nREPORT: "), out)
+    check("a subagent learns its folder and where the levels are defined", os.path.abspath(tmp) in out
+          and os.path.join("references", "review.md") in out and "<worktree>" not in out and "<this page>" not in out, out)
+    git("checkout", "-q", "-b", "moved", "HEAD~1")
+    git("commit", "-q", "--allow-empty", "-m", "merged by others")
+    git("checkout", "-q", "main")
+    rc, out, err = run(base_ref="moved")
+    check("a base that moved on is reviewed from the merge base", f"{base}..{head}" in out, out + err)
+    rc, out, err = run("--with", "PROOFS")
+    check("an unknown --with name stops it", rc != 0 and "--with takes" in err and not out, err)
     rc, out, err = run(base_ref="nope")
     check("a base that is no commit stops it", rc != 0 and "nope is no commit" in err and not out, err)
     rc, out, err = run(file=os.path.join(tmp, "none.md"))

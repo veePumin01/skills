@@ -531,11 +531,18 @@ with tempfile.TemporaryDirectory() as tmp:
     # a review lane on a builder's branch: the PR merged as a squash and origin's branch is gone
     repo, wt4, br4 = lane(tmp, "settle-d", pushed=False)
     ghm = os.path.join(tmp, "bin-gh-merged"); os.makedirs(ghm)
-    open(os.path.join(ghm, "gh"), "w").write('#!/bin/sh\ncase "$*" in *"/commits/"*"/pulls"*) echo true;; *) exit 1;; esac\n')
-    os.chmod(os.path.join(ghm, "gh"), 0o755)
+    tip = subprocess.run(["git", "-C", wt4, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+    def merged_pr(holds):
+        with open(os.path.join(ghm, "gh"), "w") as g:
+            g.write(f'#!/bin/sh\ncase "$*" in *"/commits/{tip}/pulls"*) echo 7;; *"/pulls/7/commits"*) echo {holds};; *) exit 1;; esac\n')
+        os.chmod(os.path.join(ghm, "gh"), 0o755)
+    merged_pr("0" * 40)
     w = workers(tmp, [("task_set4", "ctx_set4", "term_set4", wt4)], name="sq.json")
-    rc4, out4 = run(tmp, home, "--run", "run_1", "--worktree", wt4,
-                    env_extra={"ORCA_WORKERS": w, "PATH": ghm + os.pathsep + os.environ["PATH"]})
+    late = {"ORCA_WORKERS": w, "PATH": ghm + os.pathsep + os.environ["PATH"]}
+    rc4, out4 = run(tmp, home, "--run", "run_1", "--worktree", wt4, env_extra=late)
+    check("a commit the merged PR's own list lacks is kept: it came after the merge", rc4 == 3 and os.path.isdir(wt4), out4)
+    merged_pr(tip)
+    rc4, out4 = run(tmp, home, "--run", "run_1", "--worktree", wt4, env_extra=late)
     check("a commit no remote holds, but a merged PR does, closes", rc4 == 0 and not os.path.isdir(wt4), out4)
     check("stopReason exited settles the lane: closed",
           rc == 0 and not os.path.isdir(wt) and "worker-release --dispatch ctx_set" in calls, out + calls)

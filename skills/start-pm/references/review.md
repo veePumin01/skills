@@ -15,13 +15,13 @@ and in your own subagent alike. `references/proof.md` holds lines for some kinds
 ## The spec
 
 Fill it with one command, for a lane (`--spec-file`) and a subagent (its prompt) alike:
-`scripts/review_spec.py --repo <worktree> --base <ref> --head <ref> --ticket <file> --skill <the review skill>`.
+`scripts/review_spec.py --repo <worktree> --base <ref> --head <ref> --ticket <file> --skill <the review skill> --evidence <file>`.
 The ticket file holds the ticket, its CHECK lines, and its A lines with the source they come from.
 
 ```
-GOAL: review <base sha>..<head sha> against the ticket. Edit nothing on the branch. A `BAR:` line below is what
-the diff must meet; find the states yourself.
-FIRST: `git rev-parse HEAD` prints <head sha> and `git status --short` prints nothing; otherwise stop and
+GOAL: review <base sha>..<head sha> against the ticket. Edit nothing on the branch. The `BAR:` line below is what
+the diff must meet, written for its builder; find the states yourself.
+FIRST: in your own worktree, or as a subagent in <worktree>, `git rev-parse HEAD` prints <head sha> and `git status --short` prints nothing; otherwise stop and
 report.
 TICKET: also in <ticket file>
 <the ticket>
@@ -35,15 +35,16 @@ Trust a run whose sha is <head sha> and whose output fits the diff. Rerun one yo
 leave out.
 PROOF: <optional: the lines of references/proof.md this ticket needs, pasted in>
 EARLIER: <re-review only: the findings to re-check; findings the PM rejected, with the reason>
-REPORT: your worker_done body, about 15 lines:
+REPORT: your worker_done body, or as a subagent your final message: about 15 lines beside the A lines. The levels
+and verdicts are defined in <this page>, § What counts as a finding.
 VERDICT: PASS|FIX|BLOCK|UNPROVEN critical=<n> required=<n> question=<n>
 A1: <same|different|missing|not checked> - <what you saw, and where; one line per A line of the ticket>
 CHECKS: <each CHECK> <PASS|FAIL|NOT RUN|FLAKY|BASE RED>
 <CRITICAL|REQUIRED|QUESTION|SUGGESTION|NIT|PRE-EXISTING> [<Spec: missing|wrong|not asked for> or
-<Standards: rule|judgement>] <file:line> <what goes wrong> | RAN <command> -> <output> | WANT <output>
+<Standards: rule|judgement>] <file:line> <what goes wrong> | RAN <command> -> <output>, or the lines you read | WANT <output>
 SAFE BECAUSE: <the one fact this change is safe because of> | RAN <command> -> <output>, or UNPROVEN
 NOT CHECKED: <a criterion, path or platform you could not check> - <why>
-CLEAN: <as in the lane spec>
+CLEAN: <processes stopped; each file or container you made outside the worktree: removed, or where it is>
 Put the review skill's full output in a file and give its path.
 ```
 
@@ -60,14 +61,14 @@ An agent with no Skill tool opens the skill's SKILL.md under `~/.agents/skills/`
 | **NIT** | a name, a wording, tidiness | goes along with a fix round that runs anyway | no |
 | **PRE-EXISTING** | the base already had it | its own ticket; a grave one goes to the operator at once | no |
 
-- CRITICAL and REQUIRED need a run that shows them. SUGGESTION and NIT never start a round. At most five NITs,
+- CRITICAL and REQUIRED need a run that shows them, or for a text the lines that contradict each other. SUGGESTION and NIT never start a round. At most five NITs,
   and none that a linter catches.
 - The tag says which axis found it. **Spec**: `missing`, `wrong`, or `not asked for`. **Standards**: `rule`, a
   documented one, or `judgement`, which is at most a SUGGESTION.
 - **Verdict**: `BLOCK` with a CRITICAL open, `FIX` with a REQUIRED. `UNPROVEN` with neither, while a CHECK is not
   `PASS`, an A line is `not checked` or a QUESTION is open: get the proof or the answer, no fix round.
   `PASS` otherwise.
-- An A line that is `different` or `missing` is REQUIRED, unless the operator agreed to it.
+- You answer the A lines of a ship ticket yourself, from its evidence. An A line that is `different` or `missing` is REQUIRED, unless the operator agreed to it.
 - **Reach**: before an edge case sends a fix back, name who meets it and how. One that no real use reaches
   is a SUGGESTION. Exempt is a case that ends in a wrong amount, lost data,
   or someone seeing or doing what they have no right to.
@@ -92,4 +93,5 @@ when that one closed, then rule.
 - A finding you reject is a `note:` with the reason; the next reviewer gets it under `EARLIER:`.
 - Only the operator dismisses a CRITICAL finding on money, access or personal data.
 
-Done when no CRITICAL or REQUIRED finding and no QUESTION is open, or the loop stopped by cause (SKILL.md § 4).
+Done when no CRITICAL or REQUIRED finding and no QUESTION is open, and an `UNPROVEN` got its proof or a `note:`
+that accepts the gap, which the digest repeats (on an ask ticket the operator accepts it); or the loop stopped by cause (SKILL.md § 4).

@@ -5,7 +5,7 @@ Newest first, one line per PR. Each version is a [release](https://github.com/ve
 ## 1.11.0 - 2026-12-26
 
 - **What you agreed on is what gets checked.** The PM lists each result as `A1`, `A2`, taken from the source itself, and shows the list
-  with the start question. Specs carry the lines word for word, a lane that must differ asks you through the PM, the reviewer answers each
+  with the start question and in the brief (`agreed:`). Specs carry the lines word for word, a lane that must differ asks you through the PM, the reviewer answers each
   line (same, different, missing, not checked), and the digest lists them. You see the first ticket's real page before the rest is built.
 - **Review findings have six levels**: CRITICAL and REQUIRED send work back, QUESTION waits for the PM's answer, and SUGGESTION, NIT and
   PRE-EXISTING never start a fix round. They replace `NOTE`. Each finding is tagged with its axis and kind, and the verdict can be `UNPROVEN`.
