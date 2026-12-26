@@ -116,7 +116,7 @@ class Fixture:
         """spec=None writes a default spec file and passes it; pass a path to send that one."""
         if spec is None:
             spec = self.path("spec-lane-1.md")
-            self.write("spec-lane-1.md", "TICKET: inline\n")
+            self.write("spec-lane-1.md", "TICKET: inline\nSTEPS: none - test\n")
         return self.cli(["--name", "lane-1", "--repo", self.repo, "--base", "main", "--job", job,
                          "--run", "run_1", "--title", "t", "--spec-file", spec, *extra],
                         env=env, cwd=cwd)
@@ -451,7 +451,7 @@ def test_parallel_trust(tmp):
     lanes, procs = [], []
     for i in range(8):
         spec = f.path(f"spec-par-{i}.md")  # one spec file per lane, as the PM writes them
-        f.write(f"spec-par-{i}.md", "TICKET: inline\n")
+        f.write(f"spec-par-{i}.md", "TICKET: inline\nSTEPS: none - test\n")
         wt = os.path.join(tmp, "workspaces", f"par-{i}")
         # the fake worktree create adds it from the lane's own clone: a real worktree holds the scratch folder
         repo = os.path.join(tmp, "repos", f"repo-{i}")  # own clone: concurrent fetches cannot fight
@@ -638,13 +638,17 @@ def test_ticket_note(tmp):
     os.makedirs(os.path.dirname(brief))
     open(brief, "w").write("name: t\nlaunch.build: hro\nnote: route x - y\n")
     env = dict(ORCA_TERMS=f.terminals(), ORCA_SCREEN=f.screen(*PROMPT), CLAUDE_CODE_SESSION_ID=sid)
-    f.write("spec-t.md", "TICKET: migrate the dashboard\n")
+    f.write("spec-t.md", "TICKET: migrate the dashboard\nSTEPS: Call the Skill tool: x\n")
     rc, out, calls = f.dispatch(spec=spec, env=env)
     check("a free-text TICKET passes without a word",
           rc == 0 and "WARN" not in out and "note: ticket" not in open(brief).read(), (out, open(brief).read()))
-    f.write("spec-t.md", "TICKET: https://github.com/o/r/issues/12\n")
+    f.write("spec-t.md", "TICKET: https://github.com/o/r/issues/12\nSTEPS: none - test\n")
     rc, out, calls = f.dispatch(spec=spec, env=env)
     check("an issue link passes without a word", rc == 0 and "WARN" not in out and "note: ticket" not in open(brief).read(), out)
+    f.write("spec-t.md", "TICKET: migrate the dashboard\n")
+    rc, out, calls = f.dispatch(spec=spec, env=env)
+    check("a build spec that names no skill and no reason warns, and still starts",
+          rc == 0 and "WARN the spec names no skill" in out, out)
 
 
 def test_scratch_filled(tmp):

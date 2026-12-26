@@ -36,8 +36,12 @@ The Skill tool refuses a skill with `disable-model-invocation: true`, so:
 - **It needs the operator** (it interviews them, or its result is theirs to decide): say which skill and
   why in one line, and give the exact `/<name> <arguments>` to type. In away mode it waits on an `open:`
   line.
-- **It does not** (it turns what is settled into a spec, tickets or lessons): open its SKILL.md with Read,
-  follow it yourself, and write a `note:`. This kit's owner allows that.
+- **It does not** (it turns what is settled into a spec, tickets or lessons): the start question offers
+  both ways, the operator types `/<name>` or you follow its SKILL.md, with your pick first. In away mode follow it
+  yourself and write a `note:`. This kit's owner allows that.
+
+When lanes keep working out how to start the app, suggest `/create-verify-skill` to the operator: it writes that
+down once in the repo, and a lane then names that skill on its `STEPS:` line.
 
 ## Fitting one into a wave
 

@@ -4,7 +4,8 @@ Parts of this repository are adapted from the works below. Each keeps its own li
 
 ## cursor/plugins, pstack
 
-https://github.com/cursor/plugins/tree/main/pstack: `skills/no-comments` is a rewrite of its `no-comments` skill. The
+https://github.com/cursor/plugins/tree/main/pstack: `skills/no-comments` is a rewrite of its `no-comments` skill,
+and `skills/create-verify-skill` of its `create-verification-skill`. The
 `SAFE BECAUSE:` line of `skills/start-pm/references/review.md` takes its idea from `blast-radius`.
 
 ```

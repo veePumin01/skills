@@ -8,7 +8,7 @@ show its change wrong.
 
 | `TEST:` | Worth it for | The lane |
 |---|---|---|
-| `new` | money, access, stored data, a bug that came back | writes the failing test first, beside the change |
+| `new` | money, access, stored data, a bug that came back | writes the test beside the change, and sees it fail once for the right reason |
 | `run` | a refactor, shared code | runs the touched tests, then the fast suite; writes none |
 | `none` | docs, copy, styling, config, a spike, or what CI covers | runs none and says so |
 
@@ -28,8 +28,8 @@ running page, or one call to the endpoint, is usually enough.
 - While it edits: the one test that covers the edit, or the one that is red. A set that takes minutes runs
   once, after the last edit and the rebase; so does the whole fast suite of the side the ticket touched, its
   parts in parallel only when the machine has room.
-- One heavy run at a time, in the background, with a timeout. A run still alive at 20 minutes ends:
-  report it, and change something before running it again.
+- One heavy run at a time, in the background, with a timeout. A run still alive at 20 minutes, not counting
+  a wait in a `GATE:` queue, ends: report it, and change something before running it again.
 - Three reds in a row is a real red; one red that passes on retry is flaky, and reported.
 - A lane's worktree is a fresh checkout: a test that needs a gitignored fixture or `.env` says how to make
   it, and a red from a missing one is the setup's, not the code's.

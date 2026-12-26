@@ -253,6 +253,13 @@ def route_note():
                   "`note: route <steps taken; steps skipped> - <why>`")
 
 
+def steps_note(text):
+    """Warn when a build spec names no skill and gives no reason: a skipped method is a choice, so it shows."""
+    if a.job == "build" and not re.search(r"(?m)^STEPS:.*(?:\bSkill tool\b|\bnone - \S)", text):
+        print("WARN the spec names no skill: write `STEPS: Call the Skill tool: <skill>` (references/companions.md) "
+              "or `STEPS: none - <why>`")
+
+
 def ticket_note(text):
     """Warn when --issue names an issue the spec does not. Whether work has one at all is references/tracker.md's."""
     m = re.search(r"(?m)^TICKET:[ \t]*(.*)$", text)
@@ -536,7 +543,9 @@ if empty:
     sys.exit(f"dispatch: the spec file {spec} is empty; write the spec into it first")
 overlap()
 with open(spec, encoding="utf-8", errors="replace") as f:
-    ticket_note(f.read())
+    text = f.read()
+ticket_note(text)
+steps_note(text)
 route_note()
 if a.issue:
     claim()

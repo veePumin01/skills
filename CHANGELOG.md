@@ -2,8 +2,16 @@
 
 Newest first, one line per PR. Each version is a [release](https://github.com/veePumin01/skills/releases).
 
-## 1.9.3 - 2026-12-26
+## 1.10.0 - 2026-12-26
 
+- New skill `/create-verify-skill`: writes a repo's own guide to start the app, use it, keep evidence and stop it. In one trial an
+  agent that read only that guide was signed in within a minute.
+- From a look-back over a long hotfix session (6,288 requests, about 200k tokens read by each):
+  - A hotfix takes the same flow, shorter. A step only the operator can type is offered in the start question, and `dispatch.py`
+    warns when a build spec names no skill and gives no reason.
+  - One review and one fix round is the default; a second round is a choice with a reason. The spec may settle its states in `CASES:`.
+  - Independent reads go in one message, and the PM runs anything over about 10 seconds in the background.
+- The plan check also asks what the ticket does not need. Lanes never loosen a check to go green.
 - Optional `load.gate:` line in `~/.claude/start-pm.md`: lanes start their heavy commands with it, so several lanes do not
   run their test suites at the same moment. No line, no change.
 - Lanes: exit 130 or 143, or no exit code, means a check did not run, never that it passed; one dev server at most, stopped

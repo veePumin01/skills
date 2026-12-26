@@ -13,7 +13,7 @@ lines where a command can show it. Most tickets need none; the `BAR:` line cover
 - What an approval or a dry run showed still holds at the write, or the write refuses: change each shown value
   alone, deleted included.
 - A command printed for a person is pasted into their interactive shell (`zsh -f -i`, bash) against a throwaway
-  target. It holds no explanation, and a failed step never reaches the write (`c=$(...) && git push ...`).
+  target. It holds no explanation, and a failed step never reaches the write (`c=$(...) && git push ...`). Recovery steps work in the order they are printed.
 - A delete, move or write whose path comes from data checks the resolved path and its owner first.
 
 ## Data: a migration, a copy, a removal
