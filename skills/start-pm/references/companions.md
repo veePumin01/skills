@@ -17,6 +17,9 @@ took and skipped, so write it after reading the map.
 - **The map is not the whole shelf.** When it has no step for the work, or its step fits poorly, print every
   skill with its description and read the one that matches:
   `npx -y skills add mattpocock/skills --list`. It installs nothing.
+- **A skill whose body only calls other skills** (many interviews): call those yourself with the Skill tool.
+- **The repo set-up the map asks for**: when a chosen skill writes to the tracker and the repo has no
+  `docs/agents/issue-tracker.md`, ask the operator once whether to run that set-up.
 - **Named in the map or the list but not installed**: `npx -y skills add mattpocock/skills --skill <name> -g -y`.
 - **No map, or no skill fits**: pick by the descriptions of the installed skills, or do the step yourself
   and name the gap in the digest. A review is the exception: install a review skill first.
@@ -49,14 +52,19 @@ A skill's flow runs as written, the subagents it starts to read or judge include
 the builders it would start are your lanes, and the merge is yours. When another step does not fit, look for a
 skill that does. Changing the step is allowed and rarely right: write which step, and why, in a `note:` and in
 the spec. To save tokens or time is not enough on its own for a review. Questions it would ask the operator about facts, you
-look up. The six stops hold inside every skill.
+look up; the decisions it would ask about go in the start question. The six stops hold inside every skill.
+A skill a lane must use is named on its `STEPS:` line: a lane does not find it by itself for certain.
 
 ## Stack skills in a lane
 
 A stack skill (`companions.py --stack`, or one the repo names) holds knowledge about a library, not a step.
 
-- When the ticket's risk sits in one library, name its skill on a `STEPS:` line after the step's own skill:
-  two at most, picked by description. Otherwise name none: the lane sees the installed descriptions itself.
+- **The operator attached one** (`/<name>` in the request): read its description, and put it on the `STEPS:` of each
+  ticket it fits, after the step's own skill. When it fits none, say why in the start question.
+- **Attach your own without asking** when its knowledge would change what the lane writes: two at most a ticket,
+  the operator's not counted. The lane loads it whole, so a loose match costs more than it gives.
+- A router skill, one that picks among its family, counts as one: the lane loads only the members the ticket needs.
+- One that fits and is not installed is offered to the operator, never installed unasked.
 - The lane takes the knowledge only. Where the skill would spawn agents, install a tool, add a gate or
   interview someone, the lane skips that part.
 - A decision the repo made against a skill's advice goes in `RULES:`, so the lane does not reopen it.
@@ -82,11 +90,11 @@ always matches it. Read it fresh each session.
 
 ## Staying current
 
-On a `CHANGED` line of `scripts/skills_fresh.py` with no lane live, rerun it with `--update`; with one live, that
-waits. Read each changed skill before this wave uses it, the map first. A `NEW` skill is
-the operator's to install: offer it when this work needs it. `UNKNOWN` does not hold the wave: name it in the
-digest. A `GONE` skill still works but gets no updates: look for the same name elsewhere in the source
-repo, then a new one in its README and changelog, and offer the swap in the digest.
+Skills are updated only when the operator orders it; until then the installed version is the truth, and you do not
+announce newer ones. On that order, with no lane live: `scripts/skills_fresh.py` prints what changed, `--update`
+takes it. Read each changed skill before a wave uses it, the map first. A `NEW` skill is offered, not installed;
+`UNKNOWN` is named; for a `GONE` one, look for the same name elsewhere in the source repo, then for its successor
+in the README and changelog, and offer the swap.
 
 ## Once per machine
 
@@ -97,5 +105,9 @@ repo, then a new one in its README and changelog, and offer the swap in the dige
    `--stack` adds a short list for web projects on Nuxt and Go, with the MCP servers of Nuxt and Nuxt UI; offer it only when this machine builds on
    that stack. Where one of these skills and the repo's own rules disagree, the repo wins.
 2. A new plugin loads in the next session: ask the operator to restart Claude Code once.
-3. Ask the operator first, since this edits their user settings; then set `"attribution": {"commit": "", "pr": ""}` in the user settings, so no lane signs its commits.
-4. Write `setup: <date>` in `~/.claude/start-pm.md`.
+3. Offer **RTK**, which shortens the output of common commands for you and the lanes, and install it only on a yes:
+   `brew install rtk`, or `winget install rtk-ai.rtk` on Windows, then `rtk init -g --agent claude`. It renames a
+   command before the permission check, so a launch line with `--allowedTools 'Bash(git:*)'` also needs
+   `'Bash(rtk git:*)'`.
+4. Ask the operator first, since this edits their user settings; then set `"attribution": {"commit": "", "pr": ""}` in the user settings, so no lane signs its commits.
+5. Write `setup: <date>` in `~/.claude/start-pm.md`.

@@ -11,6 +11,9 @@ Start a review lane with `--job review`, or `--job review.risk` for an ask ticke
 pushed branch as `--base`, so its worktree holds the code under review. The review skill you chose
 (`references/companions.md`) owns the method, and runs as written, its subagents included, in a lane
 and in your own subagent alike. `references/proof.md` holds lines for some kinds of ticket.
+A ticket built with a stack skill is reviewed with it too, on a second `STEPS:` line, when the risk sits there.
+The reviewer must be able to open every source it judges against: give it a copy of one it cannot reach, or it
+reports `not checked`.
 
 ## The spec
 
@@ -92,6 +95,12 @@ fix what failed, and review it once only where a mistake loses data or leaks a s
 when that one closed, then rule.
 - A finding you reject is a `note:` with the reason; the next reviewer gets it under `EARLIER:`.
 - Only the operator dismisses a CRITICAL finding on money, access or personal data.
+
+## Causes
+
+`fixes=2(edge,fix-made)` on the ticket's line says why each round was needed: `edge` (a missed caller, state or
+input), `fix-made`, `docs`, `test`, `spec` (your own spec, example or ruling caused it, also when a fix carried it
+in). Add `cut=1` when you cut, and `escaped=<n>` for faults found after the merge, in `done.md` too.
 
 Done when no CRITICAL or REQUIRED finding and no QUESTION is open, and an `UNPROVEN` got its proof or a `note:`
 that accepts the gap, which the digest repeats (on an ask ticket the operator accepts it); or the loop stopped by cause (SKILL.md § 4).

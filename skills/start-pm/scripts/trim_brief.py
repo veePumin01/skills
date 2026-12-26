@@ -5,13 +5,13 @@ Without a path it trims this session's brief. Nothing is deleted: done.md keeps 
   always   a `ticket:` line whose state is merged, done, closed or dropped (or, with no `state=`, that says
            merged), unless it still says it waits, or says done and names a PR but never says merged; and a `note:` that names such a ticket and no live one
   always   a `note: overlap` that dispatch.py wrote, once no live ticket line names either lane
-  --wave   after the digest: the `agreed:` and `note:` lines too, `note: route` included, since the next wave picks its own;
-           a note that names a ticket or lane still in the brief stays
+  --wave   after the digest: the `agreed:`, `note:` and `ok:` lines too, `note: route` included, since the next wave picks its
+           own; one that names a ticket or lane still in the brief stays, and so does `ok: away`
   --handed-on  the `open:` lines too, once the next session's brief or a handoff carries them
 A line `WARN cause` names a landed ticket with more fix rounds than causes in `fixes=<n>(<causes>)`.
 A line `WARN size` names what is past its ceiling: the brief, the session's folder or its scratchpad. It stops
 nothing: clear what is spent, or say why it stays.
-Every other key stays as written: `ok:` is the approval record, and `open:`, `rules:` and `kept:` still bind.
+Every other key stays as written: `open:`, `rules:` and `kept:` still bind.
 """
 import argparse, glob, os, re, sys
 
@@ -54,8 +54,9 @@ def split(text, wave, handed_on=False):
     gone = mentions([n for i in sorted(over) for n in names(lines[i])[:1]])
     over |= {i for i, l in enumerate(lines) if l.startswith("note:") and not (named and named.search(l))
              and (wave or (gone and gone.search(l)))}
-    if wave:  # not before: the digest answers every A line, those of landed tickets included
-        over |= {i for i, l in enumerate(lines) if l.startswith("agreed:") and not (named and named.search(l))}
+    if wave:  # not before: the digest answers every A line, and an approval binds until its wave is over
+        over |= {i for i, l in enumerate(lines) if l.startswith(("agreed:", "ok:")) and not l.startswith("ok: away")
+                 and not (named and named.search(l))}
     # by substring: the note has the worktree's name, the ticket line often a shorter one
     over |= {i for i, l in enumerate(lines) if l.startswith("note: overlap ") and not any(n in l for n in live if len(n) > 1)}
     if handed_on:

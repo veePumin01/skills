@@ -5,8 +5,8 @@ stay few and scratch clears itself.
 
 | File | Home | What clears it |
 |---|---|---|
-| the brief, `done.md`, a waiting spec, an undo list the brief names | the session's folder | `sweep_husks.py --delete-pm-state`, once the work is settled and idle for 7 days, or after 30 idle days; never while an `open:` line names a file in it |
-| a handoff the operator asks for | `~/.claude/handoffs/<YYYY-MM-DD>-<repo>-<topic>.md`, with what it needs in a folder of that name | the PM that takes it over |
+| the brief, `done.md`, a waiting spec, an undo list the brief names | the session's folder | `sweep_husks.py --delete-pm-state`, once the work is settled and idle for 7 days, or after 30 idle days; never while an `open:` line names a file in it. Its `open:` lines move to `open.md` first |
+| a handoff the operator asks for | the system's temp folder, as the handoff skill does; the brief stays the durable copy | the PM that takes it over, or the system |
 | shots, logs, clones, drafts, probe scripts | your scratchpad | the same sweep, after 3 untouched days, on every system |
 | a lane's logs and report | its `{{SCRATCH}}` folder | `lane_close.py`, with the worktree |
 | what a lane's tests and builds drop | the system's temp folder, as the system sets it | the test itself; do not count on the system |
@@ -18,12 +18,12 @@ stay few and scratch clears itself.
   brief still over it is a reason to offer the operator a fresh session.
 - **`CHECK temp`** names a test or script of the repo that makes temp folders and leaves them. Clearing the
   folders treats the symptom: propose a ticket that makes that file remove what it creates, pass or fail.
-- **`LEFT stray`** names a file beside `sessions/`, or a handoff idle for 30 days. The operator decides.
+- **`LEFT stray`** names a file beside `sessions/`. The operator decides.
 
 ## Writing a handoff
 
 The reader has none of this conversation, so every item carries its path, issue, PR or command. In English,
-at the home named above, with a copy of what the next session needs from your scratchpad:
+at the home named above, with what the next session needs from your scratchpad copied beside the brief:
 
 - **Goal and state**: repo, branch, commit, what works now
 - **Done**: one line each, so it is not redone

@@ -7,9 +7,8 @@ template), then the team's own SOP where it has one. Read what exists before you
 ## How much tracking a job gets
 
 Issues are optional, and you pick by scope. Work planned, built and merged in this session needs none,
-however many tickets it has: each PR body says what and why, and is the work's record. The map's spec and
-ticket steps are what open issues, so run both or skip both. Open issues when the work needs to outlive
-the session:
+however many tickets it has: each PR body says what and why, and is the work's record. Open issues when the work
+needs to outlive the session:
 
 | When | Tracker |
 |---|---|
@@ -25,8 +24,8 @@ open them before you dispatch.
 
 ## Labels
 
-Every issue carries one status and one type, at most one priority, and the risk label on an ask ticket.
-Keep them true as the work moves:
+Few, and true. An issue carries one status, a type when the repo has types, `priority/urgent` only when it
+must jump the queue, and the risk label on an ask ticket:
 
 | When | Label |
 |---|---|
@@ -38,15 +37,8 @@ Planned and complete need no label of their own: a planned ticket is `ready-for-
 is a closed issue, closed when its PR merges into the default branch (`qa` in most repos). Reaching
 production is the release PR's record, not the issue's. Add no label that repeats a state GitHub shows.
 
-Add what a lane's report or a review shows, and take each off when its cause is gone:
-
-| When | Issue label |
-|---|---|
-| it worked before, and a change broke it | `regression` |
-| a test is red, on the base or in a lane, and its cause is not fixed yet | `test-failing` |
-| a shortcut left on purpose, or debt found outside the ticket | `tech-debt`, on its own issue |
-| it waits on another issue, or on someone outside the team | `blocked`, with a line naming which |
-| the operator parks it | `hold` |
+An issue that waits on another one uses GitHub's own blocked-by link, not a label; one the operator parks gets
+`hold`. Debt or a fault found outside the ticket is its own issue, or nothing.
 
 Closing an issue removes its status labels: a merge with `Closes` leaves them, so `lane_close.py` drops them
 from its lane's closed issue and `leftovers.py --all` counts the rest. An issue closed without the work gets one label and a

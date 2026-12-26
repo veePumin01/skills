@@ -26,7 +26,10 @@ Modes (all read-only unless a --delete flag is given):
                                       files that are no note move to the temp store; PM scratch untouched
                                       for 3 days; plus the old kit's trash/, retire/ and
                                       settings.json.bak-<YYYYMMDD>T<HHMMSS>-<micro> backups beside every
-                                      settings.json it read
+                                      settings.json it read; and headless trial sessions whose temp folder is gone
+  sweep_husks.py --delete-merged-branches
+                                      in each repo a brief names: a local branch gone at origin whose tip is a merged PR's
+                                      head; prints its sha, and KEPT with the reason for the rest
 
 Every delete is a hard delete (owner decision 2026-12-12): what it removes is gone for good.
 
@@ -435,8 +438,8 @@ def transcript_age(home, sid, now):
 def pm_state(home, days=7, now=None, quiet=False):
     """PM state start-pm leaves behind (a brief, reports, artifacts): a session dir once nothing in it
     changed for `days` and every lane of its Orca run has ended. The current session's dir always stays,
-    and so does one whose brief names a `kept: <worktree> <reason>` that is still on disk, or holds an
-    `open:` line and has been idle under 30 days, or one that names a file in the dir. When Orca forgot the run, a brief with no unsettled ticket
+    and so does one whose brief names a `kept: <worktree> <reason>` that is still on disk, or an `open:` line
+    that names a file in the dir. When Orca forgot the run, a brief with no unsettled ticket
     goes at `days` too, and any other at 30."""
     now = now or time.time()
     root = os.path.join(home, ".local/state")
@@ -461,15 +464,10 @@ def pm_state(home, days=7, now=None, quiet=False):
             if not quiet:
                 print(f"SKIP {d} (its lane {trees[0]} is still on disk)")
             continue
-        # an `open:` line may be a pending production merge or a key rotation; `continue <brief>` needs it
-        if re.search(r"(?m)^open:", read_brief(d)) and idle < 30:
-            if not quiet:
-                print(f"SKIP {d} (open: lines; swept after 30 idle days)")
-            continue
         held = trim_brief.named("\n".join(re.findall(r"(?m)^open:.*", read_brief(d))), d)
         if held:  # open.md would carry the line and lose the file it points at
             if not quiet:
-                print(f"SKIP {d} (an open: line needs {', '.join(sorted(held))}; settle it, or move the file to a handoff)")
+                print(f"SKIP {d} (an open: line needs {', '.join(sorted(held))}; settle it, or move the file)")
             continue
         # a session dir is settled when Orca's worker-list says every lane of its run has ended
         run, live = open_workers(d)
@@ -827,6 +825,48 @@ def shed_extras(home, temp_store, days, now=None):
     return moved
 
 
+def clear_trials(home, temp_store, now=None):
+    """Delete headless sessions idle for a day whose throwaway folder is gone, with their side stores."""
+    now, ids = now or time.time(), []
+    for s in sessions(home, os.environ.get("CLAUDE_CODE_SESSION_ID")):
+        cwd = read_session(s["path"])[0]
+        if (s["kind"] in ("eval", "husk") and cwd and not os.path.exists(cwd)
+                and now - os.path.getmtime(s["path"]) > 86400 and usage_safe(home, s["path"])):
+            for p in (s["path"], s["path"][:-6], os.path.join(temp_store, s["slug"], s["id"])):
+                Deleted(quiet=True).put(p)
+            ids.append(s["id"])
+    for p in side_leftovers(home, ids, temp_store) if ids else ():
+        if any(i in os.path.basename(p) for i in ids):
+            Deleted(quiet=True).put(p)
+    if ids:
+        print(f"trial sessions deleted: {len(ids)}")
+
+
+def cmd_delete_merged_branches(home):
+    """A squash merge leaves the local branch behind; only a merged PR whose head is the branch's own tip proves it spent."""
+    repos = set()
+    for d in glob.glob(os.path.join(home, ".local/state/start-pm/sessions/*/")):
+        repos |= {os.path.realpath(r) for r in re.findall(r"(?m)^repo:\s*(.+?)\s*$", read_brief(d)) if os.path.isdir(r)}
+    say = lambda *c, cwd: subprocess.run(c, cwd=cwd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)  # noqa: E731
+    gone = kept = 0
+    for repo in sorted(repos):
+        refs = say("git", "for-each-ref", "refs/heads", "--format=%(refname:short)|%(objectname)|%(upstream:track)|%(worktreepath)", cwd=repo)
+        for name, sha, track, tree in (l.split("|", 3) for l in refs.stdout.splitlines()):
+            if track != "[gone]" or tree:
+                continue
+            try:
+                heads = say("gh", "pr", "list", "--state", "merged", "--head", name, "--json", "headRefOid", "--jq", ".[].headRefOid", cwd=repo)
+                why = "" if sha in heads.stdout.split() else "no merged PR has its tip as head" if not heads.returncode else "gh did not answer"
+            except (OSError, subprocess.TimeoutExpired):
+                why = "gh did not answer"
+            if not why and say("git", "branch", "-D", name, cwd=repo).returncode:
+                why = "git refused"
+            gone, kept = gone + (not why), kept + bool(why)
+            print(f"KEPT branch {repo} {name} ({why})" if why else f"DELETED branch {repo} {name} {sha}")
+    print(f"branches deleted={gone} kept={kept}")
+    return 0
+
+
 def cmd_delete_pm_state(home, temp_store, days):
     clear_scratch(home, temp_store)  # first: a session's folder is what says the scratchpad is a PM's
     found = pm_state(home, 7 if days is None else days)
@@ -835,6 +875,7 @@ def cmd_delete_pm_state(home, temp_store, days):
         carry_open(home, d)
         gone.put(d)
     shed_extras(home, temp_store, 7 if days is None else days)
+    clear_trials(home, temp_store)
     # state the old kit left: trash and retire folders, and its settings.json.bak-<YYYYMMDD>T<HHMMSS>-<micro> copies
     legacy = [os.path.join(home, ".local/state/start-pm", n) for n in ("trash", "retire")]
     for s in settings_paths(home):
@@ -951,6 +992,7 @@ def main():
     ap.add_argument("--verify-ids")
     ap.add_argument("--delete-claude-json", action="store_true")
     ap.add_argument("--delete-pm-state", action="store_true")
+    ap.add_argument("--delete-merged-branches", action="store_true")
     ap.add_argument("--days", type=int, help="with --delete-pm-state: idle days before a session dir is settled (default 7)")
     a = ap.parse_args()
     home = a.home
@@ -962,6 +1004,8 @@ def main():
         return cmd_verify_ids(home, a.temp_store, [i for i in a.verify_ids.split(",") if i])
     if a.delete_pm_state:
         return cmd_delete_pm_state(home, a.temp_store, a.days)
+    if a.delete_merged_branches:
+        return cmd_delete_merged_branches(home)
     if a.delete_claude_json:
         return cmd_delete_claude_json(home, roots, a.match)
     if a.delete_sessions:

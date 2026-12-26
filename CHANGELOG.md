@@ -2,6 +2,22 @@
 
 Newest first, one line per PR. Each version is a [release](https://github.com/veePumin01/skills/releases).
 
+## 1.12.0 - 2026-12-27
+
+- **Fewer fixed rules.** Four things stay fixed: the six stops, the start question, evidence that the work works, and saying what was not
+  checked. The rest are goals with their reasons, and the PM picks the way. When a rule here is old, the PM follows the source and proposes a PR.
+- **Tests are the PM's choice**, none included: a small suite and fast shipping are the goal. A lane no longer runs the whole fast suite unasked.
+- **Skills for lanes.** A skill you attach to your request goes to the lanes it fits, and the PM attaches its own without asking, two at most
+  a ticket. The start question shows each skill and who attached it, how many lanes run and which reviews.
+- Companion skills are updated only when you say so; the PM no longer checks them at the start of a session.
+- The brief has `goal:` and `next:`; an `open:` line ends with who it waits on; a spent `ok:` line leaves at the wave's end.
+- Lanes write, subagents read and judge. After a crash, the PM takes new terminal handles before it writes to a lane.
+- Fewer issue labels: `regression`, `test-failing`, `tech-debt` and `blocked` are gone. A handoff goes to the system's temp folder.
+- RTK, which shortens command output, is an optional companion; the PM asks before it installs it.
+- Clean-up: `sweep_husks.py --delete-merged-branches` removes local branches whose merged PR holds their tip, and `--delete-pm-state` removes headless
+  trial sessions whose folder is gone and carries `open:` lines after 7 idle days. `leftovers.py --all` names only sessions with something left.
+- Fixed: `lane_close.py` keeps a commit pushed after the merge when origin's branch is gone; before, it was deleted with the lane.
+
 ## 1.11.0 - 2026-12-26
 
 - **What you agreed on is what gets checked.** The PM lists each result as `A1`, `A2`, taken from the source itself, and shows the list

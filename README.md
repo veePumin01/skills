@@ -49,6 +49,7 @@ python "$HOME\.claude\skills\start-pm\scripts\companions.py"
 | [stablyai/orca](https://github.com/stablyai/orca) | `orchestration` และ `orca-cli` สำหรับสั่งงาน lane |
 | [caveman](https://github.com/JuliusBrussee/caveman) | plugin ให้ agent ตอบสั้น |
 | [ponytail](https://github.com/DietrichGebert/ponytail) | plugin ให้ agent แก้โค้ดเท่าที่จำเป็น |
+| [RTK](https://github.com/rtk-ai/rtk) (ไม่บังคับ) | ย่อผลลัพธ์ของคำสั่งให้สั้นลง PM ถามก่อนลงให้ |
 
 ### Skill ตาม stack (ไม่บังคับ)
 
