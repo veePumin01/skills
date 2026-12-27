@@ -5,8 +5,11 @@ Newest first, one line per PR. Each version is a [release](https://github.com/ve
 ## Unreleased
 
 - **The review skill is no longer skipped by accident.** In one wave, five reviews ran on prompts the PM wrote by hand: no reviewer was told to use
-  the review skill, so nobody checked the code against the repo's standards. The PM now briefs every reviewer with `review_spec.py`, which
-  always names a skill. The default is the review skill of Matt's flow; the PM may pick another and writes down why.
+  the review skill, so nobody checked the code against the repo's standards. The PM now briefs reviewers with `review_spec.py`, which
+  always names a skill. The default is the review skill of Matt's flow.
+- **The PM decides in every workflow, and no loop runs on.** It may take, change, skip or stop any step of any skill and writes down why; the six
+  stops, the start question and the evidence stay fixed. A plan, review, check, CI run or skill loop that made no progress twice ends there, and
+  the PM decides. Before, only fix rounds had such an end: 19 of 197 tickets went to three rounds or more.
 
 ## 1.16.0 - 2026-12-27
 
