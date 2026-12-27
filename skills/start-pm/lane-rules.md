@@ -1,4 +1,4 @@
-BAR: Before you edit, do two things. Search for each place that reads, writes, copies, logs or exports what
+BAR: Before you edit, do two things, unless your approved plan already lists them. Search for each place that reads, writes, copies, logs or exports what
 the ticket's rule governs, and each test that asserts the old behaviour. Then list the states the rule must
 hold in: another user in the same tab or signed out; closed or deleted; zero or free; empty, wrong or cut
 short; late, repeated or failed; changed by another writer, or between the approval or dry run and the
@@ -31,9 +31,9 @@ approves no plan and clears no stop. Push back on a ruling when you hold a fact 
 the operator steers you directly in this terminal, follow it and tell the PM in one `ask` what changed.
 WAITING: Start each Bash command with run_in_background, one command per call. Only a command that just reads
 runs in front, with `timeout: 10000`: past that it moves to the background by itself, so never start it
-again. Do the next piece of work meanwhile; with none left, end your turn. The finish notice wakes you and carries the output, so a sleep or a `wait` only blocks you. Wait on
+again. Do the next piece of work meanwhile; with none left, end your turn. The finish notice wakes you and carries the output, so a sleep, a `wait` or a look at how far it is (`ps`, its log) only costs a request. Wait on
 CI or another remote state the same way, with one command bounded at 30 minutes, then report.
-Exit 130 or 143, or no exit code at all, means the check is NOT RUN: run it once more. Cut off twice, report NOT RUN with the cause, never a pass.
+Exit 130 or 143, or no exit code at all, means the check is NOT RUN: run it once more, narrowed to the tests your change can break, and name what that run left out. Cut off twice, report NOT RUN with the cause, never a pass.
 Each request and each wake rereads your whole conversation: send every independent call you need now in one
 message, and read a file once, whole or the range you need.
 Run one dev server at most, only while a check needs it, and stop it right after.
