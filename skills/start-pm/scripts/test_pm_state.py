@@ -4,7 +4,7 @@
 2026-11-19 15:34: a sweep with a short --days moved three live PM sessions' state files to the trash.
 A session dir now stays while it changed within a day, or while its transcript changed within 24 hours.
 """
-import contextlib, io, os, pathlib, subprocess, sys, tempfile, time
+import contextlib, re, io, os, pathlib, subprocess, sys, tempfile, time
 
 for _k in ("XDG_CONFIG_HOME", "APPDATA"):  # app_support() reads them before the fixture's home
     os.environ.pop(_k, None)
@@ -262,5 +262,22 @@ with tempfile.TemporaryDirectory() as home:
           and os.path.exists(prof_settings), r.stdout + r.stderr)
     check("a profile's old backup goes, and deleted= counts every legacy path",
           not os.path.exists(prof_legacy) and "deleted=4 " in r.stdout, r.stdout + r.stderr)
+
+with tempfile.TemporaryDirectory() as home:
+    # --finish: the three deletes, then what leftovers.py --all still finds, all under --home
+    state = os.path.join(home, ".local/state/start-pm")
+    os.makedirs(os.path.join(state, "trash"))
+    os.makedirs(os.path.join(state, "sessions"))
+    open(os.path.join(state, "stray.txt"), "w").write("x")
+    gone = os.path.join(home, "orca/workspaces/shop/lane-gone")
+    cfg = os.path.join(home, ".claude.json")
+    open(cfg, "w").write('{"projects": {%s: {}}}' % sweep_husks.json.dumps(gone))
+    env = {k: v for k, v in os.environ.items() if k != "CLAUDE_CONFIG_DIR"}
+    env.update(ORCA_CLI_COMMAND="/usr/bin/false", CLAUDE_CODE_SESSION_ID="")
+    r = subprocess.run([sys.executable, str(HERE / "sweep_husks.py"), "--home", home, "--temp-store",
+                        os.path.join(home, "tmp"), "--finish"], capture_output=True, text=True, env=env)
+    check("--finish clears the old state and the gone lane's config entry, then lists what is left",
+          not os.path.exists(os.path.join(state, "trash")) and "lane-gone" not in open(cfg).read()
+          and "stray.txt" in r.stdout and re.search(r"(?m)^left=1 ", r.stdout) and r.returncode == 1, r.stdout + r.stderr)
 
 sys.exit(1 if fails else 0)

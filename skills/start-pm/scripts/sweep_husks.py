@@ -30,6 +30,8 @@ Modes (all read-only unless a --delete flag is given):
   sweep_husks.py --delete-merged-branches
                                       in each repo a brief names: a local branch gone at origin whose tip is a merged PR's
                                       head; prints its sha, and KEPT with the reason for the rest
+  sweep_husks.py --finish             the end of a session, in one call: --delete-merged-branches, --delete-pm-state,
+                                      --delete-claude-json, then what `leftovers.py --all` still finds
 
 Every delete is a hard delete (owner decision 2026-12-12): what it removes is gone for good.
 
@@ -1012,11 +1014,19 @@ def main():
     ap.add_argument("--delete-claude-json", action="store_true")
     ap.add_argument("--delete-pm-state", action="store_true")
     ap.add_argument("--delete-merged-branches", action="store_true")
+    ap.add_argument("--finish", action="store_true", help="the last three deletes, then leftovers.py --all")
     ap.add_argument("--days", type=int, help="with --delete-pm-state: idle days before a session dir is settled (default 7)")
     a = ap.parse_args()
     home = a.home
     repos = tuple(a.repos or ())  # no built-in list: --repo names a checkout, Orca's own list names the live ones
     roots = tuple(a.workspace_roots) if a.workspace_roots else (os.path.join(home, "orca/workspaces"),)
+    if a.finish:
+        codes = [cmd_delete_merged_branches(home), cmd_delete_pm_state(home, a.temp_store, a.days),
+                 cmd_delete_claude_json(home, roots, None)]
+        sys.stdout.flush()  # the child writes to the same stream
+        codes.append(subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "leftovers.py"),
+                                     "--all", "--temp-store", a.temp_store], env={**os.environ, "START_PM_HOME": home}).returncode)
+        return max(c or 0 for c in codes)
     if a.delete_side_stores:
         return cmd_delete_side_stores(home, a.temp_store, [i for i in (a.ids or "").split(",") if i])
     if a.verify_ids:

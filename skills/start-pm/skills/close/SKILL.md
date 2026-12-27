@@ -24,12 +24,13 @@ to another session, or to nobody you can name, stays as found and is listed. Pat
    - Is a look back worth it? It needs the lanes' transcripts, which the clean-up deletes: offer it once, after a
      wave that went slowly or in rounds (`../../scripts/look_back.py`).
 5. **Clean up**, looking at each target first:
-   - lanes: `../../scripts/lane_close.py --run <run> --worktree <path>`; after a wave, the digest and clean-up
+   - lanes: `../../scripts/lane_close.py --run <run> --worktree <path>`; after a wave, the digest
      of `../../SKILL.md` § 6
    - your background commands, schedules, servers and containers
    - the browser tabs you opened
    - worktrees and branches that are clean **and** merged
-   - junk files, then what is in your scratchpad. The session's transcript stays.
+   - junk files, then what is in your scratchpad. The session's transcript stays
+   - last, `../../scripts/sweep_husks.py --finish`, unless it ran after the last wave; the operator decides on what it lists
 6. **Check again** from live state: `../../scripts/closing.py` when there is a brief, `git status` and
    `git worktree list` in each repo you touched, the processes and tabs you closed.
 7. **Report** in the operator's language, headings included, in the shape below. The rules under the shape in

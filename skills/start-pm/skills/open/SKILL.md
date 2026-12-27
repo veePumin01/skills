@@ -17,7 +17,7 @@ summary can say merged while the PR is open.
    - every question you asked that they have not answered
    - in each repo you touched: uncommitted files, unpushed commits, stashes, worktrees, open PRs and their CI
    - your own subagents, background commands, schedules, servers, containers and browser tabs
-   - test records, temporary access and cloud resources that you or a lane's `CLEAN:` line named
+   - test records, temporary access and cloud resources that you or a lane's `LEFT:` line named
    - a secret seen in a chat, log or file, still to rotate
    - this repo's lines in `~/.local/state/start-pm/open.md`, left by swept sessions
    - work promised for later, with a date or a trigger: it needs an issue, because no session will remember

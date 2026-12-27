@@ -25,7 +25,7 @@ Read-only. Each line names the leftover, its size and the command or step that c
                    lane on another machine; not counted, ask its PM
   CHECK temp       temp folders by the dozen that a file of the session's repo makes and leaves; not counted
 The last line is `left=<n> kept=<n> disk_free=<n>GB`. Exit 1 while anything is left, 2 when Orca could not say.
-It does not see containers, volumes, test records or files a lane made elsewhere: the lane's CLEAN line does.
+It does not see containers, volumes, test records or files a lane made elsewhere: the lane's LEFT line does.
 """
 import argparse, collections, contextlib, glob, io, json, os, re, shutil, subprocess, sys, tempfile, time
 

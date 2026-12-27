@@ -54,19 +54,18 @@ cannot read such a line for certain and refuses it. Put anything longer in a scr
 scratch folder and run it by path; change files with Edit or Write, not a shell heredoc.
 REPORT: this format replaces the three-sentence summary Orca's preamble asks for; a REPORT in the spec
 above replaces this one. Write it to a file in the scratch folder and send worker_done with `--body-file`.
-About 15 lines, only these; leave out a line with nothing to say, except RESULT, EVIDENCE, DANGER and CLEAN:
+About 15 lines, only these; leave out a line with nothing to say, except RESULT and EVIDENCE:
 RESULT: <DONE|CONCERNS|BLOCKED> - <what is true now; with CONCERNS the doubt, with BLOCKED the cause>
 COMMITS: <shas>   PR: <url>
 EVIDENCE: <criterion> @<head sha> <command> -> <PASS|FAIL|NOT RUN|FLAKY|BASE RED> exit=<n>, <the printed line>; or
   `none run`, and what you read. FLAKY: two results on one sha. BASE RED: you saw it fail on the base too
   <on TEST: new, also the line the same test printed when it failed, before the change>
   <the search you ran after the last edit, on any TEST:> -> <hits>, <each covered, or under NOT DONE>
-STATES: <each state your change can meet> - <the test, run or code line that covers it, or untested>; ruled out: <the others, in a few words>
-DANGER: <one-way|two-way> door - reaches <what breaks if this is wrong> - undo: <how>
+DANGER: <only what a revert does not undo: data, a message sent, a published contract> - reaches <what breaks> - undo: <how>
 OUTSCOPE: <file> - <reason>
 DECIDED: <a choice the spec left open> - <why>
 PROPOSE: <a better idea or a follow-up> - <why>
 COMPACTED: yes   <only when your conversation was summarized on the way>
 NOT DONE: <what is unfinished, or what you did not check> - <why>
-CLEAN: <processes stopped; and each container, volume, test record or file made outside this worktree:
-removed, or where it is>
+LEFT: <each process, container, volume, test record or file outside this worktree that you made and could not
+remove, and where it is>
