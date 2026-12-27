@@ -2,7 +2,7 @@
 
 Newest first, one line per PR. Each version is a [release](https://github.com/veePumin01/skills/releases).
 
-## Unreleased
+## 1.16.0 - 2026-12-27
 
 - **Less repeated work for the PM and the lanes.** Counted in 20 PM sessions of two weeks. One call of `messages.py` now shows all the mail; before, the
   PM had to call it until it said `none` (about 1,100 calls). The command that starts a lane stands in the skill itself, since a quarter of all
