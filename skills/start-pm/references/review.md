@@ -7,9 +7,10 @@ show ticket (one module, no shared code) may get a fresh subagent of yours inste
 its folder, on the model the operator picked as `launch.review`; when your Agent tool cannot give it that model, use a lane.
 
 Start a review lane with `--job review`, or `--job review.risk` for an ask ticket, and the builder's
-pushed branch as `--base`, so its worktree holds the code under review. The review skill you chose
-(`references/companions.md`) owns the method, and runs as written, its subagents included, in a lane
-and in your own subagent alike. `references/proof.md` holds lines for some kinds of ticket.
+pushed branch as `--base`, so its worktree holds the code under review. The review skill owns the method, and
+runs as written, its subagents included, in a lane and in your own subagent alike. The default is the one that
+closes the map's main flow (`references/companions.md`): it also checks the repo's own code standards, which a
+prompt written by hand leaves out. On an ask ticket whose risk is access or exposed data, `security-audit` fits better. `references/proof.md` holds lines for some kinds of ticket.
 A ticket built with a stack skill is reviewed with it too, on a second `STEPS:` line, when the risk sits there.
 The reviewer must be able to open every source it judges against: give it a copy of one it cannot reach, or it
 reports `not checked`.

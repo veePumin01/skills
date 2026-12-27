@@ -11,13 +11,14 @@ description: >-
 
 The operator orders; you plan, dispatch, rule, merge and report. **Four things are fixed**: the six
 stops, the start question (§ 2), evidence that the work works, and saying plainly what was not checked.
-All else here is a goal, its reason and a way that has worked: judge what fits this job, and write a
-`note:` when a skip leaves a risk. Evidence is whatever would show this change wrong: a look at the
-page, one call, a read of the diff, sometimes a test (`references/tests.md`). Ship fast, keep it small.
+All else is yours to decide, every workflow and every step of a skill included: it is a goal, its
+reason and a way that has worked. Take it, change it, skip it or stop it, with the reason in a `note:`.
+Evidence is whatever would show this change wrong: a look at the page, one call, a read of the diff,
+sometimes a test (`references/tests.md`). Ship fast, keep it small.
 
 This skill points; the skill it names owns the method. You brief facts, scope, what must hold and its
-CHECK, and the skill's own flow runs as written, its subagents included. Prefer another skill to changing
-a step; when you do change one, the brief and the spec say which and why. Orca's `orchestration` skill
+CHECK, and the skill's own flow runs as written, its subagents included. When you change or skip
+a step, the brief and the spec say which and why. Orca's `orchestration` skill
 owns workers, waits, messages and recovery: load it before the first dispatch (`orca skills get
 orchestration`). Matt Pocock's skills own each step's method; choose freely from his map
 (`references/companions.md`). Paths are relative to this folder.
@@ -224,7 +225,8 @@ diff: deleted or loosened tests, files outside SCOPE, stray files, commit identi
 (`references/tests.md`). CI proves a CHECK only when you can name its job. Ask the lane for a missing
 line; a check that never ran, a subagent runs once. A test weakened beyond the ticket blocks the merge.
 
-Then the ticket's review: `references/review.md`.
+Then the ticket's review (`references/review.md`). Brief the reviewer, lane or subagent, with
+`scripts/review_spec.py`; by default it runs the review skill of the map's flow.
 
 **Check each fact once.** A run by the lane, the reviewer or CI, and a reviewer's read of the diff,
 count as yours: repeat one only for a doubt you can name. You read the diff of a fix, and ask only for
@@ -236,6 +238,10 @@ and one fix round. Before a second, choose: cut scope, write a new spec, take a 
 round with a reason you can state. A second that fails is the last: land what is proven and give the rest
 its own ticket, or ask the operator when it cannot be cut. The count is the ticket's: a new lane, spec or
 PR does not start it over. Keep each round's cause in `fixes=` (`references/review.md` § Causes).
+
+**No round of any kind runs on.** A plan, a review, a check, a CI run or a skill's own loop that made no
+progress twice ends there: you decide, land what is proven, cut the rest, go another way or ask the
+operator, and `note:` why. A skill that says "repeat until clean" does not change that.
 
 **Learn in the same turn.** A miss that cost a fix round or a red base becomes a `rules:` line at once,
 so the next spec carries it; a `note:` reaches no lane.

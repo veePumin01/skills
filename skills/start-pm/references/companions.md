@@ -49,9 +49,9 @@ down once in the repo, and a lane then names that skill on its `STEPS:` line.
 ## Fitting one into a wave
 
 A skill's flow runs as written, the subagents it starts to read or judge included. Two parts stay with the wave:
-the builders it would start are your lanes, and the merge is yours. When another step does not fit, look for a
-skill that does. Changing the step is allowed and rarely right: write which step, and why, in a `note:` and in
-the spec. To save tokens or time is not enough on its own for a review. Questions it would ask the operator about facts, you
+the builders it would start are your lanes, and the merge is yours. When another step does not fit, take a
+skill that does, or change or skip the step: write which, and why, in a `note:` and in the spec. For a review,
+saving tokens is no reason on its own; a loop that stopped making progress is. Questions it would ask the operator about facts, you
 look up; the decisions it would ask about go in the start question. The six stops hold inside every skill.
 A skill a lane must use is named on its `STEPS:` line: a lane does not find it by itself for certain.
 
