@@ -2,6 +2,12 @@
 
 Newest first, one line per PR. Each version is a [release](https://github.com/veePumin01/skills/releases).
 
+## Unreleased
+
+- **The review skill is no longer skipped by accident.** In one wave, five reviews ran on prompts the PM wrote by hand: no reviewer was told to use
+  the review skill, so nobody checked the code against the repo's standards. The PM now briefs every reviewer with `review_spec.py`, which
+  always names a skill. The default is the review skill of Matt's flow; the PM may pick another and writes down why.
+
 ## 1.16.0 - 2026-12-27
 
 - **Less repeated work for the PM and the lanes.** Counted in 20 PM sessions of two weeks. One call of `messages.py` now shows all the mail; before, the

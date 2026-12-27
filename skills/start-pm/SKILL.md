@@ -224,7 +224,9 @@ diff: deleted or loosened tests, files outside SCOPE, stray files, commit identi
 (`references/tests.md`). CI proves a CHECK only when you can name its job. Ask the lane for a missing
 line; a check that never ran, a subagent runs once. A test weakened beyond the ticket blocks the merge.
 
-Then the ticket's review: `references/review.md`.
+Then the ticket's review (`references/review.md`). A reviewer, lane or subagent, always gets its brief
+from `scripts/review_spec.py`, never a prompt of your own, and runs the review skill of the map's flow;
+for another skill, or none, write a `note:` with the reason.
 
 **Check each fact once.** A run by the lane, the reviewer or CI, and a reviewer's read of the diff,
 count as yours: repeat one only for a doubt you can name. You read the diff of a fix, and ask only for
