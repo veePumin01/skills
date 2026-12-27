@@ -2,7 +2,7 @@
 
 Newest first, one line per PR. Each version is a [release](https://github.com/veePumin01/skills/releases).
 
-## Unreleased
+## 1.17.0 - 2026-12-27
 
 - **The review skill is no longer skipped by accident.** In one wave, five reviews ran on prompts the PM wrote by hand: no reviewer was told to use
   the review skill, so nobody checked the code against the repo's standards. The PM now briefs reviewers with `review_spec.py`, which
