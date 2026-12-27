@@ -2,7 +2,7 @@
 
 Newest first, one line per PR. Each version is a [release](https://github.com/veePumin01/skills/releases).
 
-## Unreleased
+## 1.15.0 - 2026-12-27
 
 - **A fix is no longer reviewed twice.** It closes on the lane's evidence and the PM's read of the fix diff. Only a real risk (money, access, stored
   data, or a CRITICAL finding on such a ticket) gets one re-review, and a fault that one finds is cut, not reviewed again. Trial: in 199 tickets,
