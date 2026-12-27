@@ -94,8 +94,8 @@ too. Everything else is your call, closing your own merged lanes included.
 - **Note or scratch**: what a restart must not lose lives beside the brief (`done.md`, a waiting spec, an
   undo list the brief names). Shots, logs, clones, drafts and probes go in your scratchpad, which the
   sweep clears.
-- **Trim**: you reread the brief after every compaction, so run `scripts/trim_brief.py` when a ticket
-  lands. On a `WARN size` line, or before you write or take over a handoff: `references/files.md`.
+- **Trim** the brief with `scripts/trim_brief.py` at each wave's end (§ 6), or sooner once it passes
+  100 lines. On a `WARN size` line, or before you write or take over a handoff: `references/files.md`.
 - **Left open**: `~/.local/state/start-pm/open.md`, when it exists, holds what swept sessions left
   waiting. Take this repo's lines: drop the ones already done, move the rest to your `open:` lines.
 
@@ -108,11 +108,11 @@ Done when the brief exists, `orca status --json` and `git ls-remote origin` in t
 
 ## 2. Plan
 
-Open Matt's map and choose this wave's route from what it says today (`references/companions.md`). Is it
-clear how you will know each criterion is met? If not, or when the answer would change the tickets, ask
-first, with the map's interview skill; smaller decisions go with the start question. Offer the interview
-too when the work copies something, or once the operator has corrected the same point twice. Look facts
-up; ask only for decisions, at most four at a time, each with your recommended answer.
+Open Matt's map and choose this wave's route from what it says today (`references/companions.md`). When
+it is unclear how a criterion will be checked, or the answer would change the tickets, ask first, with
+the map's interview skill; smaller decisions go with the start question. Offer the interview too when
+the work copies something, or once the operator has corrected the same point twice. Look facts up; ask
+only for decisions, at most four at a time, each with your recommended answer.
 
 **Write down what was agreed** on the brief, one line per result a user can see or do:
 `A1 <result> - asked | same | adapted | left out | my guess`. A yes to the start covers each guess you
@@ -130,11 +130,11 @@ to 4 live, when tickets share no files, fixtures or lockfile. A chain of small t
 other goes to one lane, in order, a commit each; split off a part that is large or needs its own review
 or an earlier merge; the next lane starts from the merged base.
 
-The route is the map's flow for work of this size. A hotfix takes the same flow, shorter, and an audit or
-a list of findings feeds its ticket step instead of replacing it. A step only the operator can type, and
-what a chosen skill would ask them, go in the start question (`references/companions.md`). Leave out a
-step for a reason you can name, once you have read its skill. `dispatch.py` looks for the brief line
-`note: route <map or skill read>: <steps taken; steps skipped> - <why>`.
+The route is the map's flow for work of this size. A hotfix takes the same flow, shorter, and an audit
+or a list of findings feeds its ticket step instead of replacing it. What a chosen skill would ask the
+operator, or only they can type, goes in the start question. Leave out a step for a reason you can name,
+once you have read its skill. `dispatch.py` looks for the brief line `note: route <map or skill read>:
+<steps taken; steps skipped> - <why>`.
 
 Give each ticket a class, the higher one of two. On ship and show a lighter check is yours to pick:
 
@@ -152,8 +152,8 @@ label on the payment page is not. The table names the harm, and who meets it.
 *Plan ok*: the lane edits nothing until you approve its plan. Work that ends in this session needs no
 issue; for one, a milestone or a PR label: `references/tracker.md`.
 
-A hard-to-undo decision is worth a fresh subagent that tries to prove it wrong before you dispatch.
-Write the brief's `name:` (titles the session once).
+A hard-to-undo decision that no lane's plan will cover is worth a fresh subagent that tries to prove it
+wrong before you dispatch.
 
 **Then stop and ask.** Show the operator the table (ticket, files, class, proof, skills and who attached
 each: operator or you), the A lines with their marks, each step left out and why, how many lanes run and
@@ -170,19 +170,25 @@ written, the operator has answered the start question and the brief holds the th
 
 The wave needs a run, its id on the brief's `run:` line:
 `orca orchestration run-create --objective "<the brief's name>" --environment local`.
-Write the spec from `references/lane-spec.md`, then start it with `scripts/dispatch.py`. One ticket, or
-one chain, per lane; Builder, Reviewer and Risk reviewer are separate lanes. Builders of show and ask
-tickets, and Risk reviewers, start with `--keep-open`: a fix or more work on the same code goes back to
-the lane that knows it (`references/messages.md` § Same lane or a fresh one). When the plan,
-repo or spec style is new, take one ticket to merged before you fill the other lanes: a flaw in the spec
-then costs one lane. When it has a screen, show the operator that real page before the rest is built.
-Then end the turn: Orca wakes you for a question, a finish and a lane that went silent.
+Write the spec from `references/lane-spec.md`, then start the lane; a start needs no other flag, and a
+refusal names the one that helps:
+```
+scripts/dispatch.py --name <lane> --repo <repo> --base <base> --job <build|review|review.risk> \
+  --run <run> --title <title> --spec-file <file> [--issue <n>] [--keep-open]
+```
 
-**One reader for the mail.** On a wake, run `scripts/messages.py --run <run>` in place of the `check` the
-wake names, until it prints `none`, and answer every question. A read hands each message out once,
-so a second reader loses it;
-`orca orchestration inbox --terminal run:<run> --limit 20 --full` shows handled mail again.
-Outside an Orca terminal nothing wakes you: `references/messages.md` § No wake.
+One ticket, or one chain, per lane; Builder, Reviewer and Risk reviewer are separate lanes. Builders of
+show and ask tickets, and Risk reviewers, start with `--keep-open`: a fix or more work on the same code
+goes back to the lane that knows it (`references/messages.md` § Same lane or a fresh one). When the
+plan, repo or spec style is new, take one ticket to merged before you fill the other lanes: a flaw in
+the spec then costs one lane. When it has a screen, show the operator that real page before the rest is
+built. Then end the turn: Orca wakes you for a question, a finish and a lane that went silent.
+
+**One reader for the mail.** On a wake, run `scripts/messages.py --run <run>` once, in place of the
+`check` the wake names: it prints all that waits. Answer every question. A read hands each message out
+once, so a second reader loses it; `orca orchestration inbox --terminal run:<run> --limit 20 --full`
+shows handled mail again. Outside an Orca terminal nothing wakes you: `references/messages.md` § No
+wake.
 
 **Show the board when it changed**: a ticket landed or blocked, something waits on the operator, or they
 ask. Running, waiting on them (each with your recommendation), next: at most 8 lines, from the brief. Any
@@ -206,18 +212,17 @@ form of each.
 
 A quiet lane is usually working: read its tail once (`orca orchestration worker-read --dispatch <id>`),
 and leave it while anything runs. The same tail at your next wake goes to Orca's recovery guide; retry
-with `dispatch.py --retry-of` once the cause changed.
+with `dispatch.py --retry-of` (`references/lane-spec.md`) once the cause changed.
 
 Done when every lane has settled or is running, and every question has its answer.
 
 ## 4. Check
 
-`scripts/verify.py <lane worktree> origin/<base> <head sha> --dispatch <id>` prints facts about the diff:
-deleted or loosened tests, files outside SCOPE, stray files, commit identities. Match the lane's
+`scripts/verify.py <lane worktree> origin/<base> <head sha> --dispatch <id>` prints facts about the
+diff: deleted or loosened tests, files outside SCOPE, stray files, commit identities. Match the lane's
 `EVIDENCE` to each CHECK; only `PASS` counts, and it holds until a change can touch what it covers
-(`references/tests.md`). CI proves a CHECK only when you can name the job that runs it. Ask the lane for
-a missing line; a check that never ran, a subagent runs once. A test weakened beyond the ticket blocks
-the merge.
+(`references/tests.md`). CI proves a CHECK only when you can name its job. Ask the lane for a missing
+line; a check that never ran, a subagent runs once. A test weakened beyond the ticket blocks the merge.
 
 Then the ticket's review: `references/review.md`.
 
@@ -253,7 +258,7 @@ PR bodies follow the map's skill. No commit or PR carries `Co-Authored-By` or `G
 **Leave nothing behind.** Close a reviewer once you ruled on its report and no re-review is due, a
 builder once its PR merged or was dropped and no next ticket on its files waits: `scripts/lane_close.py
 --run <run> --worktree <path>` removes its terminal, worktree, branch and traces. Exit 3 means it still
-holds work: write its `kept:` line and rerun once that work is safe. Clear what a lane's `CLEAN:` line
+holds work: write its `kept:` line and rerun once that work is safe. Clear what a lane's `LEFT:` line
 names. Before the digest, run `scripts/leftovers.py --run <run>` and clear each `LEFT` line;
 `references/files.md` says what a `CHECK temp` line asks of you.
 
@@ -270,13 +275,12 @@ Propose at most one of the wave's `rules:` lines for the repo's own docs; the op
 wave went sideways, offer the map's look-back step. Suggest a fresh session for the next wave,
 `/start-pm continue <brief path>`; the fresh PM takes over as `references/files.md` § Handing over says.
 
-**Clean up once the work has ended**, after the digest: `scripts/trim_brief.py --wave`, then
-`scripts/sweep_husks.py` once with each of `--delete-merged-branches`, `--delete-pm-state` and
-`--delete-claude-json`, in that order, then `scripts/leftovers.py --all`; the operator decides on what
-it lists. A workspace or chat this session did not start: `references/files.md` § Before you delete,
-even when they ask for a clean disk.
+**Clean up** after the digest: `scripts/trim_brief.py --wave`. The sweep of the whole machine runs once
+a session, after its last wave or at the close: `scripts/sweep_husks.py --finish`. The operator decides
+on what it lists. A workspace or chat this session did not start: `references/files.md` § Before you
+delete, even when they ask for a clean disk.
 
-Done when the operator has the digest, no `open:` line is unsettled and the clean-up ran.
+Done when the operator has the digest, no `open:` line is unsettled and the brief is trimmed.
 
 ## Away mode
 

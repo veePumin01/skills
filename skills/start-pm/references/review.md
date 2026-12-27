@@ -48,7 +48,7 @@ CHECKS: <each CHECK> <PASS|PASS (builder)|FAIL|NOT RUN|FLAKY|BASE RED>
 <Standards: rule|judgement>] <file:line> <what goes wrong> | RAN <command> -> <output>, or the lines you read | WANT <output>
 SAFE BECAUSE: <the one fact this change is safe because of> | RAN <command> -> <output>, or UNPROVEN
 NOT CHECKED: <a criterion, path or platform you could not check> - <why>
-CLEAN: <processes stopped; each file or container you made outside the worktree: removed, or where it is>
+LEFT: <each process, file or container outside the worktree that you made and could not remove, and where it is>
 Put the review skill's full output in a file and give its path.
 ```
 

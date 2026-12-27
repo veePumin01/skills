@@ -8,9 +8,7 @@ and how it proves the result; leave the method to the lane and the skill named.
 Write the spec with your file tool to `~/.local/state/start-pm/sessions/$CLAUDE_CODE_SESSION_ID/spec-<lane>.md`:
 
 ```
-scripts/dispatch.py --name <lane> --repo <repo> --base <base> --job <build|review|review.risk> \
-  --run <run> --title <title> --spec-file <the spec file> [--issue <n>] [--keep-open] \
-  [--allow-overlap "<reason>"]
+scripts/dispatch.py --name <lane> ...   # the whole line: SKILL.md § 3
 scripts/dispatch.py --retry-of <dispatch> --task <task> --worktree <path> --job <job> --run <run>
 ```
 
@@ -27,9 +25,8 @@ TICKET: <path, issue link or the text itself>
 GOAL: <one sentence: the rule that holds on every path when this lane is done, not the files that change>
 AGREED: <this ticket's A lines word for word, and the source they come from, as a link or path. A lane that
 must differ from one asks first: `CHANGES A3: <why>`>
-START: <the files, docs or past PR to read first, so the lane does not search for them>
-VERSIONS: <each library this ticket leans on, at its lockfile version, or the target version
-when the ticket changes it; read the docs of that version>
+START: <the files, docs or past PR to read first, so the lane does not search for them; for a library the
+ticket leans on, the version whose docs count>
 DECISIONS: <choices already made, each with its reason; they win over the ticket. One that changes what a user
 sees or does is an A line first, so the operator has seen it. The operator's are copied word for word, not
 shortened: the lane never saw your conversation>
@@ -55,9 +52,6 @@ FINISH: Commit on your branch, rebase onto the base once, push and open a ready 
 ```
 
 Real customer data and secrets never go into a spec: invent the sample, and name where a secret lives.
-
-The PR template's danger part repeats the report's `DANGER:` line. A two-way door can be
-undone by a revert; a one-way door cannot (data, a message sent, a published contract).
 
 A `CHECK` is for a criterion whose failure would cost something; the lane answers the others in a sentence.
 The cheapest one that would show the change wrong is enough (`references/tests.md`); when one run contains another, keep

@@ -2,6 +2,16 @@
 
 Newest first, one line per PR. Each version is a [release](https://github.com/veePumin01/skills/releases).
 
+## Unreleased
+
+- **Less repeated work for the PM and the lanes.** Counted in 20 PM sessions of two weeks. One call of `messages.py` now shows all the mail; before, the
+  PM had to call it until it said `none` (about 1,100 calls). The command that starts a lane stands in the skill itself, since a quarter of all
+  `dispatch.py` calls carried `--help`. The clean-up of the whole machine runs once a session with one command, `sweep_husks.py --finish`,
+  where the rule asked for five commands after every wave. The brief is trimmed at a wave's end, not at every merge.
+- **A shorter lane report.** `STATES:` is gone, since untested states already stand under `NOT DONE:`. `DANGER:` is only for what a revert
+  does not undo, and `LEFT:` replaces `CLEAN:` and is only for what the lane could not remove. A spec's `VERSIONS:` is part of `START:`. A plan that a
+  subagent will try to break is not attacked once more before the lane starts.
+
 ## 1.15.0 - 2026-12-27
 
 - **A fix is no longer reviewed twice.** It closes on the lane's evidence and the PM's read of the fix diff. Only a real risk (money, access, stored
