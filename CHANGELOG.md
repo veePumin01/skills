@@ -2,6 +2,17 @@
 
 Newest first, one line per PR. Each version is a [release](https://github.com/veePumin01/skills/releases).
 
+## Unreleased
+
+- **A fix is no longer reviewed twice.** It closes on the lane's evidence and the PM's read of the fix diff. Only a real risk (money, access, stored
+  data, or a CRITICAL finding on such a ticket) gets one re-review, and a fault that one finds is cut, not reviewed again. Trial: in 199 tickets,
+  17 had a fault the fix itself made; watch `escaped=` in `look_back.py`, and write it for every fault found after a merge.
+- **One run counts for everyone.** From a trace of five tickets: the reviewer ran the builder's passed suite again in three and found nothing new, and
+  the same diff was read by up to three agents in all five. A reviewer now takes over the builder's passed runs and leaves the full read to its
+  subagents. A lane no longer looks in on a running command, and a run that was cut off is narrowed before it runs again.
+- **A passed check stays passed** until a change can touch what it covers. Before, every fix made all earlier evidence stale. An approved plan's list
+  of places and states is not searched for a second time.
+
 ## 1.14.0 - 2026-12-27
 
 - **You see what the PM left out, and what it made up.** The start question shows each step it skips with the reason, and each result with its

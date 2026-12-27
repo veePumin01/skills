@@ -43,17 +43,18 @@ running page, or one call to the endpoint, is usually enough.
 
 | State | When | Then |
 |---|---|---|
-| `PASS` | it ran at this sha and printed the line | counts as passed; nothing else does |
+| `PASS` | it ran, printed the line, and nothing it covers changed since | counts as passed; nothing else does |
 | `FAIL` | it ran and did not | a fix |
 | `NOT RUN` | not started, cut off (exit 130, 143 or none), or no CI job runs it | run it, or name it in the digest |
 | `FLAKY` | one sha, different results | find the cause or prove the criterion another way; a green retry is no `PASS` |
 | `BASE RED` | it fails on the base too | a `rules: known red` line, and another check for this criterion |
 
-## A result holds for its sha
+## A result holds until its code changes
 
-Evidence at the sha under review or merge is not run again by a reviewer or by you: spend that run on a
-state no test covers. Run it again when the sha changed, the output is missing or does not name the
-tests, or a finding needs it.
+A `PASS` is not run again by a reviewer or by you: spend that run on a state no test covers. One from an earlier
+sha still counts when the diff since then cannot change its result; the line keeps the sha it ran at. Run
+again only what the later change can break, or when the output is missing or does not name the tests, a finding
+needs it, or the review spec asks for one try with the guard taken out.
 
 ## After the wave
 

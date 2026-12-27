@@ -171,9 +171,9 @@ written, the operator has answered the start question and the brief holds the th
 The wave needs a run, its id on the brief's `run:` line:
 `orca orchestration run-create --objective "<the brief's name>" --environment local`.
 Write the spec from `references/lane-spec.md`, then start it with `scripts/dispatch.py`. One ticket, or
-one chain, per lane; Builder, Reviewer and Risk reviewer are separate lanes. Lanes of show and ask
-tickets, reviewers too, start with `--keep-open`: a fix, a re-review or more work on the same code goes
-back to the lane that knows it (`references/messages.md` § Same lane or a fresh one). When the plan,
+one chain, per lane; Builder, Reviewer and Risk reviewer are separate lanes. Builders of show and ask
+tickets, and Risk reviewers, start with `--keep-open`: a fix or more work on the same code goes back to
+the lane that knows it (`references/messages.md` § Same lane or a fresh one). When the plan,
 repo or spec style is new, take one ticket to merged before you fill the other lanes: a flaw in the spec
 then costs one lane. When it has a screen, show the operator that real page before the rest is built.
 Then end the turn: Orca wakes you for a question, a finish and a lane that went silent.
@@ -214,15 +214,16 @@ Done when every lane has settled or is running, and every question has its answe
 
 `scripts/verify.py <lane worktree> origin/<base> <head sha> --dispatch <id>` prints facts about the diff:
 deleted or loosened tests, files outside SCOPE, stray files, commit identities. Match the lane's
-`EVIDENCE` to each CHECK, at the sha you will merge: `PASS`, `FAIL`, `NOT RUN`, `FLAKY` or `BASE RED`
-(`references/tests.md`), and only `PASS` counts as passed. CI proves a CHECK only when you can name the
-job that runs it. Ask the lane for a missing or stale line; if it cannot show one, a subagent reruns the
-check. A test weakened beyond the ticket blocks the merge.
+`EVIDENCE` to each CHECK; only `PASS` counts, and it holds until a change can touch what it covers
+(`references/tests.md`). CI proves a CHECK only when you can name the job that runs it. Ask the lane for
+a missing line; a check that never ran, a subagent runs once. A test weakened beyond the ticket blocks
+the merge.
 
 Then the ticket's review: `references/review.md`.
 
-**Check each fact once.** A reviewer's read of the diff, and its runs or CI's at the merge sha, count as
-yours: repeat one only for a doubt you can name. After a small fix, ask only for what it touched.
+**Check each fact once.** A run by the lane, the reviewer or CI, and a reviewer's read of the diff,
+count as yours: repeat one only for a doubt you can name. You read the diff of a fix, and ask only for
+what it touched; a re-review is for a real risk (`references/review.md` § Closing).
 
 **Stop the loop by cause.** Only a CRITICAL or REQUIRED finding sends a fix back, and it goes back as
 the class of fault, not the one line (`FIXES:` in `references/lane-spec.md`). The default is one review
@@ -249,12 +250,12 @@ merge: `references/tests.md` § After the wave.
 
 PR bodies follow the map's skill. No commit or PR carries `Co-Authored-By` or `Generated with`.
 
-**Leave nothing behind.** Close a reviewer when no re-review is due, a builder once its PR merged or was
-dropped and no next ticket on its files waits: `scripts/lane_close.py --run <run>
---worktree <path>` removes its terminal, worktree, branch and traces. Exit 3 means it still holds work:
-write its `kept:` line and rerun once that work is safe. Clear what a lane's `CLEAN:` line names. Before
-the digest, run `scripts/leftovers.py --run <run>` and clear each `LEFT` line; `references/files.md` says
-what a `CHECK temp` line asks of you.
+**Leave nothing behind.** Close a reviewer once you ruled on its report and no re-review is due, a
+builder once its PR merged or was dropped and no next ticket on its files waits: `scripts/lane_close.py
+--run <run> --worktree <path>` removes its terminal, worktree, branch and traces. Exit 3 means it still
+holds work: write its `kept:` line and rerun once that work is safe. Clear what a lane's `CLEAN:` line
+names. Before the digest, run `scripts/leftovers.py --run <run>` and clear each `LEFT` line;
+`references/files.md` says what a `CHECK temp` line asks of you.
 
 Done when verified tickets are merged or wait with a reason, and `leftovers.py` prints `left=0`.
 

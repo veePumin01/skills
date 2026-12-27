@@ -60,7 +60,8 @@ The PR template's danger part repeats the report's `DANGER:` line. A two-way doo
 undone by a revert; a one-way door cannot (data, a message sent, a published contract).
 
 A `CHECK` is for a criterion whose failure would cost something; the lane answers the others in a sentence.
-The cheapest one that would show the change wrong is enough (`references/tests.md`). A lockfile a lane
+The cheapest one that would show the change wrong is enough (`references/tests.md`); when one run contains another, keep
+one. A lockfile a lane
 changes is always in its SCOPE. Replacing something removes the old one with its callers, tests and docs; a `CHECK` can prove it gone (`git grep '<old key>'` -> exit=1).
 
 ## Plan checkpoint

@@ -2,8 +2,7 @@
 
 A review is fresh: it never reviews its own work and sees the ticket and the diff, not the builder's
 reasoning. An ask ticket gets the Risk reviewer lane: its class says the
-risk is real (SKILL.md § 2), so when the diff shows more or less risk than planned, change the class first. Shared code, a large diff, or a fix round that
-adds logic gets a review lane. A diff of a few lines you may read yourself. A small
+risk is real (SKILL.md § 2), so when the diff shows more or less risk than planned, change the class first. Shared code or a large diff gets a review lane. A diff of a few lines you may read yourself. A small
 show ticket (one module, no shared code) may get a fresh subagent of yours instead, with the lane's worktree as
 its folder, on the model the operator picked as `launch.review`; when your Agent tool cannot give it that model, use a lane.
 
@@ -22,7 +21,7 @@ Fill it with one command, for a lane (`--spec-file`) and a subagent (its prompt)
 The ticket file holds the ticket, its CHECK lines, and its A lines with the source they come from.
 
 ```
-GOAL: review <base sha>..<head sha> against the ticket. Edit nothing on the branch. The `BAR:` line below is what
+GOAL: review <base sha>..<head sha> against the ticket. Edit nothing on the branch; put back what you change for a try. The `BAR:` line below is what
 the diff must meet, written for its builder; find the states yourself.
 FIRST: in your own worktree, or as a subagent in <worktree>, `git rev-parse HEAD` prints <head sha> and `git status --short` prints nothing; otherwise stop and
 report.
@@ -34,15 +33,17 @@ TABLE: <optional, the default for money, access or personal data: before reading
 table by script: each place that writes or shows the data x each state x each action, the expected result
 from the ticket's rule and not from the code. Run it; a place that skips the rule is a finding>
 EVIDENCE: <the builder's runs>
-Trust a run whose sha is <head sha> and whose output fits the diff. Rerun one you doubt, then run what they
-leave out.
+A run in EVIDENCE whose output fits the diff, with nothing it covers changed since its sha, is done: write it under CHECKS
+as `PASS (builder)`, which counts like your own, and do not run it again, the whole suite, lint and typecheck included. Run what they leave out, and one whose doubt you can
+name. A claim that a test fails with the guard taken out is worth one try of your own on money, access or stored data.
+When the review skill's subagents read the diff, read only the lines behind a finding before you report it.
 PROOF: <optional: the lines of references/proof.md this ticket needs, pasted in>
 EARLIER: <re-review only: the findings to re-check; findings the PM rejected, with the reason>
 REPORT: your worker_done body, or as a subagent your final message: about 15 lines beside the A lines. The levels
 and verdicts are defined in <this page>, § What counts as a finding.
 VERDICT: PASS|FIX|BLOCK|UNPROVEN critical=<n> required=<n> question=<n>
 A1: <same|different|missing|not checked> - <what you saw, and where; one line per A line of the ticket>
-CHECKS: <each CHECK> <PASS|FAIL|NOT RUN|FLAKY|BASE RED>
+CHECKS: <each CHECK> <PASS|PASS (builder)|FAIL|NOT RUN|FLAKY|BASE RED>
 <CRITICAL|REQUIRED|QUESTION|SUGGESTION|NIT|PRE-EXISTING> [<Spec: missing|wrong|not asked for> or
 <Standards: rule|judgement>] <file:line> <what goes wrong> | RAN <command> -> <output>, or the lines you read | WANT <output>
 SAFE BECAUSE: <the one fact this change is safe because of> | RAN <command> -> <output>, or UNPROVEN
@@ -89,12 +90,15 @@ fix what failed, and review it once only where a mistake loses data or leaks a s
 
 ## Closing
 
-- **CRITICAL**, or a fix that adds logic: a re-review of the fix diff only, on files read again at the new sha. It marks a fault the fix
-  itself brought `fix-made`, the sign to pause the loop (SKILL.md § 4).
+- **A fix** closes on the lane's evidence for each finding and one read of the fix diff, yours, or a subagent's when it is
+  long. No reviewer sees it again, with one exception.
+- **A re-review**, once, on an ask ticket: when the finding was CRITICAL, or the fix touches money, access or stored
+  data. It covers the fix diff only, on files read again at the new sha. A fault the fix itself brought is
+  `fix-made`: cut it (§ Causes), and the cut gets no review. A show ticket that a fix turned into an ask ticket gets its first
+  Risk review instead, on the whole diff.
 - **A late finding**, in code an earlier review already passed and the fix did not touch, holds the merge only when
   it is CRITICAL or an A line is not met. You lower any other to a SUGGESTION with its own ticket, and the digest names it:
   a review that may always look wider never ends.
-- **Any other REQUIRED**: closes on the lane's evidence for that finding.
 - **The rest**: a SUGGESTION or PRE-EXISTING worth keeping becomes an issue or an `open:` line.
 - A builder may dispute a finding with a run; carry it to the reviewer, or to a new review lane
 when that one closed, then rule.
@@ -105,8 +109,8 @@ when that one closed, then rule.
 
 `fixes=2(edge,fix-made)` on the ticket's line says why each round was needed: `edge` (a missed caller, state or
 input), `fix-made`, `docs`, `test`, `spec` (your own spec, example or ruling caused it, also when a fix carried it
-in). After a `fix-made` fault the default is to cut: restore the base behaviour and give the rest its own ticket. The cut is
-no round: the lane takes code out and adds none, and you read that diff.
+in). After a `fix-made` fault the default is to cut: that part goes back to how it was before the ticket, and gets its own ticket. The cut is
+no round: the lane adds nothing new, and you read that diff.
 Add `cut=1` when you cut, and `escaped=<n>` for faults found after the merge, in `done.md` too.
 
 Done when no CRITICAL or REQUIRED finding and no QUESTION is open, and an `UNPROVEN` got its proof or a `note:`

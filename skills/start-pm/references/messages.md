@@ -55,7 +55,7 @@ every call, and it defends its own idea. So weigh the two:
 | the same lane | a fix, or more work on the same files, while its context is whole |
 | the same lane, for a small fix only | its context was compacted (its report says `COMPACTED:`): repeat the decisions and the CHECK lines |
 | a fresh lane | its fix left the same fault standing; the work is unrelated or can run beside it; a large change after a compaction |
-| a fresh reviewer | an ask ticket whose fix adds logic; a reviewer that repeats a finding already fixed |
+| a fresh reviewer | a re-review that is due (`references/review.md` § Closing), when the first reviewer repeats a finding already fixed |
 
 A fresh builder starts with `scripts/dispatch.py --base <the old lane's pushed branch>`. Its spec carries the old
 report, the decisions and what was tried and failed, and its PR replaces the old one.
