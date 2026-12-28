@@ -28,8 +28,6 @@ running page, or one call to the endpoint, is usually enough.
 
 ## When tests run
 
-- While it edits: the one test that covers the edit, or the one that is red. A set that takes minutes runs
-  once, after the last edit and the rebase, and only when you asked for it.
 - One heavy run at a time, in the background, with a timeout. A run still alive at 20 minutes, not counting
   a wait in a `GATE:` queue, ends: report it, and change something before running it again.
 - Three reds in a row is a real red; one red that passes on retry is flaky, and reported.
@@ -51,10 +49,9 @@ running page, or one call to the endpoint, is usually enough.
 
 ## A result holds until its code changes
 
-A `PASS` is not run again by a reviewer or by you: spend that run on a state no test covers. One from an earlier
-sha still counts when the diff since then cannot change its result; the line keeps the sha it ran at. Run
-again only what the later change can break, or when the output is missing or does not name the tests, a finding
-needs it, or the review spec asks for one try with the guard taken out.
+One from an earlier sha still counts when the diff since then cannot change its result; the line keeps the sha it ran
+at. Run again only what the later change can break, or when the output is missing or does not name the tests, a finding
+needs it, or the review spec asks for one try with the guard taken out. Spend a spare run on a state no test covers.
 
 ## After the wave
 
