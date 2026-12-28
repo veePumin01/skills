@@ -1,28 +1,35 @@
-# When this skill is the problem
+# Improving this skill
 
-For a report such as "lanes are slow", "it asked twice" or "it cleaned the wrong thing", and for a look-back the
-operator asks for. The steps are defaults: a clear one-line fault needs few of them.
+For a report such as "lanes are slow", "it asked twice" or "it cleaned the wrong thing", and for a look back the
+operator asks for. You find and propose; **the operator orders each change**. Until they do, nothing moves: not this
+skill, a repo's docs, a memory or a setting. The steps are defaults: a clear one-line fault needs few of them.
 
-1. **Say the fault in one sentence**: what happened, what was expected, in which session or ticket. Ask the
-   operator only for what the notes do not show.
-2. **Look at real use before a theory.** `scripts/look_back.py` prints the PM's requests and tokens, the fix rounds and their causes, the
-   costliest lanes and the slowest tools of the last 14 days; `--session <id>` narrows it. Then read the brief,
-   `done.md` or transcript of the one case. A closed lane's transcript is gone, so study a lane before you close
-   it. Get one number that would change if the fault were fixed.
-3. **Find where it lives.** Check that the machine runs the newest version and that `CHANGELOG.md` in the
-   skill's repo has not settled it. Then name one place: a line here that misleads, a line that is missing, a
-   bug in a script, the launcher or Orca, the model, or one repo's own habit. Only the first three are changed
-   here. A repo's habit is a `rules:` line there, and another tool's fault is reported to that tool.
-4. **Make the smallest change.** Remove or sharpen a line before you add one. Write a default the PM may skip,
-   and keep machine settings as the operator set them. One case is an example; two or more make a pattern.
-5. **Prove it.** A script gets a test that fails before the fix. Wording is tried on a case like the one that
-   failed; when that is not possible, call it a trial in the changelog, with the number to watch and when to
-   judge it.
-6. **Ship it** as a PR to the skill's repo, never as an edit of the installed copy, which the next update
-   overwrites. The repo may be public: leave out project, company and customer names and any real data. The
-   operator decides on the merge.
-7. **Judge the trials** that are due while you are here. What did not move its number goes out again.
+1. **Look at real use before a theory.** `scripts/look_back.py` prints requests and tokens, fix rounds and their
+   causes, the costliest lanes and the slowest tools of the last 14 days; `--session <id>` narrows it. Two kinds of
+   line steer the round:
+   - `SUGGEST <key>`: a pattern, with the tickets that show it. It says where to look, not what is wrong. Read two or
+     three of those cases (the brief, `done.md`, the PR, a transcript that is still there) and say the cause in one
+     sentence. A closed lane's transcript is gone, so study a lane before you close it.
+   - `TRIAL`: a past change, its number before and after. One that did not move its number after enough tickets is
+     proposed for removal.
+2. **Find where it lives.** Check that the machine runs the newest version and that `CHANGELOG.md` in the skill's repo
+   has not settled it. Then name one place: a line here that misleads or is missing, a script, the launcher or Orca,
+   the model, or one repo's own habit. A repo's habit is a `rules:` line or that repo's docs; another tool's fault is
+   reported to that tool; only the rest is changed here.
+3. **Propose, and wait.** At most five, numbered, the most costly first, each in three lines: what happens (the number
+   and a case), the smallest change, what it should move and what it could break. Look for what to remove before what
+   to add: a rule that no case supports is a proposal too. One case is an example; two or more make a pattern. A no is
+   noted with `scripts/look_back.py --declined <key>`, which hides it for 30 days.
+4. **Make what they ordered**, nothing beside it. Write a default the PM may skip, and keep machine settings as the
+   operator set them.
+5. **Prove it.** A script gets a test that fails before the fix. Wording is tried on a case like the one that failed,
+   old text against new.
+6. **Ship it** as a PR to the skill's repo, never as an edit of the installed copy, which the next update overwrites.
+   The repo may be public: leave out project, company and customer names and any real data. The operator decides on
+   the merge. Once this machine runs it: `scripts/look_back.py --changed "<what>" --watch <number>`, so a later round
+   can judge it.
 
-**Leave nothing behind.** Clones, logs and probe scripts go in your scratchpad, and you delete the clone once
-the PR is merged. The finding lives in the PR and the changelog, so it needs no report file. The notes
-`look_back.py` reads are cleared by the usual sweep; do not copy them to keep a history.
+**Disk stays small.** The history is one file, `~/.local/state/start-pm/learn.jsonl`: a line of counts per session,
+saved by the sweep, its oldest lines dropped at 100 KB. Write no report file and copy no notes or transcripts. Clones,
+logs and probe scripts go in your scratchpad, and you delete the clone once the PR is merged. The finding lives in the
+PR and the changelog.

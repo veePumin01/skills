@@ -35,6 +35,7 @@ FIXES: <fix round only: each open finding with its command, the class of fault i
 before, and what must hold after the fix; the how is the lane's. Run the command first; if it does not fail, change nothing
 for it and report the output. If it does, fix the other cases of the class inside SCOPE in this round, and send
 the PM the rest as a `RISK:`. A rule for a class gets one table CHECK over every member and state>
+CARE: full              <- an ask ticket, or code others call: `BAR:` then asks for the full search and the list of states
 CHECKPOINT: plan        <- ask tickets only, with § Plan checkpoint copied in
 TEST: <new|run|none>    <- optional, references/tests.md; on new, the CHECK lines are the agreed test seams
 CASES: <optional, for a ticket with a rule and no plan checkpoint: each state you already know matters -> what
@@ -76,8 +77,9 @@ RISKS: <what could break> - <the fact that makes it safe> - <how you checked tha
 QUESTIONS: <what the ticket leaves open, or none>
 ```
 
-Try to break the plan before you approve it. By default a fresh subagent does that, with the ticket, the plan
-and the lane's worktree as its folder:
+Hold the plan against the A lines, PATHS and STATES yourself. When the change has no way back (data rewritten or
+deleted, money sent, a published contract), have a fresh subagent try to break it first, with the ticket, the plan and
+the lane's worktree as its folder:
 
 ```
 Read only. Find what this plan gets wrong: a place PATHS leaves out or wrongly calls covered, a state
@@ -86,8 +88,6 @@ smallest change that removes it. Check each against the code, not the plan's wor
 Report each as <file:line> <what goes wrong, for whom>, or "nothing found" and what you checked.
 ```
 
-Rule on each finding: one that holds goes back in `REVISE`, one you reject gets a `note:`. After a `REVISE`,
-test only what changed. In place of a third `REVISE`, send `APPROVE` with what is missing as an `ADD:`, or split a
-ticket that is too big; the operator settles a point that is theirs. When a plan touches a file or two, you may read the code behind PATHS and STATES
-yourself instead. The `APPROVE` says what was checked. When you do
-prescribe the how of a fix on an ask ticket, it is a plan too: try to break it before it goes out.
+Rule on each finding: one that holds goes back in `REVISE`, one you reject gets a `note:`. After a second `REVISE`, send
+`APPROVE` with what is missing as an `ADD:`, or split the ticket; the operator settles a point that is theirs. The `APPROVE` says what was checked. Leave the how of a
+fix to the lane: one you prescribe untested is a common cause of the next round.

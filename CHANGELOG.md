@@ -2,6 +2,19 @@
 
 Newest first, one line per PR. Each version is a [release](https://github.com/veePumin01/skills/releases).
 
+## 1.18.0 - 2026-12-28
+
+- **The PM and the lanes decide more on their own.** The skill now names what the PM does without asking (cut, join or drop tickets, change a spec or
+  a lane, choose skills, proof and reviews), and the rest of the page is defaults with reasons. A lane chooses the how inside its ticket and asks only
+  when the answer is not its own: a result you agreed on, two readings that lead to different work, shared code, a stop. The six stops, the start
+  question, the evidence and "what was not checked" are unchanged.
+- **Checks follow the real risk.** A lane searches every place and state twice only for a real risk or shared code (`CARE: full` in its spec); any other
+  ticket gets one search. A fresh subagent attacks a plan only when the change has no way back. Trial: watch `edge` in `look_back.py`.
+- **One rule ends every loop**: two rounds without progress, then the PM decides. It replaces the separate counts for plans, fixes, reviews and checks.
+- **A look back that proposes, and you order.** Ask for one, and `look_back.py` prints `SUGGEST` lines (patterns with their tickets) and `TRIAL` lines (the
+  numbers before and after an earlier change). The PM reads the cases and proposes at most five changes; none is made without your order.
+  The history is one file of counts, `~/.local/state/start-pm/learn.jsonl`, never over 100 KB; the end-of-session sweep fills it.
+
 ## 1.17.0 - 2026-12-27
 
 - **The review skill is no longer skipped by accident.** In one wave, five reviews ran on prompts the PM wrote by hand: no reviewer was told to use

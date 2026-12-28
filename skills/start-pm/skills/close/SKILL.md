@@ -22,7 +22,7 @@ to another session, or to nobody you can name, stays as found and is listed. Pat
    - For each production change of this session, where does its way back live, and does it still work once the
      worktrees, branches and scratchpad are gone? If not, move it somewhere that stays, or keep its source.
    - Is a look back worth it? It needs the lanes' transcripts, which the clean-up deletes: offer it once, after a
-     wave that went slowly or in rounds (`../../scripts/look_back.py`).
+     wave that went slowly or in rounds (`../../references/tune.md`).
 5. **Clean up**, looking at each target first:
    - lanes: `../../scripts/lane_close.py --run <run> --worktree <path>`; after a wave, the digest
      of `../../SKILL.md` § 6

@@ -1,10 +1,9 @@
 # Review
 
-A review is fresh: it never reviews its own work and sees the ticket and the diff, not the builder's
-reasoning. An ask ticket gets the Risk reviewer lane: its class says the
-risk is real (SKILL.md § 2), so when the diff shows more or less risk than planned, change the class first. Shared code or a large diff gets a review lane. A diff of a few lines you may read yourself. A small
-show ticket (one module, no shared code) may get a fresh subagent of yours instead, with the lane's worktree as
-its folder, on the model the operator picked as `launch.review`; when your Agent tool cannot give it that model, use a lane.
+A review is fresh: it never reviews its own work and sees the ticket and the diff, not the builder's reasoning. The
+class says who does it (SKILL.md § 2); when the diff shows more or less risk than planned, change the class first. Shared
+code gets a review lane. A subagent of yours works in the lane's worktree, on the model the operator picked as
+`launch.review`; when your Agent tool cannot give it that model, use a lane.
 
 Start a review lane with `--job review`, or `--job review.risk` for an ask ticket, and the builder's
 pushed branch as `--base`, so its worktree holds the code under review. The review skill owns the method, and
@@ -79,8 +78,7 @@ An agent with no Skill tool opens the skill's SKILL.md under `~/.agents/skills/`
   or someone seeing or doing what they have no right to.
 - **A new refusal or confirm** as the fix is the PM's decision, a missing rights check aside: propose first
   how the user's action can simply work.
-- **Proof that will not come**: a CHECK that stays `FLAKY` or `NOT RUN` after one more try, the lane's or a subagent's, is not run a third time.
-  Prove the criterion another way, or accept the gap as below.
+- **Proof that will not come**: a CHECK still `FLAKY` or `NOT RUN` at its second try is proven another way, or the gap is accepted as below.
 - **NOT CHECKED** is a gap, never a pass: send it to a subagent, or name it in the digest. An UNPROVEN
   `SAFE BECAUSE:` on an ask ticket holds the merge.
 - A missing test is a SUGGESTION, unless the spec asked for one. Style with no repo rule behind it is left out.
@@ -98,8 +96,7 @@ fix what failed, and review it once only where a mistake loses data or leaks a s
   `fix-made`: cut it (§ Causes), and the cut gets no review. A show ticket that a fix turned into an ask ticket gets its first
   Risk review instead, on the whole diff.
 - **A late finding**, in code an earlier review already passed and the fix did not touch, holds the merge only when
-  it is CRITICAL or an A line is not met. You lower any other to a SUGGESTION with its own ticket, and the digest names it:
-  a review that may always look wider never ends.
+  it is CRITICAL or an A line is not met. Any other is a SUGGESTION with its own ticket, and the digest names it.
 - **The rest**: a SUGGESTION or PRE-EXISTING worth keeping becomes an issue or an `open:` line.
 - A builder may dispute a finding with a run; carry it to the reviewer, or to a new review lane
 when that one closed, then rule.
@@ -115,4 +112,4 @@ no round: the lane adds nothing new, and you read that diff.
 Add `cut=1` when you cut, and `escaped=<n>` for faults found after the merge, in `done.md` too.
 
 Done when no CRITICAL or REQUIRED finding and no QUESTION is open, and an `UNPROVEN` got its proof or a `note:`
-that accepts the gap, which the digest repeats (on an ask ticket the operator accepts it); or the loop stopped by cause (SKILL.md § 4).
+that accepts the gap, which the digest repeats (on an ask ticket the operator accepts it); or you ended the loop (SKILL.md, § Three habits).

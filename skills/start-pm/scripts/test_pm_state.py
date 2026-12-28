@@ -264,7 +264,7 @@ with tempfile.TemporaryDirectory() as home:
           not os.path.exists(prof_legacy) and "deleted=4 " in r.stdout, r.stdout + r.stderr)
 
 with tempfile.TemporaryDirectory() as home:
-    # --finish: the three deletes, then what leftovers.py --all still finds, all under --home
+    # --finish: the counts are saved, the three deletes, then what leftovers.py --all still finds, all under --home
     state = os.path.join(home, ".local/state/start-pm")
     os.makedirs(os.path.join(state, "trash"))
     os.makedirs(os.path.join(state, "sessions"))
@@ -278,6 +278,6 @@ with tempfile.TemporaryDirectory() as home:
                         os.path.join(home, "tmp"), "--finish"], capture_output=True, text=True, env=env)
     check("--finish clears the old state and the gone lane's config entry, then lists what is left",
           not os.path.exists(os.path.join(state, "trash")) and "lane-gone" not in open(cfg).read()
-          and "stray.txt" in r.stdout and re.search(r"(?m)^left=1 ", r.stdout) and r.returncode == 1, r.stdout + r.stderr)
+          and "stray.txt" in r.stdout and "SAVED 0 sessions" in r.stdout and re.search(r"(?m)^left=1 ", r.stdout) and r.returncode == 1, r.stdout + r.stderr)
 
 sys.exit(1 if fails else 0)
