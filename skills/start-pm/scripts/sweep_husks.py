@@ -30,7 +30,7 @@ Modes (all read-only unless a --delete flag is given):
   sweep_husks.py --delete-merged-branches
                                       in each repo a brief names: a local branch gone at origin whose tip is a merged PR's
                                       head; prints its sha, and KEPT with the reason for the rest
-  sweep_husks.py --finish             the end of a session, in one call: --delete-merged-branches, --delete-pm-state,
+  sweep_husks.py --finish             the end of a session, in one call: look_back.py --save, --delete-merged-branches, --delete-pm-state,
                                       --delete-claude-json, then what `leftovers.py --all` still finds
 
 Every delete is a hard delete (owner decision 2026-12-12): what it removes is gone for good.
@@ -1021,6 +1021,10 @@ def main():
     repos = tuple(a.repos or ())  # no built-in list: --repo names a checkout, Orca's own list names the live ones
     roots = tuple(a.workspace_roots) if a.workspace_roots else (os.path.join(home, "orca/workspaces"),)
     if a.finish:
+        # first: the next step clears the notes it counts. A failed count stops no clean-up
+        r = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "look_back.py"),
+                            "--save", "--home", home], capture_output=True, text=True, encoding="utf-8", errors="replace")
+        print(((r.stdout if r.returncode == 0 else "WARN look_back.py --save: " + r.stderr).strip().splitlines() or ["WARN look_back.py --save said nothing"])[-1])
         codes = [cmd_delete_merged_branches(home), cmd_delete_pm_state(home, a.temp_store, a.days),
                  cmd_delete_claude_json(home, roots, None)]
         sys.stdout.flush()  # the child writes to the same stream

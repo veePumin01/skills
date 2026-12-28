@@ -39,6 +39,10 @@ python "$HOME\.claude\skills\start-pm\scripts\companions.py"
 - `สรุปงานค้าง` loads the `start-pm:open` skill; `ยืนยันปิด session`, or any wording that ends the session, loads `start-pm:close`.
 ```
 
+### ให้ skill พัฒนาตัวเอง
+
+พิมพ์ `/start-pm look back` PM จะอ่านสถิติของ session ที่ผ่านมา แล้วเสนอสิ่งที่ควรแก้หรือตัดออกไม่เกิน 5 ข้อ ไม่มีข้อไหนถูกแก้จนกว่าคุณจะสั่ง หลังแก้แล้ว รอบถัดไปจะเทียบตัวเลขก่อนและหลังให้ ประวัติเก็บเป็นตัวเลขในไฟล์เดียว ไม่เกิน 100 KB
+
 ### Companion
 
 ทุกตัวดึงจากต้นทางโดยตรง ไม่ได้ก๊อปมาไว้ใน repo นี้
