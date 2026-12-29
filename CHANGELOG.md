@@ -2,6 +2,11 @@
 
 Newest first, one line per PR. Each version is a [release](https://github.com/veePumin01/skills/releases).
 
+## Unreleased
+
+- **PMs look for each other before they act.** The form for telling another PM existed, but no step said when to look. A PM now checks for others on its
+  repo at the start, before a dispatch and before a release, and asks the owner at once when something shared looks stuck. No overlap, no message.
+
 ## 1.19.0 - 2026-12-29
 
 - **The PM's own heavy runs wait in the queue.** Only lanes were told to use it, and PMs started suites beside it on a machine that was already full.
