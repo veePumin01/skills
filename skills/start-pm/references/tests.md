@@ -6,7 +6,8 @@ test over adding one, and drop one that guards nothing. Evidence is still owed: 
 looked at. A repo rule that demands more than you would choose gives way, and the operator hears it in one line
 (SKILL.md, When sources disagree). Required CI checks stay on: let them do the work where they cover the ticket.
 
-`TEST:` in the spec says what you chose. Without the line, the lane picks the cheapest check that would
+`TEST:` in the spec is your advice: the lane may prove it another way and says why, but a `new` on money, access or
+stored data stays owed. Without the line, the lane picks the cheapest check that would
 show its change wrong.
 
 | `TEST:` | Worth it for | The lane |
@@ -36,7 +37,7 @@ the framework or a trivial value, or pins how the code is written instead of wha
 
 ## e2e
 
-Off unless a `CHECK` names it. It is slow, so name it only when a flow through several pages or services is
+Rarely worth its time. It is slow, so run it only when a flow through several pages or services is
 what could break, and nothing cheaper would show it: name that flow's specs, not the set. A look at the
 running page, or one call to the endpoint, is usually enough.
 

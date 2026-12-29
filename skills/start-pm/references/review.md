@@ -6,8 +6,8 @@ code gets a review lane. A subagent of yours works in the lane's worktree, on th
 `launch.review`; when your Agent tool cannot give it that model, use a lane.
 
 Start a review lane with `--job review`, or `--job review.risk` for an ask ticket, and the builder's
-pushed branch as `--base`, so its worktree holds the code under review. The review skill owns the method, and
-runs as written, its subagents included, in a lane and in your own subagent alike. The default is the one that
+pushed branch as `--base`, so its worktree holds the code under review. The review skill owns the method: its
+flow, its subagents included, is the default in a lane and in your own subagent alike. The default is the one that
 closes the map's main flow (`references/companions.md`): it also checks the repo's own code standards, which a
 prompt written by hand leaves out. On an ask ticket whose risk is access or exposed data, `security-audit` fits better. `references/proof.md` holds lines for some kinds of ticket.
 A ticket built with a stack skill is reviewed with it too, on a second `STEPS:` line, when the risk sits there.
@@ -22,7 +22,7 @@ The ticket file holds the ticket, its CHECK lines, and its A lines with the sour
 
 ```
 GOAL: review <base sha>..<head sha> against the ticket. Edit nothing on the branch; put back what you change for a try. The `BAR:` line below is what
-the diff must meet, written for its builder; find the states yourself.
+the diff must meet, written for its builder; find the states yourself. Look past the ticket too: how you search is yours.
 FIRST: in your own worktree, or as a subagent in <worktree>, `git rev-parse HEAD` prints <head sha> and `git status --short` prints nothing; otherwise stop and
 report.
 TICKET: also in <ticket file>
@@ -39,7 +39,7 @@ name. A claim that a test fails with the guard taken out is worth one try of you
 When the review skill's subagents read the diff, read only the lines behind a finding before you report it.
 PROOF: <optional: the lines of references/proof.md this ticket needs, pasted in>
 EARLIER: <re-review only: the findings to re-check; findings the PM rejected, with the reason>
-REPORT: your worker_done body, or as a subagent your final message: about 15 lines beside the A lines. The levels
+REPORT: your worker_done body, or as a subagent your final message: usually about 15 lines beside the A lines. The levels
 and verdicts are defined in <this page>, § What counts as a finding.
 VERDICT: PASS|FIX|BLOCK|UNPROVEN critical=<n> required=<n> question=<n>
 A1: <same|different|missing|not checked> - <what you saw, and where; one line per A line of the ticket>
@@ -48,6 +48,7 @@ CHECKS: <each CHECK> <PASS|PASS (builder)|FAIL|NOT RUN|FLAKY|BASE RED>
 <Standards: rule|judgement>] <file:line> <what goes wrong> | RAN <command> -> <output>, or the lines you read | WANT <output>
 SAFE BECAUSE: <the one fact this change is safe because of> | RAN <command> -> <output>, or UNPROVEN
 NOT CHECKED: <a criterion, path or platform you could not check> - <why>
+WORRY: <what bothers you beyond the ticket or these levels, in your own words, proven or not>
 LEFT: <each process, file or container outside the worktree that you made and could not remove, and where it is>
 Put the review skill's full output in a file and give its path.
 ```
@@ -81,6 +82,7 @@ An agent with no Skill tool opens the skill's SKILL.md under `~/.agents/skills/`
 - **Proof that will not come**: a CHECK still `FLAKY` or `NOT RUN` at its second try is proven another way, or the gap is accepted as below.
 - **NOT CHECKED** is a gap, never a pass: send it to a subagent, or name it in the digest. An UNPROVEN
   `SAFE BECAUSE:` on an ask ticket holds the merge.
+- **WORRY** starts no round by itself. Read each one: look into it, make it a finding once a run shows it, or drop it.
 - A missing test is a SUGGESTION, unless the spec asked for one. Style with no repo rule behind it is left out.
   "No findings" is a good review.
 

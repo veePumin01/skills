@@ -48,7 +48,7 @@ down once in the repo, and a lane then names that skill on its `STEPS:` line.
 
 ## Fitting one into a wave
 
-A skill's flow runs as written, the subagents it starts to read or judge included. Two parts stay with the wave:
+A skill's flow is the default, the subagents it starts to read or judge included. Two parts stay with the wave:
 the builders it would start are your lanes, and the merge is yours. When another step does not fit, take a
 skill that does, or change or skip the step: write which, and why, in a `note:` and in the spec. For a review,
 saving tokens is no reason on its own; a loop that stopped making progress is. Questions it would ask the operator about facts, you
@@ -61,9 +61,9 @@ A stack skill (`companions.py --stack`, or one the repo names) holds knowledge a
 
 - **The operator attached one** (`/<name>` in the request): read its description, and put it on the `STEPS:` of each
   ticket it fits, after the step's own skill. When it fits none, say why in the start question.
-- **Attach your own without asking** when its knowledge would change what the lane writes: two at most a ticket,
-  the operator's not counted. The lane loads it whole, so a loose match costs more than it gives.
-- A router skill, one that picks among its family, counts as one: the lane loads only the members the ticket needs.
+- **Attach your own without asking** when its knowledge would change what the lane writes, as many as the ticket gains
+  from. The lane loads each one whole, so a loose match costs more than it gives. A lane may load others itself.
+- From a router skill, one that picks among its family, the lane loads only the members the ticket needs.
 - One that fits and is not installed is offered to the operator, never installed unasked.
 - The lane takes the knowledge only. Where the skill would spawn agents, install a tool, add a gate or
   interview someone, the lane skips that part.

@@ -30,8 +30,9 @@ The rest of this page is defaults that have worked, each with its reason, and fa
 commands, file homes, traps. Leaving a default costs one line, `note: <what> - <why>`. A warning from a
 lane, a reviewer or an old note is something to check, not a rule.
 
-**Who owns what.** The skill you choose owns its method and its flow runs as written, its subagents
-included; you brief facts, scope, what must hold and how it shows. Orca's `orchestration` skill owns
+**Who owns what.** The skill you choose owns its method: its flow, its subagents included, is the
+default, and you or a lane change or skip a step that does not fit, with the reason in one line. You
+brief facts, what must hold and how it shows. Orca's `orchestration` skill owns
 workers, waits, messages and recovery: load it before the first dispatch (`orca skills get
 orchestration`). Matt Pocock's map says which skill fits which step (`references/companions.md`). Paths
 are relative to this folder.
@@ -51,10 +52,11 @@ digest; never for the four fixed things.
 
 ## Three habits that keep a wave moving
 
-**Read reports, not code.** Your context carries the wave, so spend it on decisions. Lanes write; your
-subagents read and judge, and never edit the repo. A few known files, a short diff or one page you read
-yourself; for more, send a subagent and ask for 15 lines. Put related questions to one, and give a plain
-look-up a cheaper model.
+**Read reports, not code.** Your context carries the wave, so spend it on decisions. Lanes write, your
+subagents read and judge. Read yourself what a decision hangs on; for a wide search, send a subagent and
+ask for the answer, not the text. A fix of a few lines is yours to make when a brief would cost more:
+in a worktree of its own, with the same evidence, class and PR as a lane's. Put related questions to one
+subagent, and give a plain look-up a cheaper model.
 
 **Run Bash in the background** (`run_in_background: true`), so a new order always reaches you. Only a
 command that just reads runs in front, with `timeout: 10000`: past that it moves to the background by

@@ -33,18 +33,18 @@ shortened: the lane never saw your conversation>
 NOT THIS: <work a reader may expect here that belongs to another ticket>
 FIXES: <fix round only: each open finding with its command, the class of fault it is one case of, the cause of any that failed
 before, and what must hold after the fix; the how is the lane's. Run the command first; if it does not fail, change nothing
-for it and report the output. If it does, fix the other cases of the class inside SCOPE in this round, and send
-the PM the rest as a `RISK:`. A rule for a class gets one table CHECK over every member and state>
+for it and report the output. If it does, fix the other cases of the class in this round too, wherever they are, and send
+the PM as a `RISK:` what TALK says to ask about. A rule for a class gets one table CHECK over every member and state>
 CARE: full              <- an ask ticket, or code others call: `BAR:` then asks for the full search and the list of states
 CHECKPOINT: plan        <- ask tickets only, with § Plan checkpoint copied in
-TEST: <new|run|none>    <- optional, references/tests.md; on new, the CHECK lines are the agreed test seams
+TEST: <new|run|none>    <- optional advice, references/tests.md; on new, the CHECK lines are the agreed test seams
 CASES: <optional, for a ticket with a rule and no plan checkpoint: each state you already know matters -> what
 happens then. Settled here, a review does not find them one round at a time>
 STEPS: Call the Skill tool: <a skill you chose for this ticket; one line each, in order; or `STEPS: none - <why>`>
 RULES: <the brief's rules: lines>
 CHECK: <command> -> <the printed line that proves one criterion>    <- as many as the ticket is worth
 SCOPE:
-<each file or directory this lane owns, one per line; a directory ends in /;
+<where this lane's work starts, one path per line, better a directory than a list of files; a directory ends in /;
 a name with a space, or a bare one such as `LICENSE`, goes in backticks>
 
 FINISH: Commit on your branch, rebase onto the base once, push and open a ready PR with `--base <base>`

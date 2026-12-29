@@ -4,6 +4,12 @@ Newest first, one line per PR. Each version is a [release](https://github.com/ve
 
 ## Unreleased
 
+- **Lanes, reviewers and the PM think wider and choose more.** The most common cause of a fix round was a place or a state nobody looked at (91 rounds in
+  14 days), while the rules told a lane to search once, stay in its files and ask before shared code. A lane now fixes the cause, refactors what that
+  takes, starts from SCOPE instead of staying in it, takes `TEST:` as advice and loads further skills itself; it still asks before a contract, another
+  lane's files and the six stops. A reviewer gets a `WORRY` line for what fits no level. The PM may make a fix of a few lines, and attaches as many
+  skills as the ticket gains from. A skill's own flow is the default everywhere, changed with a reason.
+  Check: `edge` rounds a ticket go down, with no rise in lanes that collide or in PRs sent back as too large.
 - **An old or broken repo no longer needs repair first.** The PM looks once before the first lane, reading only: is the base red, what do the rules force,
   how long do the tests take. It writes `rules:` lines, repairs only what blocks the wave, as its own ticket, and proposes at most one repair at the end.
   Check: a wave on an old repo with no lane lost to a red that was there before.

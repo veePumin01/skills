@@ -1,10 +1,10 @@
 # An old, cluttered or broken repo
 
-You can lead a wave here as the repo stands. Nobody has to repair it first, and the wave does not repair it on the side.
+You can lead a wave here as the repo stands. Nobody has to repair it first, and the wave does not turn into its repair.
 
 ## Look once
 
-Once per repo and session, before the first lane. Read only, a few minutes, no install, build or suite of your own. Skip
+Once per repo and session, before the first lane. Reading is enough most times, a few minutes; run something only when its answer changes the plan. Skip
 what the brief already holds; stop when you can fill the lines below.
 
 - **Is the base red?** The last CI run on the base, and its log when it failed. No CI: say so. The first lane then
@@ -22,8 +22,8 @@ the repo says run the full suite, we run the related tests, because it takes 40 
 
 - **An old rule that only costs time** gives way, and the operator hears it in one line. One that guards production,
   data, money, access or a secret holds, however old it looks (SKILL.md, When sources disagree).
-- **What is broken and blocks this wave** is a ticket of its own, first, with the smallest repair that lets the work go
-  on; the operator sees it in the start question. A feature lane never repairs it on the side. A guard that is broken is
+- **What is broken and blocks this wave** is repaired first, just enough to let the work go on: a few lines as their own commit
+  in the PR that needs them, more as a ticket of its own. The operator sees it in the start question. A guard that is broken is
   repaired, not removed: turning it off is a stop.
 - **What is broken and does not block** stays as it is. Work around it, and do not count it against a lane.
 - **The rest** is at most one proposal in the digest: what costs the most, what the repair takes, what it gives back. The
