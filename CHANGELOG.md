@@ -2,8 +2,11 @@
 
 Newest first, one line per PR. Each version is a [release](https://github.com/veePumin01/skills/releases).
 
-## Unreleased
+## 1.22.0 - 2026-12-29
 
+- **A shorter main page.** `SKILL.md` had grown past what Claude Code keeps after a compaction, so its end could be cut. Repeats and what a reference page
+  already says are gone, no rule is. Away mode now says what a waiting `CHANGES` and an ok given in advance mean. Check: a PM that still sends
+  the digest and cleans up after a compaction.
 - **Lanes, reviewers and the PM think wider and choose more.** The most common cause of a fix round was a place or a state nobody looked at (91 rounds in
   14 days), while the rules told a lane to search once, stay in its files and ask before shared code. A lane now fixes the cause, refactors what that
   takes, starts from SCOPE instead of staying in it, takes `TEST:` as advice and loads further skills itself; it still asks before a contract, another

@@ -8,6 +8,8 @@ say; long evidence is a path, not a paste. A lane's own spec and report are in `
 Outside an Orca terminal, keep one `scripts/messages.py --run <run> --wait --timeout-ms 1800000` in the background,
 as the only reader of the mail.
 
+Mail already handled, on a resume or after a second reader took it: `orca orchestration inbox --terminal run:<run> --limit 20 --full`.
+
 ## Another PM
 
 Each session's brief names its repo, run and work. This prints the briefs on your repo that changed in the last day:
