@@ -2,7 +2,7 @@
 
 Newest first, one line per PR. Each version is a [release](https://github.com/veePumin01/skills/releases).
 
-## Unreleased
+## 1.19.0 - 2026-12-29
 
 - **The PM's own heavy runs wait in the queue.** Only lanes were told to use it, and PMs started suites beside it on a machine that was already full.
   `launch-command.md` also says when one slot beats two, and that every caller uses the same number.
