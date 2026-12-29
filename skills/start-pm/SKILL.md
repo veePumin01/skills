@@ -52,8 +52,10 @@ look-up a cheaper model.
 **Run Bash in the background** (`run_in_background: true`), so a new order always reaches you. Only a
 command that just reads runs in front, with `timeout: 10000`: past that it moves to the background by
 itself, so never start it again. The finish notice wakes you, so end the turn instead of a `sleep`. CI
-or a deploy gets one bounded command (`gh run watch <id>`), 30 minutes. Each request rereads your whole
-context: ask for all you need now in one message, with absolute paths or `git -C`.
+or a deploy gets one bounded command (`gh run watch <id>`), 30 minutes. A whole suite, a build or a
+typecheck of your own waits in the lanes' queue too (`references/launch-command.md` § Queue heavy
+work). Each request rereads your whole context: ask for all you need now in one message, with absolute
+paths or `git -C`.
 
 **Two rounds without progress, then you decide.** This one rule ends every loop: a plan, a fix, a
 review, a check, a CI run, a skill that says "repeat until clean". After the second, land what is proven
@@ -212,7 +214,8 @@ Done when every lane has settled or is running, and every question has its answe
 
 `scripts/verify.py <lane worktree> origin/<base> <head sha> --dispatch <id>` prints facts about the
 diff: deleted or loosened tests, files outside SCOPE, stray files, commit identities. A test weakened
-beyond the ticket blocks the merge. Match the lane's `EVIDENCE` to each CHECK; only `PASS` counts
+beyond the ticket blocks the merge; a deletion the PR lists by `references/tests.md` § Deleting a test
+does not. Match the lane's `EVIDENCE` to each CHECK; only `PASS` counts
 (`references/tests.md`). Evidence is whatever would show this change wrong: a look at the page, one
 call, a read of the diff, sometimes a test. CI proves a CHECK only when you can name its job.
 

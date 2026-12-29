@@ -20,6 +20,20 @@ does not know, since a hand-made list misses some; or every write goes through o
 that. It also does the allowed action through the route the user's screen calls: a guard that refuses
 everything would pass.
 
+## Deleting a test
+
+A lane may delete a case it meets in the area of its ticket when it repeats what another test checks, tests only a mock,
+the framework or a trivial value, or pins how the code is written instead of what it does. A repo rule that is stricter wins.
+
+- By case or assertion, not by file: a file that looks trivial often holds one check that matters. In doubt, keep it.
+- The only guard of money, access, personal data, lost data or a past bug stays. To call one of these, or a migration
+  test, a repeat, put the bug in once and see the other test go red; elsewhere, naming the test that covers it is enough.
+- A test your own change turned red is no candidate in that PR: the requirement says whether the code or the expected
+  value is wrong.
+- The PR lists each deletion with its reason; match that list to `verify.py`'s `DELETED-TEST` and `LOOSENED` lines, and
+  an unlisted one blocks. More than a few go in a PR of their own, so a revert brings them back.
+- A sweep of a whole repo is its own ticket, on the operator's yes, with no number of lines to reach.
+
 ## e2e
 
 Off unless a `CHECK` names it. It is slow, so name it only when a flow through several pages or services is

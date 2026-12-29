@@ -15,7 +15,9 @@ run the one test that covers the edit. After the last edit and the rebase, run e
 typecheck of the files you touched when they are quick; a later edit reruns only what it can change.
 True when you report: no check was loosened, skipped or special-cased to go green; what a test expects comes from the
 ticket, not from what the code prints; docs that describe the changed behaviour say the new one; no debug output or
-dead code is left; what you did not test or run is under NOT DONE. SCOPE is a default, not a fence: change another
+dead code is left; what you did not test or run is under NOT DONE. In the area of the ticket you may delete a test case
+that repeats another, tests only a mock or pins how code is written; list each in the PR with its reason. Keep the only
+guard of money, access or data, and any test your own change turned red. SCOPE is a default, not a fence: change another
 file the ticket cannot work without and name it under OUTSCOPE.
 TALK: The PM is your manager and wants to hear from you: a doubt, a better way, a fact a ruling missed. Decide inside
 the ticket yourself, and ask when the answer is not yours to give:
