@@ -165,7 +165,7 @@ code others call, carries `CARE: full` in its spec.
 
 **Then stop and ask.** Show the operator the table (ticket, files, class, the harm and who meets it,
 proof, skills and who attached each), the A lines with their marks, each step left out and why, how many
-lanes run and which reviews. Ask through `AskUserQuestion` whether to start, your answer first, and in
+lanes run and which reviews. Ask through `AskUserQuestion` whether to start, your pick first, and in
 the same call, as one question, for the lane models this session lacks. Every wave gets this question,
 also a one-ticket fix or a plan reached by talking. Inside the plan they approved you need no second yes;
 what alters an A line or meets a stop does.

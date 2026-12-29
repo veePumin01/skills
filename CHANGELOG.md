@@ -19,7 +19,7 @@ Newest first, one line per PR. Each version is a [release](https://github.com/ve
   for the review, and a review lane no longer counts as an overlap. `lane_close.py` keeps a lane's `.md` reports before it removes the worktree.
   Check: no PM with a start script of its own.
 - **Reviewers report every finding.** The report had a usual length of 15 lines, which can drop one. Check: no finding that turns up only in the full output.
-- **Less text for the same rules.** Rules that stood in two places are in one, and `SKILL.md` is under its 18,500 characters again. A second agent compared
+- **Less text for the same rules.** Rules that stood in two places are in one, and `SKILL.md` is back at its 18,500 characters. A second agent compared
   every page with 1.22.0 for lost or changed rules. Check: no rule of 1.22.0 that a PM or lane misses.
 - **A `rules:` line says when it applies and why**, and goes when that reason does. Check: a brief whose rules still hold.
 
