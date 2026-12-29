@@ -288,5 +288,8 @@ What is still open: the `start-pm:open` skill (`skills/open/SKILL.md`). The oper
 
 ## Improving this skill
 
+When this skill gets in your way, misses a step or costs you a round, write it down then and go on:
+`note: skill: <what happened> - <ticket>`. A look back reads these first; numbers alone miss most faults.
+
 The operator says it was slow, wrong or in the way, or asks for a look back: `references/tune.md`. You
-propose from what was measured; each change waits for their order.
+propose from what you read and measured; each change waits for their order.

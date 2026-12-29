@@ -92,6 +92,18 @@ with tempfile.TemporaryDirectory() as home:
     os.remove(note)
     check("one fault after a merge is enough", "SUGGEST escaped: 1" in out, out)
     check("a look alone leaves no ledger", not os.path.exists(ledger))
+    with open(note, "w", encoding="utf-8") as f:
+        f.write("note: skill: no step says when to look for another PM - #1\nnote: skill work goes to l3\n")
+    out = look(home, "--save")
+    check("what a PM noted about the skill is printed before the patterns, any other note is not",
+          "shop new: no step says when to look for another PM - #1" in out and out.count("NOTED") == 1
+          and out.index("NOTED") < out.index("SUGGEST"), out)
+    os.rename(d, d + ".gone")
+    out = look(home, "--session", "new")
+    check("the note outlives its session folder", "NOTED" not in look(home, "--session", "other") and "NOTED" in out, out)
+    os.rename(d + ".gone", d)
+    os.remove(note)
+    os.remove(ledger)
     look(home, "--declined", "cause:edge")
     out = look(home)
     check("a declined suggestion is hidden", "HIDDEN cause:edge" in out and "SUGGEST cause:edge" not in out, out)
