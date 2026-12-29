@@ -2,6 +2,13 @@
 
 Newest first, one line per PR. Each version is a [release](https://github.com/veePumin01/skills/releases).
 
+## Unreleased
+
+- **A long run is watched, not cut off.** An agent that ended its turn wakes only when its command ends, so a stuck run went unseen, and a time limit
+  would cut healthy ones. `watch.py`, started beside a run, wakes the agent after 5 minutes without CPU, 20 minutes in the queue or 30 minutes of
+  running. It stops nothing. It replaces the end at 20 minutes in `tests.md`. Windows has only the 30-minute wake.
+- **One heavy run at a time for each lane.** The rule stood in a page lanes never get, and one lane held two of three slots with a third run waiting.
+
 ## 1.19.0 - 2026-12-29
 
 - **The PM's own heavy runs wait in the queue.** Only lanes were told to use it, and PMs started suites beside it on a machine that was already full.

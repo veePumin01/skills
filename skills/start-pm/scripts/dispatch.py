@@ -86,6 +86,7 @@ FENCED = "\nthis session is not bound to the run: `orca orchestration run-use --
 wt = h = spec = sent = ""
 CLAIM = "in-lane"
 SCRATCH = "{{SCRATCH}}"
+WATCH = " ".join(f'"{p}"' for p in (sys.executable, os.path.join(HERE, "watch.py"))).replace("\\", "/")
 RULES = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "lane-rules.md")
 claimed = False
 
@@ -404,7 +405,8 @@ def gate_rule():
             f"`{gate.replace('{lane}', os.path.basename(wt))}`\n"
             "and run it as WAITING says: it waits for a free slot on this machine, however long that takes, so set\n"
             "no short timeout. It takes one command: put a line with `&&` or a pipe in a script file. A quick check\n"
-            "of one file runs without it.\n")
+            "of one file runs without it. Have one waiting or running at a time: every lane shares these slots, so join\n"
+            "checks that belong together in one script, or start the next when the first ends.\n")
 
 
 def fill_scratch():
@@ -425,7 +427,7 @@ def fill_scratch():
     os.makedirs(out, exist_ok=True)
     sent = os.path.join(out, "spec.md")
     with open(sent, "w", encoding="utf-8") as f:
-        f.write(text.replace(SCRATCH, out))
+        f.write(text.replace(SCRATCH, out).replace("{{WATCH}}", WATCH))
     print(f"scratch {out}")
 
 
