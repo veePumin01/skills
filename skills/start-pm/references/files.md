@@ -6,7 +6,7 @@ stay few and scratch clears itself.
 | File | Home | What clears it |
 |---|---|---|
 | the brief, `done.md`, the specs, a closed lane's reports (`reports/<lane>/`), an undo list the brief names | the session's folder | `sweep_husks.py --delete-pm-state`, once the work is settled and idle for 7 days, or after 30 idle days; never while an `open:` line names a file in it. Its `open:` lines move to `open.md` first |
-| a handoff the operator asks for | the system's temp folder, as the handoff skill does; the brief stays the durable copy | the PM that takes it over, or the system |
+| a handoff the operator asks for | the system's temp folder, as the handoff skill does | the PM that takes it over, or the system |
 | shots, logs, clones, drafts, probe scripts | your scratchpad | the same sweep, after 3 untouched days, on every system |
 | a lane's logs and report | its `{{SCRATCH}}` folder | `lane_close.py`, with the worktree, after it copied the `.md` reports to the session's folder |
 | what a lane's tests and builds drop | the system's temp folder, as the system sets it | the test itself; do not count on the system |
@@ -36,9 +36,9 @@ for what they would have shown.
 
 ## Writing a handoff
 
-The operator asks for one, or says yes at the close. The map's handoff skill writes it, as it stands
-(`references/companions.md` § Starting one). First copy what it will point at out of your scratchpad, beside the
-brief. It points at the `open:` lines and issues; they stay the durable copy.
+The operator asks for one, or says yes at the close. Follow the SKILL.md of the map's handoff skill yourself, as it
+stands. First copy what it will point at out of your scratchpad, beside the
+brief. It points at your brief and the issues; they stay the durable copy.
 
 ## Handing over
 
@@ -46,8 +46,8 @@ Given `/start-pm continue <path>`, the path is a brief or a handoff:
 
 1. Copy `repo:`, `base:`, the `rules:` and every unsettled line into your own brief. Check each against live
    state as you copy: a line can have been settled since.
-2. Leave each line one owner. From a brief: `scripts/trim_brief.py <old brief> --wave --handed-on`. From a
-   handoff: delete that one file, and nothing beside it: it sits in the shared temp folder.
+2. Leave each line one owner: `scripts/trim_brief.py <old brief> --wave --handed-on`. From a handoff, do both steps on
+   the brief it points at, then delete that one file, and nothing beside it: it sits in the shared temp folder.
 3. Ask the questions of `SKILL.md` § 1 and § 2 anew: approvals and models do not carry over.
 
 Done when the old brief holds no `open:` line, or the handoff is gone, and yours holds every line still live.

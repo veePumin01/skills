@@ -42,7 +42,7 @@ TEST: <new|run|none>    <- optional advice, references/tests.md; on new, the CHE
 CASES: <optional, for a ticket with a rule and no plan checkpoint: each state you already know matters -> what
 happens then. Settled here, a review does not find them one round at a time>
 STEPS: Call the Skill tool: <the map's skill for this step, then any other this ticket gains from; one line each, in order;
-or `STEPS: none - <why>`>
+one that the Skill tool refuses: references/companions.md, Starting one; or `STEPS: none - <why>`>
 RULES: <the brief's rules: lines>
 CHECK: <command> -> <the printed line that proves one criterion>    <- as many as the ticket is worth
 SCOPE:
@@ -93,5 +93,5 @@ Report each as <file:line> <what goes wrong, for whom>, or "nothing found" and w
 ```
 
 Rule on each finding: one that holds goes back in `REVISE`, one you reject gets a `note:`. After a second `REVISE`, send
-`APPROVE` with what is missing as an `ADD:`, or split the ticket; the operator settles a point that is theirs. The `APPROVE` says what was checked. Leave the how of a
-fix to the lane: one you prescribe untested is a common cause of the next round.
+`APPROVE` with what is missing as an `ADD:`, or split the ticket; the operator settles a point that is theirs. The form of the answer:
+`references/messages.md` § RULING.

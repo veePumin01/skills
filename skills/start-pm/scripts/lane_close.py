@@ -24,7 +24,7 @@ Dispatches and terminals by its worktree. Then:
      `tokens <lane>: in= out= cache_write= cache_read=`, then `tools <lane>: <tool>=<calls>/<seconds>s`, slowest first;
   5. deletes the lane's transcripts, husks, side stores and ~/.claude.json entry for good through
      sweep_husks.py, which refuses anything the usage sheet still counts; then prints the traces left.
-  6. on CLOSED only, removes a `--spec` file a failed start kept (a started lane's spec lives in Orca), and
+  6. on CLOSED only, removes a `--spec` file a failed start kept (a started lane's spec stays, for the review), and
      the `in-lane` label dispatch.py put on the issue, named by its claim record or `--issue` (KEPT keeps
      the claim: a fix round still holds it; `--release-claim` frees it anyway, for a new lane taking over).
      The claim record names the lane's worktree and repo, so a rerun after the worktree went still frees it.
@@ -295,10 +295,17 @@ def keep_reports():
     rc, src = git("rev-parse", "--path-format=absolute", "--git-path", "start-pm")
     if rc or not os.path.isdir(folder) or not os.path.isdir(src):
         return
-    files = [e.path for e in os.scandir(src) if e.is_file(follow_symlinks=False) and e.name.endswith(".md")
-             and e.name != "spec.md" and e.stat().st_size <= 200_000]
+    notes = [e for e in os.scandir(src) if e.is_file(follow_symlinks=False) and e.name.endswith(".md") and e.name != "spec.md"]
+    files = [e.path for e in notes if e.stat().st_size <= 200_000]
+    for e in notes:
+        if e.path not in files:
+            print(f"note: report {e.name} not kept: {e.stat().st_size // 1000} KB, over 200 KB")
     if files:
-        to = os.path.join(folder, "reports", os.path.basename(wt))
+        base = to = os.path.join(folder, "reports", os.path.basename(wt))
+        n = 1
+        while os.path.exists(to):  # another repo's lane, or an earlier one, had this name
+            n += 1
+            to = f"{base}-{n}"
         print(f"{'DRY ' if a.dry_run else ''}reports kept: {len(files)} in {to}")
         if not a.dry_run:
             os.makedirs(to, exist_ok=True)

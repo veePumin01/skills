@@ -513,7 +513,9 @@ def agent_ready():
         if not (first and "Trust this repository?" in screen
                 and re.search(r"(?m)^\s*❯ No, continue without its permissions\s*$", screen)):
             break
-        run(ORCA, "terminal", "send", "--terminal", h, "--enter", "--json", *ENV)
+        rc, out = run(ORCA, "terminal", "send", "--terminal", h, "--enter", "--json", *ENV)
+        if rc:
+            refuse(f"the repo asks for permissions of its own, and the answer No was not sent: {out[:300]}", screen)
         print("the repo asks for permissions of its own: answered No, the lane runs without them")
     if rc:
         refuse(f"tui-idle wait exited {rc}; the lane is not idle: {out[:300]}", screen)

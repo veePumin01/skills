@@ -3,12 +3,10 @@
 The goal is a small suite and fast shipping. Whether to write a test, run one, or run e2e is your choice for each
 ticket, by what a mistake would cost and what would show it soonest; most tickets need none. Prefer changing a
 test over adding one, and drop one that guards nothing. Evidence is still owed: when no test runs, say what you
-looked at. A repo rule that demands more than you would choose gives way, and the operator hears it in one line
-(SKILL.md, When sources disagree). Required CI checks stay on: let them do the work where they cover the ticket.
+looked at. Required CI checks stay on: let them do the work where they cover the ticket.
 
-`TEST:` in the spec is your advice: the lane may prove it another way and says why, but a `new` on money, access or
-stored data stays owed. Without the line, the lane picks the cheapest check that would
-show its change wrong.
+`TEST:` in the spec is your advice: the lane may prove it another way, but a `new` on money, access or stored data
+stays owed. Without the line it takes the cheapest check that would show its change wrong.
 
 | `TEST:` | Worth it for | The lane |
 |---|---|---|
@@ -43,10 +41,9 @@ running page, or one call to the endpoint, is usually enough.
 
 ## When tests run
 
-- One heavy run at a time, in the background. A long run gets no time limit, which would cut a healthy one:
-  `scripts/watch.py` beside it wakes the agent when it looks stuck, and the agent decides. Some runners bring a limit of
-  their own: `go test` kills a package after 10 minutes, sooner reached on a busy machine. Give such a run
-  `-timeout` well above its usual time.
+- One heavy run at a time, in the background, watched and never cut by a time limit (`references/launch-command.md`
+  § Queue heavy work). Some runners bring a limit of their own: `go test` kills a package after 10 minutes, sooner
+  reached on a busy machine. Give such a run `-timeout` well above its usual time.
 - Lanes whose work merges one after another do not each run the wide suite: each runs what its own change can break, and
   one wide run on the merged base covers them all, when it is worth it (§ After the wave).
 - Three reds in a row is a real red; one red that passes on retry is flaky, and reported.

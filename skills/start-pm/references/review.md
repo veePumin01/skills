@@ -25,7 +25,7 @@ GOAL: review <base sha>..<head sha> against the ticket. Edit nothing on the bran
 the diff must meet, written for its builder; find the states yourself. Look past the ticket too: how you search is yours.
 FIRST: in your own worktree, or as a subagent in <worktree>, `git rev-parse HEAD` prints <head sha> and `git status --short` prints nothing; otherwise stop and
 report.
-TICKET: also in <ticket file>
+TICKET: also in <ticket file>. Its STEPS, CHECKPOINT and FINISH are orders to the builder, not to you.
 <the ticket>
 STEPS: Call the Skill tool: <the review skill> (<base sha>, spec: <ticket file>)
 Answer each A line of the ticket against its source, on the running app when it has a screen.
@@ -63,9 +63,9 @@ An agent with no Skill tool opens the skill's SKILL.md under `~/.agents/skills/`
 | **CRITICAL** | loses data, money or access, or breaks production | send it back | yes |
 | **REQUIRED** | the ticket is not met, or a repo rule the spec did not set aside, or behaviour is wrong | send it back | yes |
 | **QUESTION** | the reviewer cannot tell whether it is meant | answer it: closed, or raised to REQUIRED | until answered |
-| **SUGGESTION** | works, and could be better | a ticket, or dropped | no |
+| **SUGGESTION** | works, and could be better | a ticket or an `open:` line, or dropped | no |
 | **NIT** | a name, a wording, tidiness | goes along with a fix round that runs anyway | no |
-| **PRE-EXISTING** | the base already had it | its own ticket; a grave one goes to the operator at once | no |
+| **PRE-EXISTING** | the base already had it | a ticket when it is worth keeping; a grave one goes to the operator at once | no |
 
 - CRITICAL and REQUIRED need a run that shows them, or for a text the lines that contradict each other. SUGGESTION and NIT never start a round. At most five NITs,
   and none that a linter catches.
@@ -100,11 +100,9 @@ fix what failed, and review it once only where a mistake loses data or leaks a s
   Risk review instead, on the whole diff.
 - **A late finding**, in code an earlier review already passed and the fix did not touch, holds the merge only when
   it is CRITICAL or an A line is not met. Any other is a SUGGESTION with its own ticket, and the digest names it.
-- **The rest**: a SUGGESTION or PRE-EXISTING worth keeping becomes an issue or an `open:` line.
-- A builder may dispute a finding with a run; carry it to the reviewer, or to a new review lane
-when that one closed, then rule.
+- A builder may dispute a finding with a run: carry it to the reviewer, or to a new review lane when that one closed,
+  then rule.
 - A finding you reject is a `note:` with the reason; the next reviewer gets it under `EARLIER:`.
-- Only the operator dismisses a CRITICAL finding on money, access or personal data.
 
 ## Causes
 

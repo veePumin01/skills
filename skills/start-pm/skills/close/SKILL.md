@@ -25,9 +25,10 @@ to another session, or to nobody you can name, stays as found and is listed. Pat
      next session. `../../references/files.md` § Writing a handoff
    - **Do not close yet**: you go on with the first open item
 
-   A look back worth offering, after a wave that went slowly or in rounds (`../../references/tune.md`), joins this
-   question: it needs the lanes' transcripts, which the clean-up deletes. Ask nothing when nothing is open. When their
-   message already asks for a handoff, write it. In away mode write none: the `open:` lines carry the work.
+   Skip it when their message already answers it, as one that asks for a handoff does, and in away mode, where the
+   `open:` lines carry the work. After a wave that went slowly or in rounds, offer a look back
+   (`../../references/tune.md`) as a second question of the same call, or alone when nothing is open: it needs the
+   lanes' transcripts, which the clean-up deletes. Otherwise a close with nothing open asks nothing.
 4. **The way back**, before anything is deleted: for each production change of this session, where does it live, and does
    it still work once the worktrees, branches and scratchpad are gone? If not, move it somewhere that stays, or keep its
    source.
@@ -38,7 +39,7 @@ to another session, or to nobody you can name, stays as found and is listed. Pat
    - the browser tabs you opened
    - worktrees and branches that are clean **and** merged
    - junk files, then what is in your scratchpad. The session's transcript stays
-   - the brief: `../../scripts/trim_brief.py --wave`. On a `WARN size` line, move to `done.md` by hand what binds nothing
+   - the brief, when there is one: `../../scripts/trim_brief.py --wave`. On a `WARN size` line, move to `done.md` by hand what binds nothing
      any more, until only open work, live rules and live approvals are left
    - last, `../../scripts/sweep_husks.py --finish`, unless it ran after the last wave; the operator decides on what it lists
 6. **Check again** from live state: `../../scripts/closing.py` when there is a brief, `git status` and

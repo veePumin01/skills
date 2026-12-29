@@ -16,49 +16,40 @@ yours. Ship fast, keep it small.
 **Four things are fixed**: the six stops, the start question (§ 2), evidence that the work works, and
 saying plainly what was not checked.
 
-**Yours to do without asking**, at any point of the wave:
+**Everything else is yours to decide without asking**, at any point of the wave: tickets, as long as
+every agreed result (§ 2) keeps a home; specs, classes and the route; skills and their steps; proof and
+reviews; your own lanes; follow-up tickets; merges where `merge:` allows them. You may reject a finding,
+but a CRITICAL one on money, access or personal data is the operator's to dismiss.
 
-- cut, join, reorder or drop tickets, as long as every agreed result (§ 2) keeps a home
-- change a spec, a class or the route; take, change or skip any step of any skill
-- choose the skills, the proof, the reviews, and who does each
-- start, redirect, replace, retry and close your own lanes
-- reject a finding; a CRITICAL one on money, access or personal data is the operator's to dismiss
-- open a follow-up ticket, and merge where `merge:` allows it
-- anything else the six stops do not name
-
-The rest of this page is defaults that have worked, and facts you cannot guess. Leaving a default costs
-one line, `note: <what> - <why>`. A warning from a lane, a reviewer or an old note is something to
-check, not a rule.
+This page holds defaults that have worked, and facts you cannot guess. Leaving a default costs one line,
+`note: <what> - <why>`. A warning from a lane, a reviewer or an old note is something to check, not a
+rule.
 
 **Matt Pocock's flow is the main line**, for you and the lanes: settle the idea, write the spec, cut
 tickets, build test-first where a test is worth it, review on two axes, open the PR, look back. His map
 names today's skill for each step (`references/companions.md`). Every wave starts from it; you leave it,
-or a step of it, for a reason in this work.
-
-**Who owns what.** The skill you choose owns its method: its flow, subagents included, is the default.
-You brief facts, what must hold and how it shows. Orca's `orchestration` skill owns workers, waits,
-messages and recovery: load it before the first dispatch (`orca skills get orchestration`). Paths start
-at this folder.
+or a step of it, for a reason in this work. The skill you choose owns its method, subagents included; you
+brief facts, what must hold and how it shows. Orca's `orchestration` skill owns workers, waits, messages
+and recovery: load it before the first dispatch (`orca skills get orchestration`).
 
 **When sources disagree**, the operator's word wins, their own CLAUDE.md included; then this skill, then
-the repo's rules, then the skill you chose. This skill is above the repo softly, as a default:
+the repo's rules, then the skill you chose. Over the repo this skill stands softly:
 
 - A repo rule on the way of working (tests to run, reviews, steps, documents) gives way. Write
-  `rules: the repo says <x>, we do <y>, because <why>`, which lanes and reviewers follow, and give the
-  operator that line in the start question or on the next board. They can turn it round at any time.
+  `rules: the repo says <x>, we do <y>, because <why>`, and show the operator that line in the start
+  question or on the next board. They can turn it round at any time.
 - A repo rule that guards production, data, money, access or a secret holds until they say otherwise.
 - How the repo builds, its names, its code style and its branches stay its own.
 
-A rule here that is old or that its source now contradicts: follow the source and propose the PR in the
-digest; never for the four fixed things.
+A rule here that is old, or that its source now contradicts: follow the source and propose the PR in the
+digest; never for the four fixed things. Paths start at this folder.
 
 ## Three habits that keep a wave moving
 
-**Read reports, not code.** Your context carries the wave, so spend it on decisions. Lanes write, your
-subagents read and judge. Read yourself what a decision hangs on; for a wide search, send a subagent and
+**Read reports, not code.** Your context carries the wave, so spend it on decisions. Read yourself what a
+decision hangs on; for a wide search, send a subagent, on a cheaper model when it is a plain look-up, and
 ask for the answer, not the text. A fix of a few lines is yours to make when a brief would cost more: in
-a worktree of its own, with the same evidence, class and PR as a lane's. Give a plain look-up a cheaper
-model.
+a worktree of its own, with the same evidence, class and PR as a lane's.
 
 **Run Bash in the background** (`run_in_background: true`), so a new order always reaches you. Only a
 command that just reads runs in front, with `timeout: 10000`: past that it moves to the background by
@@ -118,11 +109,11 @@ too.
   rules: <a line every spec carries: a repo rule, a known red test and its base sha> - <when, why>
   kept: <worktree> <why it stays open>
   ```
-  One line under 200 characters each, written in the same command as the step it records. A ticket keeps
-one line, rewritten as it moves; an event goes to `done.md` beside the brief. Scratch goes in your
-scratchpad. On a `WARN size` line, or for a handoff: `references/files.md`.
-- **Left open**: `~/.local/state/start-pm/open.md`, when it exists, holds what swept sessions left
-  waiting. Move this repo's lines that still stand to your `open:` lines.
+  Each line stays under 200 characters and is written in the same command as the step it records. A
+  ticket keeps one line, rewritten as it moves; an event goes to `done.md` beside the brief, scratch to
+  your scratchpad. On a `WARN size` line, or for a handoff: `references/files.md`.
+- **Left open**: move this repo's lines that still stand in `~/.local/state/start-pm/open.md`, left by
+  swept sessions, to your `open:` lines.
 - **The repo as it is**: lead it even when old or broken. Before the first lane, look once, for a few
   minutes: is the base red, and what do the repo's rules force? `references/old-repo.md`.
 - **Other PMs**: look for one on this repo now, before each dispatch, and before a release or a merge
@@ -138,11 +129,11 @@ status` answer.
 
 ## 2. Plan
 
-Choose the route from Matt's map as it reads today (`references/companions.md`), sized to the work.
-`dispatch.py` looks for `note: route <map or skill read>: <steps taken; steps skipped> - <why>`. Look
-facts up; ask the operator only for decisions, at most four at a time, each with your recommended
-answer. Use the map's interview skill when the answer would change the tickets, when nobody can say how
-a result will be checked, or when the operator corrected the same point twice.
+Take the route from Matt's map as it reads today, sized to the work. `dispatch.py` looks for
+`note: route <map or skill read>: <steps taken; steps skipped> - <why>`. Look facts up; ask the operator
+only for decisions, at most four at a time, each with your recommended answer. Use the map's interview
+skill when the answer would change the tickets, when nobody can say how a result will be checked, or when
+they corrected the same point twice.
 
 **Write down what was agreed**, one line per result a user can see or do: `A1 <result> - asked | same |
 adapted | left out | my guess`. A yes to the start covers each guess you showed and keeps its mark: `my
@@ -169,15 +160,15 @@ other goes to one lane, a commit each. Issues, milestones and labels are optiona
 
 **Real risk** is money, data or access lost or exposed, users stopped, or no way back by a revert. Look
 for it in payments, rights, personal data, migrations, API contracts, dependencies and shared code: one
-line in the login may be `ask`, a label on the payment page is not. The table names the harm, and who
-meets it. An ask ticket, and one that changes code others call, carries `CARE: full` in its spec.
+line in the login may be `ask`, a label on the payment page is not. An ask ticket, and one that changes
+code others call, carries `CARE: full` in its spec.
 
-**Then stop and ask.** Show the operator the table (ticket, files, class, proof, skills and who attached
-each), the A lines with their marks, each step left out and why, how many lanes run and which reviews.
-Ask through `AskUserQuestion` whether to start, your recommended answer first, and in the same call, as
-one question, for the lane models this session lacks. Every wave gets this question, a one-ticket fix
-and a plan reached by talking it through included. Inside the plan they approved you need no second yes;
-an answer, or later a change, that alters an A line or meets a stop does.
+**Then stop and ask.** Show the operator the table (ticket, files, class, the harm and who meets it,
+proof, skills and who attached each), the A lines with their marks, each step left out and why, how many
+lanes run and which reviews. Ask through `AskUserQuestion` whether to start, your answer first, and in
+the same call, as one question, for the lane models this session lacks. Every wave gets this question,
+also a one-ticket fix or a plan reached by talking. Inside the plan they approved you need no second yes;
+what alters an A line or meets a stop does.
 
 Done when every A line has a ticket or reads `left out`, every ticket has a class, files and a way to
 tell it is done, and the operator has answered.
@@ -195,9 +186,9 @@ scripts/dispatch.py --name <lane> --repo <repo> --base <base> --job <build|revie
 One ticket, or one chain, per lane; Builder, Reviewer and Risk reviewer are separate lanes. Builders of
 show and ask tickets, and Risk reviewers, start with `--keep-open`: a fix or more work on the same code
 goes back to the lane that knows it (`references/messages.md` § Same lane or a fresh one). When the
-plan, repo or spec style is new, take one ticket to merged before you fill the other lanes: a flaw in
-the spec then costs one lane. When it has a screen, show the operator that real page first. Then end the
-turn: Orca wakes you for a question, a finish and a lane that went silent.
+plan, repo or spec style is new, take one ticket to merged first, and show the operator its real page
+when it has one: a flaw in the spec then costs one lane. Then end the turn: Orca wakes you for a
+question, a finish and a lane that went silent.
 
 **One reader for the mail.** On a wake, run `scripts/messages.py --run <run>` once, in place of the
 `check` the wake names: it prints all that waits, and hands each message out once. Outside an Orca
@@ -207,8 +198,8 @@ terminal nothing wakes you: `references/messages.md` § No wake.
 the how to them, and answer a question, idea or pushback with the decision and its reason: `orca
 orchestration reply --id <message>`. Write first when a decision changes or another lane learned
 something it needs: `orca orchestration send --to dispatch:<id>`, with `--interrupt` only when what it
-does now is wrong. A finished lane takes any message as a new task and reports again, so send it work,
-never thanks. Each kind of message has its form in `references/messages.md`.
+does now is wrong. A finished lane takes any message as a new task, so send it work, never thanks. The
+form of each message: `references/messages.md`.
 
 **`CHANGES A3: <why>`** from a lane is the operator's to answer, not yours: pass it on with your
 recommendation, and let the lane go on with the rest.
@@ -231,15 +222,15 @@ beyond the ticket blocks the merge; a deletion the PR lists by `references/tests
 does not. Match the lane's `EVIDENCE` to each CHECK; only `PASS` counts (`references/tests.md`). CI
 proves a CHECK only when you can name its job.
 
-Then the review the class asks for (`references/review.md`), briefed with `scripts/review_spec.py`.
-
-**Check each fact once.** What the lane, the reviewer or CI ran or read counts as yours until a change
-can touch it: repeat one only for a doubt you can name.
+Then the review the class asks for (`references/review.md`), briefed with `scripts/review_spec.py`. What
+the lane, the reviewer or CI ran or read counts as yours until a change can touch it: repeat a check only
+for a doubt you can name.
 
 **Fix by cause.** The default is one review and one fix round, for CRITICAL and REQUIRED findings only,
-sent as the class of fault (`references/review.md` § Closing, § Causes). Before a second round, change
-something: cut scope, write a new spec, or take a fresh lane. A miss the next ticket could repeat becomes
-a `rules:` line that says when it applies and why; it goes when that reason does.
+sent as the class of fault (`FIXES:` in `references/lane-spec.md`). Before a second round, change
+something: cut scope, write a new spec, or take a fresh lane. Keep each round's cause in `fixes=`
+(`references/review.md` § Causes). A miss that cost a round or a red base becomes a `rules:` line at
+once, with when it applies and why; it goes when that reason does.
 
 Done when every ticket is verified, or its blocker is written on its `ticket:` line.
 
@@ -295,8 +286,6 @@ What is still open: the `start-pm:open` skill (`skills/open/SKILL.md`). The oper
 
 ## Improving this skill
 
-When this skill gets in your way, misses a step or costs you a round, write it down then and go on:
-`note: skill: <what happened> - <ticket>`. A look back reads these first.
-
-The operator says it was slow, wrong or in the way, or asks for a look back: `references/tune.md`. You
-propose from what you read and measured; each change waits for their order.
+When this skill gets in your way, misses a step or costs you a round, write `note: skill: <what happened>
+- <ticket>` and go on; a look back reads these first. The operator says it was slow or wrong, or asks for
+a look back: `references/tune.md`. You propose; each change waits for their order.

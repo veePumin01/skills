@@ -9,7 +9,8 @@ Newest first, one line per PR. Each version is a [release](https://github.com/ve
   work is left open. Matt's skill writes the handoff as it stands; our own template is gone. The close also trims a brief that grew past its ceiling.
   Check: a close with nothing open that asks nothing, and one with open work that asks once.
 - **Matt's flow is named as the main line.** The page only said that his map tells which skill fits a step, lanes never heard of it, and some waves were
-  planned without it. A small piece of work now skips steps, not the map. Check: `note: route` lines that start from the map.
+  planned without it. A small piece of work now skips steps, not the map, and a repo's own skill takes a step only where it holds facts of that repo.
+  Check: `note: route` lines that start from the map.
 - **Lanes look for the misses that keep coming back.** Six reworked tickets with detailed specs missed the same four things: old rows or the old build
   around a deploy, a lost answer or another person's change, the feature switched off, and leftovers of a removal under other words. The rules and the
   plan now name them. Tried on the lane model, three runs each: old rows were missed in one of three with the old text, in none with the new; a removal came out
@@ -18,6 +19,8 @@ Newest first, one line per PR. Each version is a [release](https://github.com/ve
   for the review, and a review lane no longer counts as an overlap. `lane_close.py` keeps a lane's `.md` reports before it removes the worktree.
   Check: no PM with a start script of its own.
 - **Reviewers report every finding.** The report had a usual length of 15 lines, which can drop one. Check: no finding that turns up only in the full output.
+- **Less text for the same rules.** Rules that stood in two places are in one, and `SKILL.md` is under its 18,500 characters again. A second agent compared
+  every page with 1.22.0 for lost or changed rules. Check: no rule of 1.22.0 that a PM or lane misses.
 - **A `rules:` line says when it applies and why**, and goes when that reason does. Check: a brief whose rules still hold.
 
 ## 1.22.0 - 2026-12-29
