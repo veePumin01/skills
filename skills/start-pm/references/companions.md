@@ -6,12 +6,12 @@ says where to find today's.
 ## Choosing one
 
 Matt Pocock keeps a map of his own skills: `~/.claude/skills/ask-matt/SKILL.md`. Open it with Read when
-you plan, once a session. Its main flow, idea to ship, is your starting route; its on-ramps cover raw
-issues, hard bugs and work too big for one plan. Then choose freely: any skill, at any step, in the order
-this work needs. Skip what adds nothing; the brief's `note: route` line (SKILL.md § 2) names what you
-took and skipped, so write it after reading the map.
+you plan, once a session. Its main flow, idea to ship, is the main line of every wave; its on-ramps cover raw
+issues, hard bugs and work too big for one plan. A small or settled piece of work joins it further along: it skips
+steps, not the map. Where this work needs another skill, step or order, choose it freely and say why. The brief's
+`note: route` line (SKILL.md § 2) names what you took and skipped, so write it after reading the map.
 
-- **The repo's own skill** for a step comes first.
+- **A repo's own skill** takes a step where it holds facts of that repo, such as its release or how to start the app.
 - **Read a skill's SKILL.md before you rely on it.** What it says today beats the map, this kit and your
   memory.
 - **The map is not the whole shelf.** When it has no step for the work, or its step fits poorly, print every
@@ -41,7 +41,7 @@ The Skill tool refuses a skill with `disable-model-invocation: true`, so:
   line.
 - **It does not** (it turns what is settled into a spec, tickets or lessons): the start question offers
   both ways, the operator types `/<name>` or you follow its SKILL.md, with your pick first. In away mode follow it
-  yourself and write a `note:`. This kit's owner allows that.
+  yourself and write a `note:`; what they have not confirmed yet stays an unpublished draft. This kit's owner allows that.
 
 When lanes keep working out how to start the app, suggest `/create-verify-skill` to the operator: it writes that
 down once in the repo, and a lane then names that skill on its `STEPS:` line.
@@ -52,7 +52,8 @@ A skill's flow is the default, the subagents it starts to read or judge included
 the builders it would start are your lanes, and the merge is yours. When another step does not fit, take a
 skill that does, or change or skip the step: write which, and why, in a `note:` and in the spec. For a review,
 saving tokens is no reason on its own; a loop that stopped making progress is. Questions it would ask the operator about facts, you
-look up; the decisions it would ask about go in the start question. The six stops hold inside every skill.
+look up; the decisions it would ask about go in the start question, except the check at the end of an interview that you both
+mean the same (SKILL.md § 2). The six stops hold inside every skill.
 A skill a lane must use is named on its `STEPS:` line: a lane does not find it by itself for certain.
 
 ## Stack skills in a lane

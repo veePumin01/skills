@@ -12,7 +12,8 @@ scripts/dispatch.py --name <lane> ...   # the whole line: SKILL.md § 3
 scripts/dispatch.py --retry-of <dispatch> --task <task> --worktree <path> --job <job> --run <run>
 ```
 
-Orca then holds the one copy (`orca orchestration brief --dispatch <id>`).
+Your file stays and can be the review's `--ticket`. What the lane got, its rules included, is in Orca:
+`orca orchestration brief --dispatch <id>`.
 
 ## The template
 
@@ -40,7 +41,8 @@ CHECKPOINT: plan        <- ask tickets only, with § Plan checkpoint copied in
 TEST: <new|run|none>    <- optional advice, references/tests.md; on new, the CHECK lines are the agreed test seams
 CASES: <optional, for a ticket with a rule and no plan checkpoint: each state you already know matters -> what
 happens then. Settled here, a review does not find them one round at a time>
-STEPS: Call the Skill tool: <a skill you chose for this ticket; one line each, in order; or `STEPS: none - <why>`>
+STEPS: Call the Skill tool: <the map's skill for this step, then any other this ticket gains from; one line each, in order;
+one that the Skill tool refuses: references/companions.md, Starting one; or `STEPS: none - <why>`>
 RULES: <the brief's rules: lines>
 CHECK: <command> -> <the printed line that proves one criterion>    <- as many as the ticket is worth
 SCOPE:
@@ -70,9 +72,11 @@ with evidence, and send it again. A point the PM has ruled on twice is settled.
 PLAN: <the approach, at most five lines>
 TOUCHES: <what you expect to touch>
 PATHS: <each place that reads, writes, copies, logs or exports what this ticket governs, and each test that
-asserts the old behaviour> - <covered | needs the PM, and why>; found with <the search you ran>
-STATES: <each state the rule must hold in: another user, closed, zero, empty, late, repeated, failed, and
-those only this code has> - <what happens then>
+asserts the old behaviour; for a removal, also the words people see for it> - <covered | needs the PM, and why>;
+found with <the search you ran>
+STATES: <each state the rule must hold in: another user, closed, zero, empty, late, repeated, failed; old rows, and
+the old build beside this one or after a rollback; an answer lost, then a reload; another person changed it first; the
+feature switched off; and those only this code has> - <what happens then>
 RISKS: <what could break> - <the fact that makes it safe> - <how you checked that fact>
 QUESTIONS: <what the ticket leaves open, or none>
 ```
@@ -89,5 +93,5 @@ Report each as <file:line> <what goes wrong, for whom>, or "nothing found" and w
 ```
 
 Rule on each finding: one that holds goes back in `REVISE`, one you reject gets a `note:`. After a second `REVISE`, send
-`APPROVE` with what is missing as an `ADD:`, or split the ticket; the operator settles a point that is theirs. The `APPROVE` says what was checked. Leave the how of a
-fix to the lane: one you prescribe untested is a common cause of the next round.
+`APPROVE` with what is missing as an `ADD:`, or split the ticket; the operator settles a point that is theirs. The form of the answer:
+`references/messages.md` § RULING.

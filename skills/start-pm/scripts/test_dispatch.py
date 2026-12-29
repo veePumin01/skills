@@ -24,7 +24,8 @@ case "$1 $2" in
     printf '{"ok":true,"result":{"terminal":{"handle":"%s"}}}\n' "${ORCA_NEW_TERM-term_new}"; exit 0;;
   "terminal close") exit 0;;
   "terminal list") cat "$ORCA_TERMS"; exit 0;;
-  "terminal wait") exit "${ORCA_WAIT_RC:-0}";;
+  "terminal wait") grep -q "Trust this repository" "$ORCA_SCREEN" 2>/dev/null && exit 1; exit "${ORCA_WAIT_RC:-0}";;
+  "terminal send") [ -n "$ORCA_SCREEN2" ] && cat "$ORCA_SCREEN2" > "$ORCA_SCREEN"; exit 0;;
   "terminal read") cat "$ORCA_SCREEN"; exit 0;;
   "orchestration worker-list") [ -n "$ORCA_WORKERS" ] && { cat "$ORCA_WORKERS"; exit 0; };;
   "orchestration brief") [ -n "$ORCA_BRIEF" ] && { cat "$ORCA_BRIEF"; exit 0; };;
@@ -220,6 +221,25 @@ def test_menu_refusal(tmp):
           rc != 0 and not any(c.startswith("orchestration worker-start") for c in calls), (rc, out))
 
 
+def test_repo_permissions(tmp):
+    """2026-12-29: a repo with its own permission settings asks at every start; the PM answered No by a script of its own."""
+    ask = ("Trust this repository?", " Files here can run code without asking.")
+    no, yes = "No, continue without its permissions", "Yes, I trust this repository"
+    f = Fixture(tmp)
+    ready = f.screen(*PROMPT)
+    os.rename(ready, f.path("ready.json"))
+    env = {"ORCA_TERMS": f.terminals(), "ORCA_SCREEN2": f.path("ready.json"),
+           "ORCA_SCREEN": f.screen(*ask, f" ❯ {no}", f"   {yes}", " enter to confirm · esc to cancel")}
+    rc, out, calls = f.dispatch(env=env)
+    sends = [c for c in calls if c.startswith("terminal send")]
+    check("a repo that asks for its own permissions gets No, once, and the lane starts",
+          rc == 0 and len(sends) == 1 and "--enter" in sends[0] and "answered No" in out, (rc, sends, out))
+    env["ORCA_SCREEN"] = f.screen(*ask, f"   {no}", f" ❯ {yes}")
+    rc, out, calls = f.dispatch(env=env)
+    check("with Yes under the cursor no key is sent and nothing starts", rc != 0 and not any(
+        c.startswith(("terminal send", "orchestration worker-start")) for c in calls), (rc, calls))
+
+
 def test_trust_word_in_path(tmp):
     f = Fixture(tmp)
     rc, out, calls = f.dispatch(env={"ORCA_TERMS": f.terminals(),
@@ -320,8 +340,9 @@ def test_spec_file(tmp):
     check("a relative spec file reaches worker-start by its absolute path",
           rc == 0 and start and re.search(r"--spec-file /\S+/start-pm/spec\.md ", start[0])
           and os.path.exists(got) and "GOAL: from the file" in open(got).read(), (rc, start, out))
-    check("a started lane's spec file is removed: Orca's Task holds the one copy",
-          rc == 0 and not os.path.exists(f.path("spec-a.md")), (rc, os.listdir(tmp)))
+    sent = re.search(r"--spec-file (/\S+/start-pm/spec\.md) ", start[0]) if start else None
+    check("a started lane leaves the PM's spec file, for the review; only the filled copy goes",
+          rc == 0 and os.path.exists(f.path("spec-a.md")) and sent and not os.path.exists(sent[1]), (rc, os.listdir(tmp)))
     for label, path in (("a missing", f.path("nope.md")), ("an empty", f.path("blank.md"))):
         f.write("blank.md", "  \n")
         rc, out, calls = f.dispatch(spec=path, env={"ORCA_TERMS": f.terminals()})
@@ -614,13 +635,18 @@ def test_overlap(tmp):
     sid = "s1"
     brief = os.path.join(f.home, ".local/state/start-pm/sessions", sid, "brief.md")
     os.makedirs(os.path.dirname(brief))
-    open(brief, "w").write("name: t\nlaunch.build: hro\nnote: route x - y\n")
+    open(brief, "w").write("name: t\nlaunch.build: hro\nlaunch.review: hro\nnote: route x - y\n")
     f.write("spec-ov.md", "TICKET: x\nSCOPE:\n- src/a.go\n")
     env.update(ORCA_TERMS=f.terminals(), ORCA_SCREEN=f.screen(*PROMPT), CLAUDE_CODE_SESSION_ID=sid)
     rc, out, calls = f.dispatch("--allow-overlap", "one release", spec=spec, env=env)
     check("--allow-overlap starts the lane and writes the reason to the brief",
           rc == 0 and "note: overlap lane-1 meets lane-0 (ctx_live): src/a.go - one release" in open(brief).read(),
           (rc, out, open(brief).read()))
+    rc, out, calls = f.dispatch(spec=spec, env=env, job="review")
+    check("a review lane edits nothing: its SCOPE meets nobody's", rc == 0 and "overlap" not in out, out)
+    f.write("brief.txt", "=== TASK ===\nGOAL: review a1..b2 against the ticket. Edit nothing on the branch\nSCOPE:\n- src/a.go\n")
+    rc, out, calls = f.dispatch(spec=spec, env=env)
+    check("a live review lane blocks no builder", rc == 0 and "overlap" not in out, out)
     f.write("brief.txt", "=== TASK ===\nSCOPE:\n- docs/b.md\n")
     f.write("spec-ov.md", "TICKET: x\nSCOPE:\n- src/a.go\n")
     rc, out, calls = f.dispatch(spec=spec, env=env)
@@ -628,7 +654,6 @@ def test_overlap(tmp):
     for label, change in (("worker-list", dict(ORCA_WORKERS=f.json("bad.json", {"ok": False}))),
                           ("a lane's brief", dict(ORCA_BRIEF=f.path("none.txt")))):
         f.write("none.txt", "no task here\n")
-        f.write("spec-ov.md", "TICKET: x\nSCOPE:\n- src/a.go\n")  # a started lane took the last one
         rc, out, calls = f.dispatch(spec=spec, env={**env, **change})
         check(f"an overlap check that cannot read {label} says so and still starts",
               rc == 0 and "WARN overlap not checked" in out, (rc, out))
@@ -714,7 +739,6 @@ def test_load_gate(tmp):
     rc, out, calls = f.dispatch(spec=f.path("spec-g.md"), env=env)
     check("load.gate: off leaves the GATE rule out", rc == 0 and "\nGATE:" not in open(got).read(), out)
     f.write("home/.claude/start-pm.md", before + "\nload.gate: queue --label {lane} --\n")
-    f.write("spec-g.md", "TICKET: x\n")  # a dispatched spec file is removed
     rc, out, calls = f.dispatch(spec=f.path("spec-g.md"), env=env)
     sent = open(got).read()
     check("a load.gate line reaches the lane with its own name in it",
@@ -771,7 +795,7 @@ def test_compact_window(tmp):
 
 for test in (test_compact_window, test_ticket_note, test_lane_rules, test_load_gate, test_scratch_filled, test_settings_warning, test_overlap, test_issue_claim, test_issue_held, test_issue_record, test_issue_label_created, test_issue_released_on_refusal,
              test_issue_dry_run, test_trust, test_home_config, test_spare_from_list, test_first_terminal, test_shell_refusal, test_windows_shell_refusal,
-             test_dialog_refusal, test_menu_refusal, test_trust_word_in_path, test_idle_failure, test_roles, test_unknown_job,
+             test_dialog_refusal, test_menu_refusal, test_repo_permissions, test_trust_word_in_path, test_idle_failure, test_roles, test_unknown_job,
              test_missing_line, test_session_launch_line, test_fresh_base, test_fetch_failure, test_spec_file, test_failed_start_keeps_spec,
              test_dry_run, test_keep_open, test_retry_of, test_retry_refusal, test_parallel_trust,
              test_stale_lock, test_git_bounded):

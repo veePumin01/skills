@@ -47,6 +47,9 @@ that way. A `load.gate:` line in `~/.claude/start-pm.md` changes the command for
 One suite can use every core, so on a small machine one slot is often faster than two. Every caller uses the
 same number of slots: change it when the queue is empty, and tell the lanes that run.
 
+Beside a run of your own that may take over 10 minutes, start `scripts/watch.py`: it wakes you when the run looks
+stuck, and stops nothing. The lanes have the same rule.
+
 ## When a lane compacts
 
 Every call rereads the lane's whole context, and `ollama launch` lets a 1M model fill nearly all of it.

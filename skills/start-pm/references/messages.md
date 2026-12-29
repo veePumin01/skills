@@ -16,7 +16,7 @@ Each session's brief names its repo, run and work. This prints the briefs on you
 `find ~/.local/state/start-pm/sessions -name brief.md -mtime -1 -exec grep -lE '^repo:.*/<repo folder>' {} +`.
 Of each but your own, read the `name:`, `base:`, `run:` and open `ticket:` lines: do they touch the paths, the branch or
 the release you are about to? If they do, agree who goes first, by the form below or a plain question. For a thing the
-machine shares, look for its name instead of the repo. Another PM's processes, lanes and worktrees stay its own: ask,
+machine shares, look for its name instead of the repo, and write at once when it looks stuck. Another PM's processes, lanes and worktrees stay its own: ask,
 and stop none of them.
 
 ## HOLD and FREE

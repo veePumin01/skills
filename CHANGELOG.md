@@ -2,6 +2,31 @@
 
 Newest first, one line per PR. Each version is a [release](https://github.com/veePumin01/skills/releases).
 
+## 1.23.0 - 2026-12-29
+
+- **Closing confirms the work and asks about a handoff.** `/start-pm:close` was typed about 17 times in 6 days, mostly to clean up and hear that the work
+  is done, and the PM decided on a handoff by itself. It now says what shows each finished item, and asks once whether you want a handoff, only when
+  work is left open. Matt's skill writes the handoff as it stands; our own template is gone. The close also trims a brief that grew past its ceiling.
+  Check: a close with nothing open that asks nothing, and one with open work that asks once.
+- **Matt's flow is named as the main line.** The page only said that his map tells which skill fits a step, lanes never heard of it, and some waves were
+  planned without it. A small piece of work now skips steps, not the map, and a repo's own skill takes a step only where it holds facts of that repo.
+  Check: `note: route` lines that start from the map.
+- **The PM pauses after an interview.** Matt's interview ends with a check that both sides mean the same, but the page moved every question to the
+  start of the lanes, so a PM went from the last answer straight to "start?" and the operator had to cancel to ask for the spec or add a point. The PM now
+  judges where a pause costs less than a wrong guess, usually right after the interview, and folds it into the start question for one ticket or a clear go.
+  Check: fewer cancelled start questions, and no PM that asks the same thing twice.
+- **Lanes look for the misses that keep coming back.** Six reworked tickets with detailed specs missed the same four things: old rows or the old build
+  around a deploy, a lost answer or another person's change, the feature switched off, and leftovers of a removal under other words. The rules and the
+  plan now name them. Tried on the lane model, three runs each: old rows were missed in one of three with the old text, in none with the new; a removal came out
+  clean with both. Check: `edge` rounds of the next two weeks, read by case, and no lane that adds locks or guards nobody asked for.
+- **Less work beside the scripts.** `dispatch.py` answers No when a repo asks for permissions of its own, so the lane starts; it leaves your spec file in place
+  for the review, and a review lane no longer counts as an overlap. `lane_close.py` keeps a lane's `.md` reports before it removes the worktree.
+  Check: no PM with a start script of its own.
+- **Reviewers report every finding.** The report had a usual length of 15 lines, which can drop one. Check: no finding that turns up only in the full output.
+- **Less text for the same rules.** Rules that stood in two places are in one, and `SKILL.md` is about 400 characters shorter. A second agent compared
+  every page with 1.22.0 for lost or changed rules. Check: no rule of 1.22.0 that a PM or lane misses.
+- **A `rules:` line says when it applies and why**, and goes when that reason does. Check: a brief whose rules still hold.
+
 ## 1.22.0 - 2026-12-29
 
 - **A shorter main page.** `SKILL.md` had grown past what Claude Code keeps after a compaction, so its end could be cut. Repeats and what a reference page

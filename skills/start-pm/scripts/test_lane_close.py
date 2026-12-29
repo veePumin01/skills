@@ -159,7 +159,19 @@ with tempfile.TemporaryDirectory() as tmp:
     w = workers(tmp, [("task_aaa111", "ctx_aaa", "term_aaa", wt)])
     spec = os.path.join(tmp, "spec-recon-a.md")
     open(spec, "w").write("TICKET: inline\n")
-    rc, out = run(tmp, home, "--run", "run_1", "--worktree", wt, "--spec", spec, env_extra={"ORCA_WORKERS": w})
+    scratch = sh("git", "-C", wt, "rev-parse", "--path-format=absolute", "--git-path", "start-pm").strip()
+    os.makedirs(os.path.join(scratch, "node_modules"))
+    for n, text in (("review-full.md", "F1 a finding"), ("spec.md", "the spec"), ("run.log", "x"), ("big.md", "x" * 300_000)):
+        open(os.path.join(scratch, n), "w").write(text)
+    pm = os.path.join(home, ".local/state/start-pm/sessions/cur00000-0000-0000-0000-000000000000")
+    os.makedirs(os.path.join(pm, "reports", "recon-a"))  # a lane of the same name closed before
+    rc, out = run(tmp, home, "--run", "run_1", "--worktree", wt, "--spec", spec,
+                  env_extra={"ORCA_WORKERS": w})
+    saved = os.path.join(pm, "reports", "recon-a-2")
+    check("the lane's reports outlive its worktree: small .md files, not the spec or a log",
+          os.path.isdir(saved) and os.listdir(saved) == ["review-full.md"] and saved in out, out)
+    check("an earlier lane's reports are not written over, and one too large is named",
+          os.listdir(os.path.join(pm, "reports", "recon-a")) == [] and "big.md not kept" in out, out)
     calls = open(log).read() if os.path.exists(log) else ""
     check("clean lane: exit 0", rc == 0, out)
     check("worker released and only the lane's own terminal closed",
