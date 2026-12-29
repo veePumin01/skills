@@ -62,7 +62,9 @@ process you started before you report.
 SHELL: One plain command per Bash call. No `$(...)` inside `$(...)`, no `|| (...)` fallback, no heredoc
 inside `bash -c` or `zsh -c`, no `python3 -c` with a long body, no `exit $?` at the end: Claude Code
 cannot read such a line for certain and refuses it. Put anything longer in a script file under the
-scratch folder and run it by path; change files with Edit or Write, not a shell heredoc.
+scratch folder and run it by path; change files with Edit or Write, not a shell heredoc. Quote a pattern
+that is not for the shell, as in `--include='*.go'`: zsh stops the whole command when an open one matches
+nothing.
 REPORT: this format replaces the three-sentence summary Orca's preamble asks for; a REPORT in the spec
 above replaces this one. Write it to a file in the scratch folder and send worker_done with `--body-file`.
 About 15 lines, only these; leave out a line with nothing to say, except RESULT and EVIDENCE:

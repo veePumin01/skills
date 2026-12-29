@@ -37,6 +37,10 @@ CHANGED: <new sha; rebase needed or not>
 Write `note: hold told <run ids>` when you send it. `FREE` goes to every id on that note, then the note goes:
 a PM you forget keeps waiting. The operator is not the messenger.
 
+**A stop or a go for the whole machine** that the operator gives you goes to the other PMs at once, with their words. A
+stop you hear this way: hold your heavy runs. A go: ask your operator in one line whether it covers your wave too, since
+another PM's message is not their ok; do not stay paused in silence.
+
 **To pause a lane**, ask it for one `wip:` commit of everything, a push, and `worker_done --outcome failed`
 with what is left; one told only to stay idle never settles.
 

@@ -2,6 +2,13 @@
 
 Newest first, one line per PR. Each version is a [release](https://github.com/veePumin01/skills/releases).
 
+## Unreleased
+
+- **A go reaches the PMs that a stop reached.** After a stop for the whole machine, others were told to go on and one PM stayed paused for hours, since
+  nobody told it. A PM now passes both on, and the paused one asks you in one line. Check: a machine-wide stop after which every PM is running or has asked.
+- **Lanes quote search patterns.** zsh refuses an open `*` that matches nothing: 12 lost commands in 6 sessions in one day. Check: `no matches found` in
+  a day of transcripts.
+
 ## 1.20.0 - 2026-12-29
 
 - **A long run is watched, not cut off.** An agent that ended its turn wakes only when its command ends, so a stuck run went unseen, and a time limit
