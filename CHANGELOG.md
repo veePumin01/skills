@@ -8,6 +8,10 @@ Newest first, one line per PR. Each version is a [release](https://github.com/ve
   nobody told it. A PM now passes both on, and the paused one asks you in one line. Check: a machine-wide stop after which every PM is running or has asked.
 - **Lanes quote search patterns.** zsh refuses an open `*` that matches nothing: 12 lost commands in 6 sessions in one day. Check: `no matches found` in
   a day of transcripts.
+- **This skill stands above a repo's rules, softly.** A repo rule on the way of working, such as "run the full suite", used to hold until you answered,
+  so old rules kept slowing waves. The PM now goes by the skill, tells you in one line, and you can turn it round at any time. A repo rule that guards
+  production, data, money, access or a secret still holds until you say otherwise, and the repo keeps its build, names, style and branches.
+  Check: a repo that demands a full suite, where the wave goes on and you see the line.
 
 ## 1.20.0 - 2026-12-29
 

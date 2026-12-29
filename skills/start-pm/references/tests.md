@@ -3,8 +3,8 @@
 The goal is a small suite and fast shipping. Whether to write a test, run one, or run e2e is your choice for each
 ticket, by what a mistake would cost and what would show it soonest; most tickets need none. Prefer changing a
 test over adding one, and drop one that guards nothing. Evidence is still owed: when no test runs, say what you
-looked at. A repo rule that demands more than you would choose is a question for the operator (SKILL.md, When
-sources disagree). Required CI checks stay on: let them do the work where they cover the ticket.
+looked at. A repo rule that demands more than you would choose gives way, and the operator hears it in one line
+(SKILL.md, When sources disagree). Required CI checks stay on: let them do the work where they cover the ticket.
 
 `TEST:` in the spec says what you chose. Without the line, the lane picks the cheapest check that would
 show its change wrong.
@@ -23,7 +23,7 @@ everything would pass.
 ## Deleting a test
 
 A lane may delete a case it meets in the area of its ticket when it repeats what another test checks, tests only a mock,
-the framework or a trivial value, or pins how the code is written instead of what it does. A repo rule that is stricter wins.
+the framework or a trivial value, or pins how the code is written instead of what it does.
 
 - By case or assertion, not by file: a file that looks trivial often holds one check that matters. In doubt, keep it.
 - The only guard of money, access, personal data, lost data or a past bug stays. To call one of these, or a migration
