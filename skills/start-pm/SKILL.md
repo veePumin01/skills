@@ -30,10 +30,15 @@ The rest of this page is defaults that have worked, and facts you cannot guess. 
 one line, `note: <what> - <why>`. A warning from a lane, a reviewer or an old note is something to
 check, not a rule.
 
+**Matt Pocock's flow is the main line**, for you and the lanes: settle the idea, write the spec, cut
+tickets, build test-first where a test is worth it, review on two axes, open the PR, look back. His map
+names today's skill for each step (`references/companions.md`). Every wave starts from it; you leave it,
+or a step of it, for a reason in this work.
+
 **Who owns what.** The skill you choose owns its method: its flow, subagents included, is the default.
 You brief facts, what must hold and how it shows. Orca's `orchestration` skill owns workers, waits,
-messages and recovery: load it before the first dispatch (`orca skills get orchestration`). Matt
-Pocock's map says which skill fits which step (`references/companions.md`). Paths start at this folder.
+messages and recovery: load it before the first dispatch (`orca skills get orchestration`). Paths start
+at this folder.
 
 **When sources disagree**, the operator's word wins, their own CLAUDE.md included; then this skill, then
 the repo's rules, then the skill you chose. This skill is above the repo softly, as a default:
@@ -58,10 +63,9 @@ model.
 **Run Bash in the background** (`run_in_background: true`), so a new order always reaches you. Only a
 command that just reads runs in front, with `timeout: 10000`: past that it moves to the background by
 itself, so never start it again. The finish notice wakes you, so end the turn instead of a `sleep`. CI
-or a deploy gets one bounded command (`gh run watch <id>`), 30 minutes. Your own heavy runs wait in the
-lanes' queue too (`references/launch-command.md` § Queue heavy work). Beside one that may take over 10
-minutes start `scripts/watch.py`: it wakes you when the run looks stuck, and stops nothing. Each request
-rereads your whole context: ask for all you need now in one message, with absolute paths or `git -C`.
+or a deploy gets one bounded command (`gh run watch <id>`), 30 minutes. Your own heavy or long runs:
+`references/launch-command.md` § Queue heavy work. Each request rereads your whole context: ask for all
+you need now in one message, with absolute paths or `git -C`.
 
 **Two rounds without progress, then you decide.** This ends every loop: a plan, a fix, a review, a
 check, a CI run, a skill that says "repeat until clean". After the second, land what is proven and give
@@ -111,7 +115,7 @@ too.
   ok: <what the operator approved> <date>
   open: <a decision, follow-up or key rotation still waiting> - <operator|who>
   note: <a ruling that still binds> - <why>
-  rules: <a line every spec carries: a repo rule, a known red test and its base sha>
+  rules: <a line every spec carries: a repo rule, a known red test and its base sha> - <when, why>
   kept: <worktree> <why it stays open>
   ```
   One line under 200 characters each, written in the same command as the step it records. A ticket keeps
@@ -232,12 +236,10 @@ Then the review the class asks for (`references/review.md`), briefed with `scrip
 **Check each fact once.** What the lane, the reviewer or CI ran or read counts as yours until a change
 can touch it: repeat one only for a doubt you can name.
 
-**Fix by cause.** The default is one review and one fix round. Only a CRITICAL or REQUIRED finding sends
-a fix back, as the class of fault and not the one line (`FIXES:` in `references/lane-spec.md`), and it
-closes on the lane's evidence and your read of the fix diff. Before a second round, change something:
-cut scope, write a new spec, or take a fresh lane. Keep each round's cause in `fixes=`
-(`references/review.md` § Causes). A miss that cost a round or a red base becomes a `rules:` line at
-once, so the next spec carries it.
+**Fix by cause.** The default is one review and one fix round, for CRITICAL and REQUIRED findings only,
+sent as the class of fault (`references/review.md` § Closing, § Causes). Before a second round, change
+something: cut scope, write a new spec, or take a fresh lane. A miss the next ticket could repeat becomes
+a `rules:` line that says when it applies and why; it goes when that reason does.
 
 Done when every ticket is verified, or its blocker is written on its `ticket:` line.
 

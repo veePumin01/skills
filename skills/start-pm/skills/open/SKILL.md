@@ -13,7 +13,8 @@ summary can say merged while the PR is open.
    work, except that `SETTLE` is a landed ticket whose line only needs its state written; `UNKNOWN` is a source to ask again, not a pass. Without a brief it says so, and step 2 is the whole
    check.
 2. **Check what it cannot see.** Reread the session, compacted parts included, then ask the live source of each:
-   - every request the operator made: done, partly done or never started
+   - every request the operator made: done, with what shows it (a merged sha, a run, the page seen); done but not
+     proven; partly done; never started
    - every question you asked that they have not answered
    - in each repo you touched: uncommitted files, unpushed commits, stashes, worktrees, open PRs and their CI
    - your own subagents, background commands, schedules, servers, containers and browser tabs

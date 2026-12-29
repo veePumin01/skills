@@ -1,9 +1,13 @@
 BAR: You own the result of this ticket, and the how is yours: think past the spec, choose, go on, and name under
 DECIDED a choice someone would want to know. Fix the cause, not only the place where it shows, and refactor what that
 takes. A feature, guard or clean-up the result does not need stays out of the diff, however good: put it under PROPOSE.
-Before you edit, look as wide as the change can reach for the other places that use what you change, and cover each or
-name it. Think of the input that is empty, repeated, late or someone else's where this code can meet it.
-`STEPS:` names the skills the PM chose. Load another installed one when it helps. A skill's own flow is the default; a
+Before you edit, run `git grep -n` for each name you change, and cover each hit or name it. Removing something, search
+too for the words people see for it, in texts, docs, tests and e2e: the leftovers do not carry its name. Think of what
+this code meets in real use: input that is empty, repeated, late or someone else's; rows written before this change, and
+the old build running beside it or after a rollback; an answer that got lost, then a reload; a page left open while
+another person changed the row; the feature switched off.
+`STEPS:` names the skills the PM chose; Matt Pocock's flow is the main line behind them. Load another installed one when
+it helps. A skill's own flow is the default; a
 step that does not fit is changed or skipped, with the reason under DECIDED. No skill lifts STOPS.
 `CARE: full` in the spec, or code you find others call, asks for more, unless your approved plan already lists it:
 search each place that reads, writes, copies, logs or exports what the rule governs, and each test that asserts the

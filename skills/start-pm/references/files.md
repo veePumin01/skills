@@ -5,10 +5,10 @@ stay few and scratch clears itself.
 
 | File | Home | What clears it |
 |---|---|---|
-| the brief, `done.md`, a waiting spec, an undo list the brief names | the session's folder | `sweep_husks.py --delete-pm-state`, once the work is settled and idle for 7 days, or after 30 idle days; never while an `open:` line names a file in it. Its `open:` lines move to `open.md` first |
+| the brief, `done.md`, the specs, a closed lane's reports (`reports/<lane>/`), an undo list the brief names | the session's folder | `sweep_husks.py --delete-pm-state`, once the work is settled and idle for 7 days, or after 30 idle days; never while an `open:` line names a file in it. Its `open:` lines move to `open.md` first |
 | a handoff the operator asks for | the system's temp folder, as the handoff skill does; the brief stays the durable copy | the PM that takes it over, or the system |
 | shots, logs, clones, drafts, probe scripts | your scratchpad | the same sweep, after 3 untouched days, on every system |
-| a lane's logs and report | its `{{SCRATCH}}` folder | `lane_close.py`, with the worktree |
+| a lane's logs and report | its `{{SCRATCH}}` folder | `lane_close.py`, with the worktree, after it copied the `.md` reports to the session's folder |
 | what a lane's tests and builds drop | the system's temp folder, as the system sets it | the test itself; do not count on the system |
 
 ## What a line asks of you
@@ -36,19 +36,9 @@ for what they would have shown.
 
 ## Writing a handoff
 
-The reader has none of this conversation, so every item carries its path, issue, PR or command. In English,
-at the home named above, with what the next session needs from your scratchpad copied beside the brief:
-
-- **Goal and state**: repo, branch, commit, what works now
-- **Done**: one line each, so it is not redone
-- **Open**, in order of priority: state, next concrete action, what blocks it
-- **Waiting on the operator**: each decision, with your recommendation
-- **Rotate**: leaked secrets, by name only
-- **Left in place**: what, where and why
-- **Traps**: what cost time and would again
-- **Skills to load**
-
-If this session itself began from a handoff, carry over what is still open and delete the old one.
+The operator asks for one, or says yes at the close. The map's handoff skill writes it, as it stands
+(`references/companions.md` § Starting one). First copy what it will point at out of your scratchpad, beside the
+brief. It points at the `open:` lines and issues; they stay the durable copy.
 
 ## Handing over
 

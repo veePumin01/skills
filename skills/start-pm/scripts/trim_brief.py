@@ -110,7 +110,7 @@ def ceilings(text, folder=None, scratch=None):
         top = ", ".join(f"{k}: {n / 1e3:.1f}KB" for k, n in sorted(kinds.items(), key=lambda x: -x[1])[:3])
         out.append(f"WARN size brief {lines} lines {size} B ({top}): run trim_brief.py, then shorten those lines by hand; "
                    "still over, offer a fresh session (/start-pm continue <brief>)")
-    for path, top, fix in ((folder, MAX_FOLDER, "move anything but brief.md, done.md and waiting specs to the scratchpad"),
+    for path, top, fix in ((folder, MAX_FOLDER, "delete specs and reports of landed tickets, move what else is no note to the scratchpad"),
                            (scratch, MAX_SCRATCH, "delete the clones, logs and shots you are done with")):
         n = on_disk(path) if path and os.path.isdir(path) else 0
         if n > top:

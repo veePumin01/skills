@@ -18,7 +18,8 @@ Dispatches and terminals by its worktree. Then:
   2. keeps the worktree and branch when it has uncommitted changes, a commit that no remote ref and no merged PR holds, or a branch
      `merged()` cannot prove merged (a fix round may still need it): exit 3, KEPT with the reason; a rerun
      after the merge closes both;
-  3. otherwise removes the worktree, then the local and origin branches;
+  3. otherwise copies the lane's own reports (.md files up to 200 KB in its scratch folder) to `reports/<lane>/` in this
+     session's folder, then removes the worktree, then the local and origin branches;
   4. counts the lane's tokens before deleting its transcripts, and prints one digest line
      `tokens <lane>: in= out= cache_write= cache_read=`, then `tools <lane>: <tool>=<calls>/<seconds>s`, slowest first;
   5. deletes the lane's transcripts, husks, side stores and ~/.claude.json entry for good through
@@ -287,6 +288,24 @@ def keep_line(line):
         with open(os.path.join(folder, "done.md"), "a", encoding="utf-8", newline="") as f:
             f.write(f"lane: {line}\n")
 
+
+def keep_reports():
+    """A reviewer's full report lives in the lane's scratch folder, which goes with the worktree; a fix round still needs it."""
+    folder = os.path.join(HOME, ".local/state/start-pm/sessions", os.environ.get("CLAUDE_CODE_SESSION_ID") or "-")
+    rc, src = git("rev-parse", "--path-format=absolute", "--git-path", "start-pm")
+    if rc or not os.path.isdir(folder) or not os.path.isdir(src):
+        return
+    files = [e.path for e in os.scandir(src) if e.is_file(follow_symlinks=False) and e.name.endswith(".md")
+             and e.name != "spec.md" and e.stat().st_size <= 200_000]
+    if files:
+        to = os.path.join(folder, "reports", os.path.basename(wt))
+        print(f"{'DRY ' if a.dry_run else ''}reports kept: {len(files)} in {to}")
+        if not a.dry_run:
+            os.makedirs(to, exist_ok=True)
+            for f in files:
+                shutil.copy2(f, to)
+
+
 def merged(branch, repo):
     """First proof wins: a PR reads MERGED, or origin's integration branch holds the tip.
     Anything weaker keeps the branch: a fix round relaunches from it. The third value is the merged PR's
@@ -521,6 +540,7 @@ if kept:
 wt_gone = False
 rmrc = 0
 if os.path.isdir(wt):
+    keep_reports()
     rmrc = run(ORCA, "worktree", "rm", "--worktree", f"path:{wt}", "--force", "--json", *ENV)[0]
     # Orca can answer before the folder is gone; a cwd that still exists makes the sweep read the
     # lane's young transcript as live, so wait (bounded) for the removal to land

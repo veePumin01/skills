@@ -18,8 +18,8 @@ seeds a lane; it prints the base sha, and a failed fetch stops it. It seeds the 
 starts the session brief's `launch.<job>` line (the machine file's only outside a session) with `orca terminal create --command` (Orca's low-level
 topology) and starts the spec only after that terminal shows the agent prompt (`❯`). A shell prompt, a
 dialog or a failed tui-idle wait stops it, non-zero, with the terminal tail; the lane is left open for the
-PM to read. It types no first command, closes the spare shell `orca worktree create` opens, and answers no
-dialog by key. A refusal after the agent terminal opened prints its handle and the `lane_close.py --terminal`
+PM to read. It types no first command, closes the spare shell `orca worktree create` opens, and answers one
+dialog by key: a repo that asks for permissions of its own gets No, which grants nothing. A refusal after the agent terminal opened prints its handle and the `lane_close.py --terminal`
 line that closes the failed start. Every git and orca call runs with GIT_TERMINAL_PROMPT=0 and refuses after
 $START_PM_TIMEOUT seconds (default 600).
 
@@ -33,7 +33,8 @@ lane_close line that frees it), or a claim from another machine (ask the operato
 
 Before the claim, the spec's SCOPE path lines are compared with every live lane's in the run (read back with
 `orca orchestration brief`). A meeting path refuses, naming the lanes and paths; `--allow-overlap "<reason>"`
-starts the lane anyway and writes `note: overlap <lane> <paths> - <reason>` to the session brief.
+starts the lane anyway and writes `note: overlap <lane> <paths> - <reason>` to the session brief. A review
+lane edits nothing, so it meets nobody.
 A check that cannot read the live lanes, or one lane's spec, prints WARN and starts the lane.
 
 Every `{{SCRATCH}}` in the spec becomes the lane's scratch folder as an absolute path, made before the
@@ -200,6 +201,8 @@ def overlap():
     """Refuse a lane whose SCOPE meets a live lane's in this run, unless --allow-overlap names why.
     shortcut: compares SCOPE path lines only; a lane that writes outside its SCOPE shows up later as
     verify.py's OUTSCOPE, not here."""
+    if a.job != "build":
+        return
     sys.path.insert(0, HERE)
     import verify
     with open(spec, encoding="utf-8", errors="replace") as f:
@@ -225,7 +228,10 @@ def overlap():
         if rc or "=== TASK ===" not in body:
             print(f"WARN overlap not checked against {verify.lane_of(w)} ({d}): Orca gave no spec for it")
             continue
-        theirs = verify.scope_paths(body.split("=== TASK ===", 1)[1])
+        task = body.split("=== TASK ===", 1)[1]
+        if re.search(r"(?m)^GOAL: review .*Edit nothing on the branch", task):  # references/review.md, § The spec
+            continue
+        theirs = verify.scope_paths(task)
         both = [p for p in mine if verify.in_scope(p, theirs)] + [p for p in theirs if verify.in_scope(p, mine)]
         if both:
             lane = verify.lane_of(w)
@@ -497,6 +503,23 @@ def require_agent(screen):
         refuse("the terminal shows no agent input box (a `❯` line with a border under it)", screen)
 
 
+def agent_ready():
+    """Wait for the agent's input box, or refuse. A repo with permission settings of its own asks at each start
+    (Claude Code 2.1.358): Enter goes out only while the cursor stands on No, so the key can grant nothing."""
+    for first in (True, False):
+        rc, out = run(ORCA, "terminal", "wait", "--terminal", h, "--for", "tui-idle",
+                      "--timeout-ms", "180000", "--json", *ENV)
+        screen = screen_of(h)
+        if not (first and "Trust this repository?" in screen
+                and re.search(r"(?m)^\s*❯ No, continue without its permissions\s*$", screen)):
+            break
+        run(ORCA, "terminal", "send", "--terminal", h, "--enter", "--json", *ENV)
+        print("the repo asks for permissions of its own: answered No, the lane runs without them")
+    if rc:
+        refuse(f"tui-idle wait exited {rc}; the lane is not idle: {out[:300]}", screen)
+    require_agent(screen)
+
+
 if a.retry_of:
     missing = [f for f, v in (("--task", a.task), ("--worktree", a.worktree)) if not v]
     if missing:
@@ -519,12 +542,7 @@ if a.retry_of:
     h = terminal_handle(orca_json("terminal", "create", "--worktree", f"path:{wt}", "--command", launch))
     if not h:
         refuse(f"`orca terminal create --worktree path:{wt} --command <launch>` answered no terminal handle")
-    rc, out = run(ORCA, "terminal", "wait", "--terminal", h, "--for", "tui-idle",
-                  "--timeout-ms", "180000", "--json", *ENV)
-    screen = screen_of(h)
-    if rc:
-        refuse(f"tui-idle wait exited {rc}; the lane is not idle: {out[:300]}", screen)
-    require_agent(screen)
+    agent_ready()
     rc, out = run(ORCA, "orchestration", "worker-start", "--task", a.task, "--retry-of", a.retry_of,
                   "--terminal", h, "--run", a.run, *keep, "--json", *ENV)
     if rc:
@@ -605,12 +623,7 @@ fill_scratch()
 h = terminal_handle(orca_json("terminal", "create", "--worktree", f"path:{wt}", "--command", launch))
 if not h:
     refuse(f"`orca terminal create --worktree path:{wt} --command <launch>` answered no terminal handle")
-rc, out = run(ORCA, "terminal", "wait", "--terminal", h, "--for", "tui-idle",
-              "--timeout-ms", "180000", "--json", *ENV)
-screen = screen_of(h)
-if rc:
-    refuse(f"tui-idle wait exited {rc}; the lane is not idle: {out[:300]}", screen)
-require_agent(screen)
+agent_ready()
 
 rc, out = run(ORCA, "orchestration", "worker-start", "--run", a.run, "--terminal", h,
               "--worktree", f"path:{wt}", "--task-title", a.title,
@@ -620,7 +633,7 @@ if rc:
         claimed = False
         sys.stderr.write(f"issue #{a.issue}: `{CLAIM}` kept for a --retry-of; lane_close.py frees it\n")
     refuse(f"worker-start exited {rc}: {out[:400]}" + FENCED * ("consumer_fenced" in out), screen_of(h))
-for f in {spec, sent} - {""}:
-    os.remove(f)  # Orca's Task now holds the spec: `orca orchestration brief --dispatch <id>` reads it back
-print(f"dispatched {wt} on {h}; spec now in Orca, file removed")
+if sent:
+    os.remove(sent)  # the filled copy; Orca's Task holds it: `orca orchestration brief --dispatch <id>`
+print(f"dispatched {wt} on {h}; your spec file stays, for the review")
 print(out)

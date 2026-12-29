@@ -6,12 +6,12 @@ says where to find today's.
 ## Choosing one
 
 Matt Pocock keeps a map of his own skills: `~/.claude/skills/ask-matt/SKILL.md`. Open it with Read when
-you plan, once a session. Its main flow, idea to ship, is your starting route; its on-ramps cover raw
-issues, hard bugs and work too big for one plan. Then choose freely: any skill, at any step, in the order
-this work needs. Skip what adds nothing; the brief's `note: route` line (SKILL.md § 2) names what you
-took and skipped, so write it after reading the map.
+you plan, once a session. Its main flow, idea to ship, is the main line of every wave; its on-ramps cover raw
+issues, hard bugs and work too big for one plan. A small or settled piece of work joins it further along: it skips
+steps, not the map. Where this work needs another skill, step or order, choose it freely and say why. The brief's
+`note: route` line (SKILL.md § 2) names what you took and skipped, so write it after reading the map.
 
-- **The repo's own skill** for a step comes first.
+- **A repo's own skill** takes a step where it holds facts of that repo, such as its release or how to start the app.
 - **Read a skill's SKILL.md before you rely on it.** What it says today beats the map, this kit and your
   memory.
 - **The map is not the whole shelf.** When it has no step for the work, or its step fits poorly, print every
