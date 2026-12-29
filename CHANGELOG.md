@@ -2,12 +2,19 @@
 
 Newest first, one line per PR. Each version is a [release](https://github.com/veePumin01/skills/releases).
 
+## Unreleased
+
+- **A look back starts from what PMs ran into.** Counts missed every fault of the last two days: a stuck queue, runs outside it, PMs that did not talk.
+  A PM now writes `note: skill: <what happened>` when the skill gets in its way, and `look_back.py` prints those lines first and keeps them.
+  Each change also names the case to check later, and `tune.md` says what a proposal keeps: Matt's flow, the PM's judgement, the question to you.
+  The `questions` suggestion is gone: asking you is wanted. Check: a look back whose proposals come from `NOTED` lines.
+
 ## 1.19.0 - 2026-12-29
 
 - **The PM's own heavy runs wait in the queue.** Only lanes were told to use it, and PMs started suites beside it on a machine that was already full.
-  `launch-command.md` also says when one slot beats two, and that every caller uses the same number.
+  `launch-command.md` also says when one slot beats two, and that every caller uses the same number. Check: a wave where the PM's own suites queue.
 - **A lane may delete a test that is not needed**: a repeat, a test of a mock, or one that pins how code is written. By case, listed in the PR with its
-  reason, and never the only guard of money, access or data. An unlisted deletion still blocks the merge.
+  reason, and never the only guard of money, access or data. An unlisted deletion still blocks the merge. Check: a PR that lists a deleted case.
 - **`look_back.py` is shorter and reads what PMs write.** `TRIAL`, `--changed` and `--watch` are gone: repos differ more than a change here moves them, so
   the comparison could not judge one. `WEEK` lines show the trend, causes appear in the PM's own words instead of `other`, and `escaped` written as a
   cause counts.

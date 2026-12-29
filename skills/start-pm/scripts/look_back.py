@@ -3,12 +3,13 @@
 python3 look_back.py [--days 14] [--session <id>]
 
 Reads the briefs and done.md files under ~/.local/state/start-pm/sessions, and those sessions' transcripts under
-~/.claude/projects, and prints. Nothing is changed on its own: a SUGGEST line is a pattern to look into, a WEEK line
-the counts of the sessions that ended in that week, and the operator decides.
-  --save                          keep one short line of counts per session in ~/.local/state/start-pm/learn.jsonl, since
+~/.claude/projects, and prints. Nothing is changed on its own: a NOTED line is what a PM wrote in `note: skill:`, a
+SUGGEST line a pattern to look into, a WEEK line the counts of the sessions that ended in that week, and the operator
+decides.
+  --save                          keep one short line of counts and skill notes per session in ~/.local/state/start-pm/learn.jsonl, since
                                   the sweep clears idle sessions after 7 to 30 days (sweep_husks.py --finish runs it)
   --declined <key>                the operator said no: hide that SUGGEST for 30 days
-The file holds counts, never a transcript, and drops its oldest lines at 100 KB. Delete it any time: only the older WEEK lines are lost."""
+The file holds counts and those notes, never a transcript, and drops its oldest lines at 100 KB. Delete it any time: only the older WEEK lines are lost."""
 import argparse, collections, datetime, glob, json, os, re, statistics, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import trim_brief  # noqa: E402  one rule for "settled"
@@ -32,9 +33,9 @@ day = lambda t: datetime.date.fromtimestamp(t).isoformat()  # noqa: E731
 
 
 def transcript(path):
-    """Counts of one PM transcript: requests, tokens read, tool messages, questions to the operator, and wakes by a
-    finished background command; and the day it began."""
-    seen, calls, started, asked, began, n = {}, collections.defaultdict(set), set(), {}, None, collections.Counter()
+    """Counts of one PM transcript: requests, tokens read, tool messages, and wakes by a finished background command;
+    and the day it began."""
+    seen, calls, started, began, n = {}, collections.defaultdict(set), set(), None, collections.Counter()
     for l in open(path, encoding="utf-8", errors="replace"):
         try:
             d = json.loads(l)
@@ -51,13 +52,11 @@ def transcript(path):
                     calls[m.get("id")].add(x.get("id"))
                     if x.get("name") == "Bash" and (x.get("input") or {}).get("run_in_background"):
                         started.add(x.get("id"))
-                    if x.get("name") == "AskUserQuestion":
-                        asked[x.get("id")] = len((x.get("input") or {}).get("questions") or [])
         elif "<task-notification>" in l:  # logged more than once: each command counts at its first notice
             done = started & set(re.findall(r"<tool-use-id>(\w+)</tool-use-id>", l))
             n["wakes"] += len(done)
             started -= done
-    n.update(requests=len(seen), read=sum(seen.values()), calling=len(calls), questions=sum(asked.values()),
+    n.update(requests=len(seen), read=sum(seen.values()), calling=len(calls),
              single=sum(len(c) == 1 for c in calls.values()))
     return n, began
 
@@ -78,7 +77,10 @@ for folder in sorted(folders, key=os.path.getmtime):  # a ticket handed on is re
     lines = [l.strip() for n in notes for l in open(n, encoding="utf-8", errors="replace")]
     repo = next((os.path.basename(l[5:].strip().rstrip("/\\")) for l in lines if l.startswith("repo:")), "?")
     rows[sid] = {"s": sid, "repo": repo, "from": first, "to": day(max(map(os.path.getmtime, notes))),
-                 **{k: spent[k] for k in ("requests", "read", "questions")}}
+                 **{k: spent[k] for k in ("requests", "read")}}
+    said = [m[1][:200] for l in lines if (m := re.match(r"note:\s*skill:\s*(.+)", l))]
+    if said:
+        rows[sid]["skill"] = list(dict.fromkeys(said))[-5:]
     for l in lines:
         if l.startswith("ticket:") and len(l.split()) > 1:
             k = repo, l.split()[1]
@@ -162,10 +164,12 @@ hidden = {d["declined"] for d in notes if d["on"] > day(time.time() - 30 * 86400
 for lane in cost if len(cost) > 4 else ():
     if lane[0] > 3 * statistics.median(c[0] for c in cost):
         found["lane-cost"][lane[1]] += lane[0] // 10**6
-if read > 2 and pm["questions"] >= 10 * read:
-    found["questions"].update({s[:8]: r["questions"] for s, r in rows.items() if r["questions"]})
 SAY = {"escaped": "faults found after the merge", "loops": "rounds in tickets with three or more",
-       "lane-cost": "M tokens in lanes above three times the median", "questions": "questions to the operator"}
+       "lane-cost": "M tokens in lanes above three times the median"}
+for s, r in sorted(kept.items(), key=lambda kv: kv[1].get("to", "")):
+    if s.startswith(a.session) and r.get("to", "") >= day(time.time() - a.days * 86400):
+        for said in r.get("skill", ()):
+            print(f"NOTED {r['to']} {r.get('repo', '?')} {s[:8]}: {said}")
 for key, hits in sorted(found.items(), key=lambda kv: (kv[0] != "escaped", -sum(kv[1].values()))):
     if key == "escaped" or (sum(hits.values()) > 2 and len(hits) > 1):
         if key in hidden:
