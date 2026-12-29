@@ -2,6 +2,16 @@
 
 Newest first, one line per PR. Each version is a [release](https://github.com/veePumin01/skills/releases).
 
+## 1.19.0 - 2026-12-29
+
+- **The PM's own heavy runs wait in the queue.** Only lanes were told to use it, and PMs started suites beside it on a machine that was already full.
+  `launch-command.md` also says when one slot beats two, and that every caller uses the same number.
+- **A lane may delete a test that is not needed**: a repeat, a test of a mock, or one that pins how code is written. By case, listed in the PR with its
+  reason, and never the only guard of money, access or data. An unlisted deletion still blocks the merge.
+- **`look_back.py` is shorter and reads what PMs write.** `TRIAL`, `--changed` and `--watch` are gone: repos differ more than a change here moves them, so
+  the comparison could not judge one. `WEEK` lines show the trend, causes appear in the PM's own words instead of `other`, and `escaped` written as a
+  cause counts.
+
 ## 1.18.0 - 2026-12-28
 
 - **The PM and the lanes decide more on their own.** The skill now names what the PM does without asking (cut, join or drop tickets, change a spec or

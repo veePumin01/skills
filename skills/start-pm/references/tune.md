@@ -10,8 +10,9 @@ skill, a repo's docs, a memory or a setting. The steps are defaults: a clear one
    - `SUGGEST <key>`: a pattern, with the tickets that show it. It says where to look, not what is wrong. Read two or
      three of those cases (the brief, `done.md`, the PR, a transcript that is still there) and say the cause in one
      sentence. A closed lane's transcript is gone, so study a lane before you close it.
-   - `TRIAL`: a past change, its number before and after. One that did not move its number after enough tickets is
-     proposed for removal.
+   - `WEEK`: rounds, causes and tokens of the sessions that ended in that week. It shows a trend and proves nothing:
+     repos differ more than a change here moves them, and a model may have changed in the same week. Whether a past
+     change helped, you say from cases like the one it was made for.
 2. **Find where it lives.** Check that the machine runs the newest version and that `CHANGELOG.md` in the skill's repo
    has not settled it. Then name one place: a line here that misleads or is missing, a script, the launcher or Orca,
    the model, or one repo's own habit. A repo's habit is a `rules:` line or that repo's docs; another tool's fault is
@@ -26,8 +27,7 @@ skill, a repo's docs, a memory or a setting. The steps are defaults: a clear one
    old text against new.
 6. **Ship it** as a PR to the skill's repo, never as an edit of the installed copy, which the next update overwrites.
    The repo may be public: leave out project, company and customer names and any real data. The operator decides on
-   the merge. Once this machine runs it: `scripts/look_back.py --changed "<what>" --watch <number>`, so a later round
-   can judge it.
+   the merge.
 
 **Disk stays small.** The history is one file, `~/.local/state/start-pm/learn.jsonl`: a line of counts per session,
 saved by the sweep, its oldest lines dropped at 100 KB. Write no report file and copy no notes or transcripts. Clones,

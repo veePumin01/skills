@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """look_back.py adds up fixes, causes, tokens and tool times, and writes only its small ledger, when told to. python3 test_look_back.py"""
-import json, os, subprocess, sys, tempfile, time
+import json, os, re, subprocess, sys, tempfile, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 fails = 0
@@ -66,8 +66,8 @@ with tempfile.TemporaryDirectory() as home:
     note("ccc", "done.md", "repo: /x/two\nticket: T1 show sha=a fixes=1(race, state read twice) state=merged\n")
     note("ccc", "brief.md", "repo: /x/two\nticket: T1 show sha=b fixes=2(edge,edge) state=building\n")
     out = look(home, "--session", "ccc")
-    check("an id a later wave uses again counts twice, and free text is one `other` cause",
-          "fixes two: 2 of 2 tickets, 3 rounds (edge 2, other 1)" in out, out)
+    check("an id a later wave uses again counts twice, and free text is shown as written",
+          "fixes two: 2 of 2 tickets, 3 rounds (edge 2; own words: T1 race, T1 state read twice)" in out, out)
 
 with tempfile.TemporaryDirectory() as home:
     state = os.path.join(home, ".local/state/start-pm")
@@ -85,10 +85,13 @@ with tempfile.TemporaryDirectory() as home:
     out = look(home)
     check("a cause seen in two tickets is suggested with its tickets, one seen once is not",
           "SUGGEST cause:edge: 3 fix rounds with this cause, in 2: shop #1 (2), shop #2 (1)" in out and "cause:docs" not in out, out)
+    note = os.path.join(d, "done.md")
+    with open(note, "w", encoding="utf-8") as f:
+        f.write("ticket: #3 ask fixes=2(edge,escaped) state=merged\n")
+    check("`escaped` written as a cause counts too", "SUGGEST escaped: 2" in look(home), look(home))
+    os.remove(note)
     check("one fault after a merge is enough", "SUGGEST escaped: 1" in out, out)
     check("a look alone leaves no ledger", not os.path.exists(ledger))
-    check("--changed needs a number to watch", "go together" in look(home, "--changed", "x")
-          and "go together" in look(home, "--changed", "x", "--watch", "mood") and not os.path.exists(ledger))
     look(home, "--declined", "cause:edge")
     out = look(home)
     check("a declined suggestion is hidden", "HIDDEN cause:edge" in out and "SUGGEST cause:edge" not in out, out)
@@ -96,22 +99,20 @@ with tempfile.TemporaryDirectory() as home:
     with open(ledger, "w", encoding="utf-8") as f:
         f.write("\n".join([json.dumps({"change": "lighter bar", "watch": "rounds", "on": day(-5)}), "cut sho",
                            json.dumps({"declined": "cause:edge", "on": day(-31)}),
-                           row("a", -9, 50, 100), row("b", -5, 99, 0), row("c", -2, 40, 20)]) + "\n")
+                           row("a", -30, 20, 40), row("a2", -30, 30, 60), row("b", -5, 99, 0), row("c", -2, 40, 20)]) + "\n")
     out = look(home)
-    check("a trial compares sessions before and after, and leaves out one open on that day",
-          'TRIAL %s "lighter bar" rounds: 2.00 -> 0.5' % day(-5) in out and "(50 tickets before, 4" in out, out)
+    week = lambda n: time.strftime("WEEK %G-W%V", time.localtime(time.time() + n * 86400))  # noqa: E731
+    check("a week adds up the sessions that ended in it", week(-30) + ": 50 tickets, 2.0 rounds each" in out, out)
     check("a refusal ends after 30 days", "SUGGEST cause:edge" in out, out)
-    look(home, "--changed", "too new", "--watch", "edge")
-    check("a new change is too early to judge", '"too new" edge: too early' in look(home), look(home))
     look(home, "--save")
-    check("a session saved twice is one line, and a broken line is gone",
-          sum('"s":"new"' in l for l in open(ledger, encoding="utf-8")) == 1 and "cut sho" not in open(ledger, encoding="utf-8").read())
+    check("a session saved twice is one line, and a broken line and an old change note are gone",
+          sum('"s":"new"' in l for l in open(ledger, encoding="utf-8")) == 1 and not re.search("cut sho|lighter bar", open(ledger, encoding="utf-8").read()))
     with open(ledger, "a", encoding="utf-8") as f:
         f.writelines(row(f"old{i}", -400, 1, 1) + "\n" for i in range(2000))
     look(home, "--save")
     left = open(ledger, encoding="utf-8").read()
-    check("the ledger stays under its ceiling: the oldest sessions go, the newest and the changes stay",
-          len(left.encode()) <= 100_000 and '"s":"new"' in left and "lighter bar" in left, len(left.encode()))
+    check("the ledger stays under its ceiling: the oldest sessions go, the newest and the refusals stay",
+          len(left.encode()) <= 100_000 and '"s":"new"' in left and "declined" in left, len(left.encode()))
     check("no temp file stays", sorted(os.listdir(state)) == ["learn.jsonl", "sessions"], os.listdir(state))
 
 sys.exit(bool(fails))
