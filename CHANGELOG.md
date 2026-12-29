@@ -2,8 +2,14 @@
 
 Newest first, one line per PR. Each version is a [release](https://github.com/veePumin01/skills/releases).
 
-## Unreleased
+## 1.20.0 - 2026-12-29
 
+- **A long run is watched, not cut off.** An agent that ended its turn wakes only when its command ends, so a stuck run went unseen, and a time limit
+  would cut healthy ones. `watch.py`, started beside a run, wakes the agent after 5 minutes without CPU, 20 minutes in the queue or 30 minutes of
+  running. It stops nothing. It replaces the end at 20 minutes in `tests.md`. Windows has only the 30-minute wake. Check: a stuck run in a real wave that an agent stops, and no healthy one stopped.
+- **One heavy run at a time for each lane.** The rule stood in a page lanes never get, and one lane held two of three slots with a third run waiting. Check: a busy queue where no lane has two.
+- **PMs look for each other before they act.** The form for telling another PM existed, but no step said when to look. A PM now checks for others on its
+  repo at the start, before a dispatch and before a release, and asks the owner at once when something shared looks stuck. No overlap, no message. Check: a HOLD sent before work that meets.
 - **A look back starts from what PMs ran into.** Counts missed every fault of the last two days: a stuck queue, runs outside it, PMs that did not talk.
   A PM now writes `note: skill: <what happened>` when the skill gets in its way, and `look_back.py` prints those lines first and keeps them.
   Each change also names the case to check later, and `tune.md` says what a proposal keeps: Matt's flow, the PM's judgement, the question to you.

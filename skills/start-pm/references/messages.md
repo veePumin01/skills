@@ -8,6 +8,15 @@ say; long evidence is a path, not a paste. A lane's own spec and report are in `
 Outside an Orca terminal, keep one `scripts/messages.py --run <run> --wait --timeout-ms 1800000` in the background,
 as the only reader of the mail.
 
+## Another PM
+
+Each session's brief names its repo, run and work. This prints the briefs on your repo that changed in the last day:
+`find ~/.local/state/start-pm/sessions -name brief.md -mtime -1 -exec grep -lE '^repo:.*/<repo folder>' {} +`.
+Of each but your own, read the `name:`, `base:`, `run:` and open `ticket:` lines: do they touch the paths, the branch or
+the release you are about to? If they do, agree who goes first, by the form below or a plain question. For a thing the
+machine shares, look for its name instead of the repo. Another PM's processes, lanes and worktrees stay its own: ask,
+and stop none of them.
+
 ## HOLD and FREE
 
 To another PM on this repo, before a release, a merge freeze or a heavy run. Send it with

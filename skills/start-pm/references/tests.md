@@ -42,8 +42,8 @@ running page, or one call to the endpoint, is usually enough.
 
 ## When tests run
 
-- One heavy run at a time, in the background, with a timeout. A run still alive at 20 minutes, not counting
-  a wait in a `GATE:` queue, ends: report it, and change something before running it again.
+- One heavy run at a time, in the background. A long run gets no time limit, which would cut a healthy one:
+  `scripts/watch.py` beside it wakes the agent when it looks stuck, and the agent decides.
 - Three reds in a row is a real red; one red that passes on retry is flaky, and reported.
 - A lane's worktree is a fresh checkout: a test that needs a gitignored fixture or `.env` says how to make
   it, and a red from a missing one is the setup's, not the code's.
