@@ -2,7 +2,7 @@
 
 Newest first, one line per PR. Each version is a [release](https://github.com/veePumin01/skills/releases).
 
-## Unreleased
+## 1.21.0 - 2026-12-29
 
 - **A go reaches the PMs that a stop reached.** After a stop for the whole machine, others were told to go on and one PM stayed paused for hours, since
   nobody told it. A PM now passes both on, and the paused one asks you in one line. Check: a machine-wide stop after which every PM is running or has asked.
