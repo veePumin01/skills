@@ -2,6 +2,13 @@
 
 Newest first, one line per PR. Each version is a [release](https://github.com/veePumin01/skills/releases).
 
+## Unreleased
+
+- **This skill stands above a repo's rules, softly.** A repo rule on the way of working, such as "run the full suite", used to hold until you answered,
+  so old rules kept slowing waves. The PM now goes by the skill, tells you in one line, and you can turn it round at any time. A repo rule that guards
+  production, data, money, access or a secret still holds until you say otherwise, and the repo keeps its build, names, style and branches.
+  Check: a repo that demands a full suite, where the wave goes on and you see the line.
+
 ## 1.20.0 - 2026-12-29
 
 - **A long run is watched, not cut off.** An agent that ended its turn wakes only when its command ends, so a stuck run went unseen, and a time limit

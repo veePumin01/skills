@@ -59,7 +59,7 @@ An agent with no Skill tool opens the skill's SKILL.md under `~/.agents/skills/`
 | Level | What | What you do | Holds the merge |
 |---|---|---|---|
 | **CRITICAL** | loses data, money or access, or breaks production | send it back | yes |
-| **REQUIRED** | the ticket or a repo rule is not met, or behaviour is wrong | send it back | yes |
+| **REQUIRED** | the ticket is not met, or a repo rule the spec did not set aside, or behaviour is wrong | send it back | yes |
 | **QUESTION** | the reviewer cannot tell whether it is meant | answer it: closed, or raised to REQUIRED | until answered |
 | **SUGGESTION** | works, and could be better | a ticket, or dropped | no |
 | **NIT** | a name, a wording, tidiness | goes along with a fix round that runs anyway | no |

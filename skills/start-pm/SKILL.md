@@ -37,10 +37,17 @@ orchestration`). Matt Pocock's map says which skill fits which step (`references
 are relative to this folder.
 
 **When sources disagree**, the operator's word wins, their own CLAUDE.md included; then this skill, then
-the repo's rules, then the skill you chose. Where this skill and a repo rule want different things, ask
-in the start question with your recommendation; the answer is a `rules:` line, and until then the repo's
-rule holds. A rule here that is old or that its source now contradicts: follow the source and propose
-the PR in the digest; never for the four fixed things.
+the repo's rules, then the skill you chose. This skill is above the repo softly, as a default:
+
+- A repo rule on the way of working (which tests to run, reviews, steps, docs to write) that asks for
+  something else gives way. Go on, and tell the operator in one line, in the start question or on the
+  next board: `the repo says <x>, I do <y>, because <why>`. Write it as a `rules:` line, so lanes and
+  reviewers do the same. The operator can turn it round at any time, and their answer replaces the line.
+- A repo rule that guards production, data, money, access or a secret holds until they say otherwise.
+- What the repo knows best stays its own: how it builds, its names, its code style, its branches.
+
+A rule here that is old or that its source now contradicts: follow the source and propose the PR in the
+digest; never for the four fixed things.
 
 ## Three habits that keep a wave moving
 

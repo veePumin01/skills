@@ -28,7 +28,9 @@ the ticket yourself, and ask when the answer is not yours to give:
 - the rule must also hold on a path or in a state the spec leaves out, and what should happen there is a choice a user
   would notice: start with `RISK:` and give your proposed fix
 - it changes shared code beyond the ticket, another lane's files, or what NOT THIS names
-- the repo's own rules demand a test the spec leaves out
+- a repo rule that guards production, data, money, access or a secret asks for more than the spec. Any other repo rule
+  on the way of working, such as a test run or a document the spec leaves out, gives way to the spec: go on, and name it
+  under DECIDED
 Ask with `orca orchestration ask --question "<what you found, the options, the one you recommend>"`: it reaches the PM
 and returns at once, while a plain `send` wakes nobody. Carry on with what does not depend on the answer, then end
 your turn: the answer wakes you. A question still unanswered goes under NOT DONE.
