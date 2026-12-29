@@ -40,6 +40,10 @@ front, with `timeout: 10000`: past that it moves to the background by itself, so
 piece of work meanwhile; with none left, end your turn. The finish notice wakes you and carries the output, so a
 sleep, a `wait` or a look at how far it is (`ps`, its log) only costs a request. Wait on CI or another remote state
 the same way, with one command bounded at 30 minutes, then report.
+With a local run that may take over 10 minutes, start `{{WATCH}}` in the same message, also in the background. It
+stops nothing and wakes you when the run looks stuck, waits long for a slot or has gone on for 30 minutes. Then look
+once at the run's output and processes. It moves, or the queue does: start the watch again with the pid it printed. It
+hangs: stop that run, yours only, and change something before the next one. A queue that stands still: tell the PM.
 Exit 130 or 143, or no exit code at all, means the check is NOT RUN: run it once more, narrowed to the tests your
 change can break, and name what that run left out. Cut off twice, report NOT RUN with the cause, never a pass. When
 the same check fails twice for the same reason, ask the PM with the cause.
