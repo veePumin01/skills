@@ -11,6 +11,10 @@ Newest first, one line per PR. Each version is a [release](https://github.com/ve
 - **Matt's flow is named as the main line.** The page only said that his map tells which skill fits a step, lanes never heard of it, and some waves were
   planned without it. A small piece of work now skips steps, not the map, and a repo's own skill takes a step only where it holds facts of that repo.
   Check: `note: route` lines that start from the map.
+- **The PM pauses after an interview.** Matt's interview ends with a check that both sides mean the same, but the page moved every question to the
+  start of the lanes, so a PM went from the last answer straight to "start?" and the operator had to cancel to ask for the spec or add a point. The PM now
+  judges where a pause costs less than a wrong guess, usually right after the interview, and folds it into the start question for one ticket or a clear go.
+  Check: fewer cancelled start questions, and no PM that asks the same thing twice.
 - **Lanes look for the misses that keep coming back.** Six reworked tickets with detailed specs missed the same four things: old rows or the old build
   around a deploy, a lost answer or another person's change, the feature switched off, and leftovers of a removal under other words. The rules and the
   plan now name them. Tried on the lane model, three runs each: old rows were missed in one of three with the old text, in none with the new; a removal came out
@@ -19,7 +23,7 @@ Newest first, one line per PR. Each version is a [release](https://github.com/ve
   for the review, and a review lane no longer counts as an overlap. `lane_close.py` keeps a lane's `.md` reports before it removes the worktree.
   Check: no PM with a start script of its own.
 - **Reviewers report every finding.** The report had a usual length of 15 lines, which can drop one. Check: no finding that turns up only in the full output.
-- **Less text for the same rules.** Rules that stood in two places are in one, and `SKILL.md` is back at its 18,500 characters. A second agent compared
+- **Less text for the same rules.** Rules that stood in two places are in one, and `SKILL.md` is about 400 characters shorter. A second agent compared
   every page with 1.22.0 for lost or changed rules. Check: no rule of 1.22.0 that a PM or lane misses.
 - **A `rules:` line says when it applies and why**, and goes when that reason does. Check: a brief whose rules still hold.
 

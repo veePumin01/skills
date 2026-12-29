@@ -41,7 +41,7 @@ The Skill tool refuses a skill with `disable-model-invocation: true`, so:
   line.
 - **It does not** (it turns what is settled into a spec, tickets or lessons): the start question offers
   both ways, the operator types `/<name>` or you follow its SKILL.md, with your pick first. In away mode follow it
-  yourself and write a `note:`. This kit's owner allows that.
+  yourself and write a `note:`; what they have not confirmed yet stays an unpublished draft. This kit's owner allows that.
 
 When lanes keep working out how to start the app, suggest `/create-verify-skill` to the operator: it writes that
 down once in the repo, and a lane then names that skill on its `STEPS:` line.
@@ -52,7 +52,8 @@ A skill's flow is the default, the subagents it starts to read or judge included
 the builders it would start are your lanes, and the merge is yours. When another step does not fit, take a
 skill that does, or change or skip the step: write which, and why, in a `note:` and in the spec. For a review,
 saving tokens is no reason on its own; a loop that stopped making progress is. Questions it would ask the operator about facts, you
-look up; the decisions it would ask about go in the start question. The six stops hold inside every skill.
+look up; the decisions it would ask about go in the start question, except the check at the end of an interview that you both
+mean the same (SKILL.md § 2). The six stops hold inside every skill.
 A skill a lane must use is named on its `STEPS:` line: a lane does not find it by itself for certain.
 
 ## Stack skills in a lane
