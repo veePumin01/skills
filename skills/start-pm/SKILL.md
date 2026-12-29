@@ -54,8 +54,9 @@ command that just reads runs in front, with `timeout: 10000`: past that it moves
 itself, so never start it again. The finish notice wakes you, so end the turn instead of a `sleep`. CI
 or a deploy gets one bounded command (`gh run watch <id>`), 30 minutes. A whole suite, a build or a
 typecheck of your own waits in the lanes' queue too (`references/launch-command.md` § Queue heavy
-work). Each request rereads your whole context: ask for all you need now in one message, with absolute
-paths or `git -C`.
+work). Beside one that may take over 10 minutes start `scripts/watch.py`: it wakes you when the run
+looks stuck, and stops nothing. Each request rereads your whole context: ask for all you need now in
+one message, with absolute paths or `git -C`.
 
 **Two rounds without progress, then you decide.** This one rule ends every loop: a plan, a fix, a
 review, a check, a CI run, a skill that says "repeat until clean". After the second, land what is proven

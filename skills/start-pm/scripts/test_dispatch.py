@@ -719,6 +719,7 @@ def test_load_gate(tmp):
     sent = open(got).read()
     check("a load.gate line reaches the lane with its own name in it",
           rc == 0 and sent.count("\nGATE:") == 1 and "`queue --label " in sent and "{lane}" not in sent, sent[-600:])
+    check("the lane gets the full path of the watch script", '/watch.py"`' in sent and "{{WATCH}}" not in sent, sent[:400])
 
 
 def test_settings_warning(tmp):
