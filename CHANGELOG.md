@@ -2,6 +2,16 @@
 
 Newest first, one line per PR. Each version is a [release](https://github.com/veePumin01/skills/releases).
 
+## Unreleased
+
+- **An old or broken repo no longer needs repair first.** The PM looks once before the first lane, reading only: is the base red, what do the rules force,
+  how long do the tests take. It writes `rules:` lines, repairs only what blocks the wave, as its own ticket, and proposes at most one repair at the end.
+  Check: a wave on an old repo with no lane lost to a red that was there before.
+- **One wide run for lanes that merge one after another.** Two lanes ran nearly the same full suite side by side. Each now runs what its change can break,
+  and one run on the merged base covers them. Check: no two lanes of a wave with a wide run of the same suite.
+- **A long Go run sets its own limit.** `go test` stops a package after 10 minutes; under load that failed a healthy run, and the rerun took 47 minutes.
+  Check: no `panic: test timed out after 10m0s` in a wave.
+
 ## 1.21.0 - 2026-12-29
 
 - **A go reaches the PMs that a stop reached.** After a stop for the whole machine, others were told to go on and one PM stayed paused for hours, since

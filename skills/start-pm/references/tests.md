@@ -43,7 +43,11 @@ running page, or one call to the endpoint, is usually enough.
 ## When tests run
 
 - One heavy run at a time, in the background. A long run gets no time limit, which would cut a healthy one:
-  `scripts/watch.py` beside it wakes the agent when it looks stuck, and the agent decides.
+  `scripts/watch.py` beside it wakes the agent when it looks stuck, and the agent decides. Some runners bring a limit of
+  their own: `go test` kills a package after 10 minutes, sooner reached on a busy machine. Give such a run
+  `-timeout` well above its usual time.
+- Lanes whose work merges one after another do not each run the wide suite: each runs what its own change can break, and
+  one wide run on the merged base covers them all, when it is worth it (§ After the wave).
 - Three reds in a row is a real red; one red that passes on retry is flaky, and reported.
 - A lane's worktree is a fresh checkout: a test that needs a gitignored fixture or `.env` says how to make
   it, and a red from a missing one is the setup's, not the code's.

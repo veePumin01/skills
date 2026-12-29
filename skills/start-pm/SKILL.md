@@ -121,6 +121,9 @@ one line, rewritten as it moves; an event goes to `done.md` beside the brief. Sc
 scratchpad, which the sweep clears. On a `WARN size` line, or for a handoff: `references/files.md`.
 - **Left open**: `~/.local/state/start-pm/open.md`, when it exists, holds what swept sessions left
   waiting. Take this repo's lines that still stand to your `open:` lines, and delete them there.
+- **The repo as it is**: old, cluttered or broken is no reason to stop. Before the first lane, look
+  once, a few minutes, reading only: is the base red, and what do the repo's rules force?
+  `references/old-repo.md`.
 - **Other PMs**: look for one on this repo now, before each dispatch, and before a release or a merge
   that others build on (`references/messages.md` § Another PM). Where your work meets, tell it; where it
   does not, send nothing. When something you share looks stuck or wrong, such as a queue that stands
