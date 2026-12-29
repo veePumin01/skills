@@ -2,6 +2,25 @@
 
 Newest first, one line per PR. Each version is a [release](https://github.com/veePumin01/skills/releases).
 
+## 1.22.0 - 2026-12-29
+
+- **A shorter main page.** `SKILL.md` had grown past what Claude Code keeps after a compaction, so its end could be cut. Repeats and what a reference page
+  already says are gone, no rule is. Away mode now says what a waiting `CHANGES` and an ok given in advance mean. Check: a PM that still sends
+  the digest and cleans up after a compaction.
+- **Lanes, reviewers and the PM think wider and choose more.** The most common cause of a fix round was a place or a state nobody looked at (91 rounds in
+  14 days), while the rules told a lane to search once, stay in its files and ask before shared code. A lane now fixes the cause, refactors what that
+  takes, starts from SCOPE instead of staying in it, takes `TEST:` as advice and loads further skills itself; it still asks before a contract, another
+  lane's files and the six stops. A reviewer gets a `WORRY` line for what fits no level. The PM may make a fix of a few lines, and attaches as many
+  skills as the ticket gains from. A skill's own flow is the default everywhere, changed with a reason.
+  Check: `edge` rounds a ticket go down, with no rise in lanes that collide or in PRs sent back as too large.
+- **An old or broken repo no longer needs repair first.** The PM looks once before the first lane, reading only: is the base red, what do the rules force,
+  how long do the tests take. It writes `rules:` lines, repairs only what blocks the wave, as its own ticket, and proposes at most one repair at the end.
+  Check: a wave on an old repo with no lane lost to a red that was there before.
+- **One wide run for lanes that merge one after another.** Two lanes ran nearly the same full suite side by side. Each now runs what its change can break,
+  and one run on the merged base covers them. Check: no two lanes of a wave with a wide run of the same suite.
+- **A long Go run sets its own limit.** `go test` stops a package after 10 minutes; under load that failed a healthy run, and the rerun took 47 minutes.
+  Check: no `panic: test timed out after 10m0s` in a wave.
+
 ## 1.21.0 - 2026-12-29
 
 - **A go reaches the PMs that a stop reached.** After a stop for the whole machine, others were told to go on and one PM stayed paused for hours, since
