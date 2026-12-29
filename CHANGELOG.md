@@ -8,6 +8,8 @@ Newest first, one line per PR. Each version is a [release](https://github.com/ve
   would cut healthy ones. `watch.py`, started beside a run, wakes the agent after 5 minutes without CPU, 20 minutes in the queue or 30 minutes of
   running. It stops nothing. It replaces the end at 20 minutes in `tests.md`. Windows has only the 30-minute wake.
 - **One heavy run at a time for each lane.** The rule stood in a page lanes never get, and one lane held two of three slots with a third run waiting.
+- **PMs look for each other before they act.** The form for telling another PM existed, but no step said when to look. A PM now checks for others on its
+  repo at the start, before a dispatch and before a release, and asks the owner at once when something shared looks stuck. No overlap, no message.
 
 ## 1.19.0 - 2026-12-29
 
