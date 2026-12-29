@@ -2,7 +2,7 @@
 
 Newest first, one line per PR. Each version is a [release](https://github.com/veePumin01/skills/releases).
 
-## Unreleased
+## 1.23.0 - 2026-12-29
 
 - **Closing confirms the work and asks about a handoff.** `/start-pm:close` was typed about 17 times in 6 days, mostly to clean up and hear that the work
   is done, and the PM decided on a handoff by itself. It now says what shows each finished item, and asks once whether you want a handoff, only when
