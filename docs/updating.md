@@ -38,9 +38,11 @@
 
   ```sh
   T=$(mktemp -d); mkdir "$T/.claude"
-  HOME="$T" npx -y skills add "$PWD" --skill '*' --agent claude-code -g -y
+  env -u CLAUDE_CONFIG_DIR HOME="$T" npx -y skills add "$PWD" --skill '*' --agent claude-code -g -y
   ls "$T/.claude/skills"
   ```
+
+  ต้องมี `env -u CLAUDE_CONFIG_DIR` ถ้าเครื่องตั้งค่านี้ไว้แล้วไม่ใส่ คำสั่งจะเขียนทับ skill ที่ใช้อยู่จริง
 
 - [ ] ถ้าแก้สิ่งที่ agent ต้องทำ ให้ลองกับงานเล็กจริงหนึ่งใบ เพราะ test ตรวจ script ได้ แต่ตรวจไม่ได้ว่า agent เข้าใจข้อความไหม
 
