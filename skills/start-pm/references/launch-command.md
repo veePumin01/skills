@@ -42,7 +42,8 @@ that way. A `load.gate:` line in `~/.claude/start-pm.md` changes the command for
 
 - `load.gate: off`: no queue.
 - `load.gate: <command> --`: this machine's own queue, where other tools wait too. It must pass on the exit
-  code of what it runs; `{lane}` in it becomes the lane's name; for your own run, write `pm`.
+  code of what it runs; `{lane}` in it becomes the lane's name; for your own run, write `pm`. When the program is not
+  installed, `dispatch.py` warns and gives the lane `gate.py`; use that for your own runs too.
 
 One suite can use every core, so on a small machine one slot is often faster than two. Every caller uses the
 same number of slots: change it when the queue is empty, and tell the lanes that run.
