@@ -29,9 +29,11 @@ Where RTK shortens output and every line of a diff or log is the proof, run `rtk
 
 - It follows a reference: reference, approved mock and real page side by side at one width, each difference
   chosen or a fault. The PM does it when the lane may not see the reference.
-- Used in a browser at a phone and a desktop width, by mouse and by keyboard, with the console open.
+- Used in a browser at 320 px and at a desktop width, by mouse and by keyboard, with the console open. Each control the
+  change adds or touches was tried.
 - The empty, loading, failing and very long states were each seen. After a refused save, the screen shows what the
   server holds.
+- A state or control nobody looked at is reported as not checked, never as a pass.
 
 ## Speed: a ticket that claims to be faster
 

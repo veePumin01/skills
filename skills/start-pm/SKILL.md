@@ -46,15 +46,16 @@ digest; never for the four fixed things. Paths start at this folder.
 
 **Read reports, not code.** Your context carries the wave. Read yourself what a decision hangs on; for a
 wide search, send a subagent, on a cheaper model when it is a plain look-up, and ask for the answer, not
-the text. A fix of a few lines is yours to make when a brief would cost more: in a worktree of its own,
-with the same evidence, class and PR as a lane's.
+the text. Say what a past run did from its output or transcript, not from memory. A fix of a few lines
+is yours to make when a brief would cost more: in a worktree of its own, with the same evidence, class
+and PR as a lane's.
 
 **Run Bash in the background** (`run_in_background: true`), so a new order always reaches you. Only a
 command that just reads runs in front, with `timeout: 10000`: past that it moves to the background by
 itself, so never start it again. The finish notice wakes you, so end the turn instead of a `sleep`. CI
 or a deploy gets one bounded command (`gh run watch <id>`), 30 minutes. Your own heavy or long runs:
 `references/launch-command.md` § Queue heavy work. Each request rereads your whole context: ask for all
-you need now in one message, with absolute paths or `git -C`.
+you need now in one message.
 
 **Two rounds without progress, then you decide.** This ends every loop: a plan, a fix, a review, a check,
 a CI run, a skill that says "repeat until clean". After the second, land what is proven and give the rest
@@ -137,12 +138,11 @@ they corrected the same point twice.
 adapted | left out | my guess`. A yes to the start covers each guess you showed and keeps its mark: `my
 guess, ok`. A guess that reverses an earlier decision, or has two reasonable answers a user would
 notice, is a question of its own. Work that follows a source (a design, a page, an old system) lists its
-functions and look from the source itself. Each spec carries its A lines word for word.
+functions and look from the source itself.
 
 **Pause where their answer costs less than a wrong guess**; you judge where. After an interview that is
 usually before the spec and tickets: show what was agreed, left out and guessed, ask whether that is it,
 and leave room to add. For one ticket, or when they already said to go on, the start question does it.
-Ask again only about what changed.
 
 **How strict is this app?** When the work refuses something and the repo does not say, ask once what the
 app should block and what a user may do and correct. The answer is a `rules:` line, such as `internal
@@ -186,7 +186,7 @@ scripts/dispatch.py --name <lane> --repo <repo> --base <base> --job <build|revie
   --run <run> --title <title> --spec-file <file> [--issue <n>] [--keep-open]
 ```
 
-One ticket, or one chain, per lane; Builder, Reviewer and Risk reviewer are separate lanes. Builders of
+Builder, Reviewer and Risk reviewer are separate lanes. Builders of
 show and ask tickets, and Risk reviewers, start with `--keep-open`: a fix or more work on the same code
 goes back to the lane that knows it (`references/messages.md` § Same lane or a fresh one). When the
 plan, repo or spec style is new, take one ticket to merged first, and show the operator its real page
@@ -201,11 +201,13 @@ terminal nothing wakes you: `references/messages.md` § No wake.
 the how to them, and answer a question, idea or pushback with the decision and its reason: `orca
 orchestration reply --id <message>`. Write first when a decision changes or another lane learned
 something it needs: `orca orchestration send --to dispatch:<id>`, with `--interrupt` only when what it
-does now is wrong. A finished lane takes any message as a new task, so send it work, never thanks. The
-form of each message: `references/messages.md`.
+does now is wrong. A finished lane takes any message as a new task, so send it work, never thanks.
 
 **`CHANGES A3: <why>`** from a lane is the operator's to answer, not yours: pass it on with your
 recommendation, and let the lane go on with the rest.
+
+**Their remarks on a plan, a page or a PR** become A lines in their words, and the work is not done while
+a `must` is open: `references/messages.md` § Remarks.
 
 A quiet lane is usually working: read its tail once (`orca orchestration worker-read --dispatch <id>`),
 and leave it while anything runs. The same tail at your next wake goes to Orca's recovery guide; retry

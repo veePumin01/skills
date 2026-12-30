@@ -2,6 +2,31 @@
 
 Newest first, one line per PR. Each version is a [release](https://github.com/veePumin01/skills/releases).
 
+## Unreleased
+
+- **`--stack` installs 12 skills, not 61.** On one machine 6 of the 61 were seen in use in two weeks, while their descriptions sat in every session. It
+  keeps `cloudflare`, the seven for GSAP, `security-audit`, `vitest`, `test-guard`, `playwright-cli` and the two MCP servers; those of Nuxt UI stand in for its
+  skill. The other 49 are in `references/more-skills.md` with their source: the PM offers one when a ticket needs it, and reads its page and scripts before
+  it goes in. `companions.py` removes nothing. To take the 49 off a machine, leaving out any you use:
+  ```sh
+  npx -y skills remove nuxt-ui nuxtjs-seo vue-best-practices blast-radius variant-analysis supabase-postgres-best-practices seo-audit schema ai-seo domain-migration docker-destructive-guardrails docker-build-strategies docker-compose-patterns tiptap saas-authorization transactional-email \
+    golang-how-to golang-benchmark golang-cli golang-code-style golang-concurrency golang-context golang-data-structures golang-database golang-dependency-injection golang-design-patterns golang-documentation golang-error-handling golang-gopls golang-grpc golang-lint golang-modernize golang-naming golang-observability golang-performance golang-refactoring golang-safety golang-samber-hot golang-samber-lo golang-samber-oops golang-samber-slog golang-security golang-spf13-cobra golang-spf13-viper golang-stretchr-testify golang-structs-interfaces golang-swagger golang-testing golang-troubleshooting -g -y
+  ```
+  Check: no ticket that lost a round for a skill it no longer had, and offers that were worth a yes.
+- **No remark of yours gets lost.** Remarks on a plan, a page or a PR become A lines in your words, each with a weight you can correct (`must`, `wish`,
+  `question`) and an answer you see (`fixed`, `not done` and why, `waiting`). The work is not done while a `must` is open; after two rounds only the contested
+  ones come back to you. The idea is from `human-gate` in alirezarezvani/claude-skills (MIT).
+  Tried on one case of ten remarks, three runs each: no run lost a remark with either text. With the new one the brief kept your words and
+  every answer showed the weight or what became of each remark; the old one reworded them and counted your remarks as a fix round.
+  Check: a wave where nobody has to say the same thing twice.
+- **A `load.gate:` program that is not installed no longer stops a lane.** `dispatch.py` warns and gives the lane `gate.py`. Check: a machine file copied to
+  another machine whose lanes still start their tests.
+- **A page is looked at where it breaks**: at 320 px, empty, failed and with very long content, each control tried; what nobody looked at is reported as
+  not checked. Check: screen faults found by the operator after a merge go down.
+- **What a past run did is answered from its output or transcript**, not from memory. Check: no claim about a run that its record contradicts.
+- **A new model is a reason to look the rules over.** A rule written for a weaker model can hold a stronger one back, so the look back then proposes what to
+  remove. Matt's skills are not part of it. Wording trials take about three runs each. Check: the next look back after a new model.
+
 ## 1.23.0 - 2026-12-29
 
 - **Closing confirms the work and asks about a handoff.** `/start-pm:close` was typed about 17 times in 6 days, mostly to clean up and hear that the work
