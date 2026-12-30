@@ -15,7 +15,8 @@ Every other key stays as written: `open:`, `rules:` and `kept:` still bind.
 """
 import argparse, glob, os, re, sys
 
-SETTLED = re.compile(r"(merged|done|closed|dropped)\b", re.I)
+SETTLED = re.compile(r"(?:PR[\s=]*#?\d+\s+)?(merged|done|closed|dropped)\b", re.I)  # PMs also write `state=PR 78 MERGED to qa`
+NO_LANE = {"-", "none", "closed"}  # ordinary words in a note, so they name no lane
 PR = re.compile(r"\bPR[\s=]*((?:[\w.-]+/[\w.-]+#|#)?\d+)")  # `7`, `#7`, or `owner/repo#7` for a PR of another repo
 MAX_LINES, MAX_BRIEF, MAX_FOLDER, MAX_SCRATCH = 150, 16 * 1024, 10**6, 500 * 10**6
 WAITS = re.compile(r"\b(wait(?:s|ing)?|pending|until|unmerged|not yet)\b", re.I)
@@ -36,7 +37,7 @@ def names(ticket):
     """The ticket's id and its lane, the words a note would use for it."""
     lane = re.search(r"\blane=([^\s,;]+)", ticket)
     first = ticket.split(":", 1)[1].split()[:1]
-    return first + ([lane.group(1)] if lane else [])
+    return first + ([lane.group(1)] if lane and lane.group(1).lower() not in NO_LANE else [])
 
 
 def mentions(words):

@@ -23,8 +23,8 @@ The ticket file holds the ticket, its CHECK lines, and its A lines with the sour
 ```
 GOAL: review <base sha>..<head sha> against the ticket. Edit nothing on the branch; put back what you change for a try. The `BAR:` line below is what
 the diff must meet, written for its builder; find the states yourself. Look past the ticket too: how you search is yours.
-FIRST: in your own worktree, or as a subagent in <worktree>, `git rev-parse HEAD` prints <head sha> and `git status --short` prints nothing; otherwise stop and
-report.
+FIRST: in your own worktree, or as a subagent in <worktree>, `git rev-parse HEAD` prints <head sha> and `git status --short -uno` prints nothing; otherwise
+stop and report. Untracked files stop nothing: name them and go on.
 TICKET: also in <ticket file>. Its STEPS, CHECKPOINT and FINISH are orders to the builder, not to you.
 <the ticket>
 STEPS: Call the Skill tool: <the review skill> (<base sha>, spec: <ticket file>)

@@ -96,6 +96,12 @@ with tempfile.TemporaryDirectory() as tmp:
           == [False, True, True])
     check("state= decides when it is there, whatever else the line says",
           not trim_brief.settled("ticket: G10 show state=PR open, base merged"))
+    check("a state that opens with its PR settles once that PR is merged",
+          [trim_brief.settled("ticket: #8 show state=PR " + t) for t in ("78 MERGED to qa, verdict merge", "#79 merged qa eaf68eb", "77 live on qa",
+                                                                         "80 open, base merged")] == [True, True, False, False])
+    keep, moved = trim_brief.split("".join(f"ticket: #{i} ask lane={w} state=building\n" for i, w in enumerate(("-", "none", "closed", "pay"), 1))
+                                   + "note: the old icon - none asked, case closed\nnote: pay rounds down - ledger\n", True)
+    check("a ticket with no lane yet keeps no unrelated note", moved == ["note: the old icon - none asked, case closed\n"], moved)
     check("a lane named after waiting still settles",
           trim_brief.settled("ticket: #6 show lane=waitlist-api sha=a state=merged")
           and trim_brief.settled("ticket: #7 show lane=until-date sha=a state=merged"))

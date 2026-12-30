@@ -22,7 +22,9 @@ money, access or stored data stays owed. Without the line, take the cheapest che
 run, a look at the page, one call, or a read. A whole suite or e2e is slow and every lane shares the machine: run one
 when a CHECK or RULES names it, or when you can say what it would show that nothing cheaper does. While you edit, run
 the tests that cover the edit. After the last edit and the rebase, run each CHECK once, and the lint and typecheck of
-the files you touched when they are quick; a later edit reruns only what it can change.
+the files you touched when they are quick; a later edit reruns only what it can change. When you changed code others
+use, also run, once, every test file that reaches it, by name or through a file that imports it; when that is most of the
+suite, one whole run instead, printing failures only.
 True when you report: no check was loosened, skipped or special-cased to go green; what a test expects comes from the
 ticket, not from what the code prints; docs that describe the changed behaviour say the new one; no debug output or
 dead code is left; what you did not test or run is under NOT DONE. In the area of the ticket you may delete a test case

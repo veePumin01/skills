@@ -11,7 +11,7 @@ stays owed. Without the line it takes the cheapest check that would show its cha
 | `TEST:` | Worth it for | The lane |
 |---|---|---|
 | `new` | money, access, stored data, a bug that came back | writes the test beside the change, and sees it fail once for the right reason |
-| `run` | a refactor, shared code | runs the tests that cover it, the fast suite when you name it; writes none |
+| `run` | a refactor, shared code | runs the tests that cover it (shared code: § When tests run), the fast suite when you name it; writes none |
 | `none` | docs, copy, styling, config, a spike, or what CI covers | runs none and says so |
 
 On `new` for money or stored data, the test takes the writers from the router or the schema and fails on one it
@@ -44,6 +44,9 @@ running page, or one call to the endpoint, is usually enough.
 - One heavy run at a time, in the background, watched and never cut by a time limit (`references/launch-command.md`
   § Queue heavy work). Some runners bring a limit of their own: `go test` kills a package after 10 minutes, sooner
   reached on a busy machine. Give such a run `-timeout` well above its usual time.
+- A change to code others use breaks tests its ticket never names. After the last edit the lane runs, once, every test
+  file that reaches what it changed, by name or through a file that imports it; when that is most of the suite, one
+  whole run through the queue instead, printing failures only. On any other ticket the choice stays the lane's.
 - Lanes whose work merges one after another do not each run the wide suite: each runs what its own change can break, and
   one wide run on the merged base covers them all, when it is worth it (§ After the wave).
 - Three reds in a row is a real red; one red that passes on retry is flaky, and reported.
