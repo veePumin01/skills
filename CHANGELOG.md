@@ -2,7 +2,7 @@
 
 Newest first, one line per PR. Each version is a [release](https://github.com/veePumin01/skills/releases).
 
-## Unreleased
+## 1.24.0 - 2026-12-30
 
 - **`--stack` installs 12 skills, not 61.** On one machine 6 of the 61 were seen in use in two weeks, while their descriptions sat in every session. It
   keeps `cloudflare`, the seven for GSAP, `security-audit`, `vitest`, `test-guard`, `playwright-cli` and the two MCP servers; those of Nuxt UI stand in for its
