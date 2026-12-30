@@ -2,7 +2,7 @@
 
 Newest first, one line per PR. Each version is a [release](https://github.com/veePumin01/skills/releases).
 
-## Unreleased
+## 1.24.1 - 2026-12-31
 
 - **A change to shared code runs every test that reaches it, once, before the report.** One such change broke 279 tests and the first review had run two
   files; two others reached the base with a stale test. When that is most of the suite, the lane does one whole run instead and prints failures only.
