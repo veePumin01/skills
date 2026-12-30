@@ -738,6 +738,17 @@ def test_load_gate(tmp):
     f.write("spec-g.md", "TICKET: x\n")
     rc, out, calls = f.dispatch(spec=f.path("spec-g.md"), env=env)
     check("load.gate: off leaves the GATE rule out", rc == 0 and "\nGATE:" not in open(got).read(), out)
+    f.write("home/.claude/start-pm.md", before + "\nload.gate: no-such-queue --label {lane} --\n")
+    rc, out, calls = f.dispatch(spec=f.path("spec-g.md"), env=env)
+    sent = open(got).read()
+    check("a load.gate program this machine does not have: a warning, and gate.py in its place",
+          rc == 0 and "no-such-queue" not in sent and '/gate.py" --`' in sent and "`no-such-queue`" in out, out)
+    f.write("bin/queue", "#!/bin/sh\n")
+    os.chmod(f.path("bin/queue"), 0o755)
+    f.write("home/.claude/start-pm.md", before + f'\nload.gate: SLOTS=2 "{f.path("bin/queue")}" --\n')
+    rc, out, calls = f.dispatch(spec=f.path("spec-g.md"), env=env)
+    check("a variable and a quoted path in front of the program do not hide it",
+          rc == 0 and "`SLOTS=2 " in open(got).read(), out)
     f.write("home/.claude/start-pm.md", before + "\nload.gate: queue --label {lane} --\n")
     rc, out, calls = f.dispatch(spec=f.path("spec-g.md"), env=env)
     sent = open(got).read()

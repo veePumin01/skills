@@ -41,7 +41,7 @@ check("a stack source reports changes but lists no new skill", "CHANGED spec" in
       and "NEW" in out and "NEW" not in buf.getvalue(), buf.getvalue())
 import companions
 stack = {step[len(companions.SKILLS)] for step in companions.STACK}
-check("every GitHub source of companions.py --stack is checked", stack - {"https://ui.nuxt.com"} == set(s.STACK), stack)
+check("every GitHub source of companions.py --stack is checked", stack == set(s.STACK), stack)
 
 with tempfile.TemporaryDirectory() as home:
     r = subprocess.run([sys.executable, s.__file__], env={**os.environ, "HOME": home, "USERPROFILE": home},

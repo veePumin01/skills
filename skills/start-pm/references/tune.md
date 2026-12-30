@@ -31,11 +31,15 @@ decide. Of two answers take the one that leaves more to that judgement and adds 
 4. **Make what they ordered**, nothing beside it. Write a default the PM may skip, and keep machine settings as the
    operator set them.
 5. **Prove it.** A script gets a test that fails before the fix. Wording is tried on a case like the one that failed,
-   old text against new.
+   old text against new, about three runs each: one run can go either way.
 6. **Ship it** as a PR to the skill's repo, never as an edit of the installed copy, which the next update overwrites.
    The repo may be public: leave out project, company and customer names and any real data. The operator decides on
    the merge. Its changelog entry ends with `Check: <the case that will show whether it helped>`; the PR of a later look
    back takes out each `Check:` that is answered, and a change that did not help is a proposal to remove it.
+
+**A new model**, for you or the lanes, is a reason to look this skill's own rules and the stack skills over: a rule
+written for a weaker model can hold a stronger one back. `/doctor prompt-audit <path>` helps to find them. Propose what
+to remove as in step 3. Matt's skills are not part of it.
 
 **Disk stays small.** The history is one file, `~/.local/state/start-pm/learn.jsonl`: a line of counts and skill notes per session,
 saved by the sweep, its oldest lines dropped at 100 KB. Write no report file and copy no notes or transcripts. Clones,

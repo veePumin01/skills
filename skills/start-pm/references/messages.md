@@ -60,6 +60,26 @@ CHECKED: <what was tried against the plan>
 An `ADD:` says what must hold and never a how you did not try: a ruling with an untested how is a common cause
 of the next fix round. A `CHANGES A<n>` question is the operator's: answer the lane with their words.
 
+## Remarks
+
+When the operator answers a plan, a page or a PR with remarks, none may get lost on the way to a lane:
+
+- Each remark is an A line, their words unchanged, on the brief and in the spec of the lane that does it. One too
+  long for the brief goes whole into a file beside it, with the path on the line. A remark that changes an older A line
+  replaces it, and you say so.
+- Guess its weight and show it, so they can correct it: `must`, they will not take the work without it; `wish`; or
+  `question`, which you answer and which needs no lane.
+- With the next version, show the list: each one `fixed` and where to see it, `not done` and why, or `waiting` and on
+  what. The work is not done while a `must` is anything but `fixed`, unless they let it go. A wish is yours to refuse, with
+  the reason. A remark that comes later joins the list, and what was answered before stays answered.
+- After two rounds only the contested ones go back to them: what they asked, what is there now, what you recommend.
+  They can pass the work as it is at any time.
+- No answer is not a yes where there is no way back; elsewhere go on, and say what you took for granted.
+
+```
+agreed: A7 "<their words>" - asked, <must|wish|question>: <fixed <where>|not done, <why>|waiting, <on what>> <ticket id>
+```
+
 ## Same lane or a fresh one
 
 A kept lane has read the code and knows why it is written that way. It also rereads its whole conversation on

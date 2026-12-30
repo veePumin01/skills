@@ -395,7 +395,7 @@ def with_rules(text, rules):
 
 
 def gate_rule():
-    """The `GATE:` rule: the machine file's own queue command, else gate.py; nothing when it says off."""
+    """The `GATE:` rule: the machine file's own queue command when it is installed, else gate.py; nothing when it says off."""
     try:
         with open(os.path.join(HOME, ".claude", "start-pm.md"), encoding="utf-8", errors="replace") as f:
             gate = next((v.strip() for k, sep, v in (line.partition(":") for line in f)
@@ -404,6 +404,12 @@ def gate_rule():
         gate = ""
     if gate == "off":
         return ""
+    # the program: past any NAME=value in front of it, quoted when its path has a space
+    program = re.match(r"""(?:\w+=\S*\s+)*(["']?)(.+?)\1(?:\s|$)""", gate)
+    if program and not shutil.which(os.path.expanduser(os.path.expandvars(program[2]))):
+        sys.stderr.write(f"dispatch: warning: `{program[2]}`, the program of `load.gate:` in ~/.claude/start-pm.md, is not "
+                         f"installed here; the lane queues through gate.py ({GUIDE})\n")
+        gate = ""
     if not gate:
         here = os.path.dirname(os.path.abspath(__file__))
         gate = " ".join(f'"{p}"' for p in (sys.executable, os.path.join(here, "gate.py"))).replace("\\", "/") + " --"
