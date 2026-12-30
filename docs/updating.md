@@ -123,13 +123,13 @@
 
 ### ชุด stack
 
-**เลือกที่ลง** เปิด `SKILL.md` ของต้นทางแล้วดู `paths:` ในส่วนหัว
+**เลือกที่ลง** ดูว่ามีคนใช้จริงแค่ไหน เพราะ agent รู้เรื่องทั่วไปของภาษาและ library ดังๆ อยู่แล้ว
 
 | skill | ลงที่ไหน |
 |---|---|
-| มี `paths` | เพิ่มใน `--stack` ได้ เพราะไม่กินที่ใน repo ที่ไม่มีไฟล์แบบนั้น |
-| ไม่มี `paths` และใช้แค่บาง repo | ลงใน repo นั้น โดยรัน `npx -y skills add <ต้นทาง> --skill <ชื่อ>` แบบไม่ใส่ `-g` |
-| ไม่มี `paths` แต่ใช้เกือบทุก repo | เพิ่มใน `--stack` |
+| ใช้บ่อยในเกือบทุก repo | เพิ่มใน `--stack` |
+| ใช้บางงาน | เพิ่มใน `skills/start-pm/references/more-skills.md` ให้ PM เสนอเมื่องานต้องใช้ |
+| ใช้แค่บาง repo | ลงใน repo นั้น โดยรัน `npx -y skills add <ต้นทาง> --skill <ชื่อ>` แบบไม่ใส่ `-g` |
 
 รายชื่อ skill มีที่จำกัด ค่าเริ่มต้นคือ 1% ของ context ถ้าเกิน Claude Code จะตัดคำอธิบายของตัวที่ใช้น้อยออก เหลือแค่ชื่อ แล้ว agent จะเลือกพลาดง่ายขึ้น รัน `/skill-doctor` เพื่อดูว่าตัวไหนกินที่และไม่มีใครใช้
 
@@ -144,8 +144,9 @@
 **เพิ่ม ถอด หรือเปลี่ยน** ให้แก้ครบทุกที่
 
 - [ ] `STACK` ใน `skills/start-pm/scripts/companions.py`
-- [ ] `STACK` ใน `skills/start-pm/scripts/skills_fresh.py` ถ้า repo ต้นทางเพิ่มหรือหายไป
-- [ ] ตาราง จำนวน และคำเตือนใน `README.md`
+- [ ] `skills/start-pm/references/more-skills.md` ตัวที่ถอดจาก `--stack` ย้ายมาอยู่ที่นี่ พร้อมคำเตือนของมัน
+- [ ] `STACK` ใน `skills/start-pm/scripts/skills_fresh.py` ถ้า repo ต้นทางเพิ่มหรือหายไปจากทั้งสองที่
+- [ ] ตารางและจำนวนใน `README.md`
 - [ ] `CHANGELOG.md`
 - [ ] รันคำสั่ง `npx` ของตัวที่เพิ่มในโฟลเดอร์เปล่า แล้วดูว่าได้ชื่อครบ เพราะ test ไม่ได้ต่อเน็ตไปเช็กชื่อให้
 
@@ -169,7 +170,7 @@ npx -y skills remove <ชื่อ> -g -y
 | `GONE` | ต้นทางลบหรือย้ายไป หาตัวแทน แล้วแก้ตาม[ชุด stack](#ชุด-stack) |
 | `UNKNOWN` | อ่านต้นทางไม่ได้ เช็กเน็ตและ `gh auth status` แล้วรันใหม่ อย่าถือว่าเป็นปัจจุบัน |
 
-- `nuxt-ui` มาจากเว็บ ไม่ใช่ GitHub จึงไม่มีสถานะ ให้ลงใหม่เป็นครั้งคราว
+- `nuxt-ui` มาจากเว็บ ไม่ใช่ GitHub จึงไม่มีสถานะ ถ้าลงไว้ ให้ลงใหม่เป็นครั้งคราว
 - MCP ของ Nuxt และ Nuxt UI อยู่ใน `MCP` ของ `companions.py` ผลของ `skills_fresh.py` ไม่รวมสองตัวนี้
 - `SKILL.md` ของ `start-pm` ต้องไม่เกินราว 18,500 ตัวอักษร เพราะหลัง compact Claude Code เก็บ skill แต่ละตัวไว้แค่ 5,000 token แรก
 - hook อยู่ใน `skills/start-pm/hooks/hooks.json` ไม่ใช่ frontmatter ของ `SKILL.md` เพราะ hook ใน frontmatter ไม่ทำงานตอน compact (anthropics/claude-code#103350)
@@ -240,4 +241,5 @@ npx -y skills remove <ชื่อ> -g -y
 - [ ] ดู issue และ PR ที่ค้าง
 - [ ] ดูว่ามี skill ใน `--stack` ตัวไหนไม่มีใครใช้ แล้วถอดออก
 - [ ] ลองลงตาม README ในโฟลเดอร์เปล่า
-- [ ] ดูว่าคำเตือนใน README ยังจริงอยู่ไหม
+- [ ] ดูว่าคำเตือนใน README และ `more-skills.md` ยังจริงอยู่ไหม
+- [ ] ถ้ามี model ใหม่ ให้ดูว่ากฎหรือ skill ใน `--stack` ตัวไหนไม่จำเป็นแล้ว (`/doctor prompt-audit`)

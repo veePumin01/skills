@@ -14,7 +14,7 @@ import json, os, shutil, subprocess, sys, urllib.request
 
 HOME = os.path.expanduser("~")
 SOURCES = ("veePumin01/skills", "mattpocock/skills", "stablyai/orca")
-# companions.py --stack: checked when installed, with no NEW line, since the list is short on purpose.
+# companions.py --stack and references/more-skills.md: checked when installed, with no NEW line, since the list is short on purpose.
 # ui.nuxt.com is missing: the lock keeps no GitHub hash for a skill served by a website.
 STACK = ("harlan-zw/nuxt-seo", "vuejs-ai/skills", "coreyhaines31/marketingskills", "amElnagdy/guard-skills",
          "cloudflare/security-audit-skill", "cursor/plugins", "trailofbits/skills", "supabase/agent-skills",

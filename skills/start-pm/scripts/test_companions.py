@@ -28,11 +28,11 @@ def run(which, code, dry_run=False, stack=False):
 found = lambda name: "/bin/" + name
 rc, out, ran = run(found, lambda a: 0)
 check("every step runs and exits 0", rc == 0 and len(ran) == len(c.STEPS), (rc, ran))
-check("the stack list is left out unless asked for", not any("tiptap" in a for a in ran), ran)
+check("the stack list is left out unless asked for", not any("gsap-core" in a for a in ran), ran)
 rc, out, ran = run(found, lambda a: int("get" in a), stack=True)
 added = [a for a in ran if a[1:3] == ["mcp", "add"]]
 check("--stack adds its sources and MCP servers after the companions",
-      rc == 0 and any("tiptap" in a for a in ran) and len(added) == len(c.MCP) == 2
+      rc == 0 and any("gsap-core" in a for a in ran) and len(added) == len(c.MCP) == 2
       and len(ran) == len(c.STEPS) + len(c.STACK) + 2 * len(c.MCP), (rc, ran))
 rc, out, ran = run(found, lambda a: 0, stack=True)
 check("an MCP server already there is left alone", rc == 0 and not any("add" in a and "mcp" in a for a in ran)

@@ -57,54 +57,24 @@ python "$HOME\.claude\skills\start-pm\scripts\companions.py"
 
 ### Skill ตาม stack (ไม่บังคับ)
 
-ถ้าทำเว็บด้วย Nuxt หรือ Go ให้เติม `--stack` ท้ายคำสั่ง `companions.py` จะได้เพิ่ม 61 ตัว ดึงจากต้นทางของแต่ละเจ้า
+ถ้าทำเว็บ ให้เติม `--stack` ท้ายคำสั่ง `companions.py` จะได้เพิ่ม 12 ตัว ดึงจากต้นทางของแต่ละเจ้า
 
 | Skill | ใช้เมื่อ |
 |---|---|
-| `nuxt-ui` | สร้างหน้าเว็บด้วย Nuxt UI |
-| `vue-best-practices` | เขียน Vue |
-| `security-audit` | ตรวจช่องโหว่ทั้ง repo หรือเฉพาะ diff |
-| `variant-analysis` | เจอบั๊กหนึ่งจุดแล้วหาจุดอื่นที่ผิดแบบเดียวกัน |
-| `blast-radius` | ดูว่าการแก้จะทำให้ส่วนไหนพัง และรันพิสูจน์ก่อน merge |
-| `supabase-postgres-best-practices` | เขียน query, index และ schema ของ PostgreSQL |
 | `cloudflare` | เลือกบริการและแก้ปัญหา Cloudflare |
+| `security-audit` | ตรวจช่องโหว่ทั้ง repo หรือเฉพาะ diff |
 | `vitest` | เขียนเทสต์ฝั่งหน้าเว็บ |
 | `test-guard` | ตัดเทสต์ที่ซ้ำหรือ mock มากเกินไป |
-| `gsap-core`, `gsap-frameworks`, `gsap-scrolltrigger`, `gsap-timeline`, `gsap-plugins`, `gsap-utils`, `gsap-performance` | ทำ animation ด้วย GSAP |
-| `tiptap` | ทำช่องแก้ไขข้อความ |
-| `nuxtjs-seo` | ตั้งค่า robots, sitemap และ OG image ด้วย `@nuxtjs/seo` |
-| `seo-audit`, `schema`, `ai-seo` | ตรวจ SEO, ทำ JSON-LD และทำให้ AI ค้นเจอ |
-| `domain-migration` | ย้ายโดเมนหรือเปลี่ยน URL จำนวนมาก |
-| `golang-how-to` | เลือก skill ของ Go ให้ตรงงาน |
-| `golang-database`, `golang-swagger`, `golang-error-handling`, `golang-security`, `golang-testing` | เขียน API ด้วย Go |
-| `golang-code-style`, `golang-naming`, `golang-design-patterns`, `golang-data-structures`, `golang-documentation` | เขียน Go ให้อ่านง่ายและเป็นแบบเดียวกัน |
-| `golang-refactoring`, `golang-modernize` | จัดโค้ดใหม่และใช้ความสามารถของ Go รุ่นใหม่ |
-| `golang-safety`, `golang-concurrency`, `golang-context` | กัน panic, เลขล้น, goroutine ค้าง และงานที่ไม่มี timeout |
-| `golang-troubleshooting`, `golang-gopls` | หาสาเหตุเมื่อโปรแกรม Go พังหรือค้าง และค้นโค้ดด้วย gopls |
-| `golang-performance`, `golang-benchmark`, `golang-observability` | วัดและเพิ่มความเร็ว, log, metric และ trace |
-| `golang-lint`, `golang-structs-interfaces`, `golang-dependency-injection` | ตั้งค่า linter และออกแบบ struct กับ dependency |
-| `golang-grpc`, `golang-cli` | ทำ gRPC และโปรแกรม command line |
-| `golang-stretchr-testify`, `golang-spf13-cobra`, `golang-spf13-viper`, `golang-samber-hot`, `golang-samber-lo`, `golang-samber-oops`, `golang-samber-slog` | ใช้ library ชื่อนั้นที่โปรเจกต์มีอยู่แล้ว ไม่ใช่เหตุผลให้ลง library เพิ่ม |
-| `docker-build-strategies`, `docker-compose-patterns` | เขียน Dockerfile และ `compose.yaml` |
-| `docker-destructive-guardrails` | ให้ agent ถามก่อนรันคำสั่ง Docker ที่ลบของ |
 | `playwright-cli` | เขียนและรัน e2e test |
-| `saas-authorization` | กำหนดว่าใครเห็นหรือแก้ข้อมูลอะไรได้ |
-| `transactional-email` | ส่งอีเมลจากระบบโดยไม่ซ้ำและไม่หาย |
+| `gsap-core`, `gsap-frameworks`, `gsap-scrolltrigger`, `gsap-timeline`, `gsap-plugins`, `gsap-utils`, `gsap-performance` | ทำ animation ด้วย GSAP |
 
-skill ของ Go ทุกตัวยกเว้น `golang-how-to` จะโผล่เมื่อ Claude แตะไฟล์ `.go` เท่านั้น จึงไม่กินที่ใน repo ที่ไม่มี Go
+ตัวอื่น เช่น Go, SEO, PostgreSQL และ Docker อยู่ใน[รายชื่อ skill เสริม](skills/start-pm/references/more-skills.md) PM จะเสนอให้ลงเมื่องานต้องใช้ และลงเมื่อคุณตกลงเท่านั้น
 
 ถ้า skill แนะนำไม่ตรงกับกฎใน repo ที่ทำอยู่ ให้ยึดกฎของ repo
 
 การเปิดหน้าเว็บตรวจงานใช้ [BrowserOS neo](https://browseros.com/agents) เป็นหลัก ลงแอปแล้วกด Connect ให้ agent ในหน้า Connected agents ตัวนี้ `--stack` ไม่ได้ลงให้
 
 เรื่อง Nuxt, Nitro และ Nuxt UI ใช้ MCP ของผู้ทำแทน skill คำสั่งเดียวกันนี้เพิ่ม `nuxt-remote` และ `nuxt-ui-remote` ให้ เวลาถามให้บอกเวอร์ชัน Nuxt ของโปรเจกต์ด้วย เช่น 4.x
-
-`blast-radius` ไม่เริ่มเอง ให้พิมพ์ `/blast-radius` หรือให้ PM เปิดอ่านแล้วทำตาม
-
-มี 2 ตัวที่มีคำแนะนำที่ไม่ควรทำตามตรงๆ
-
-- `golang-troubleshooting` ให้รัน `env | grep API_KEY` ซึ่งพิมพ์ค่าลับออกมาในแชต ให้ดูแค่ชื่อตัวแปร และอย่าใช้ `go mod edit -go=1.21` เพราะจะลดเวอร์ชัน Go ของโปรเจกต์
-- `golang-documentation` กำหนดโครง README และไฟล์อย่าง `llms.txt` เอง ใช้เฉพาะเรื่อง doc comment ส่วน README ให้ตามแบบของ repo
 
 ## อัปเดต
 

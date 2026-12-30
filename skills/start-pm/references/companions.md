@@ -65,7 +65,9 @@ A stack skill (`companions.py --stack`, or one the repo names) holds knowledge a
 - **Attach your own without asking** when its knowledge would change what the lane writes, as many as the ticket gains
   from. The lane loads each one whole, so a loose match costs more than it gives. A lane may load others itself.
 - From a router skill, one that picks among its family, the lane loads only the members the ticket needs.
-- One that fits and is not installed is offered to the operator, never installed unasked.
+- One that fits and is not installed is offered to the operator, never installed unasked: `references/more-skills.md`
+  lists some by source. Before a skill from outside goes in, read its SKILL.md and the scripts it brings, and name in
+  the offer what prints a secret, deletes, installs, or sends data off the machine.
 - The lane takes the knowledge only. Where the skill would spawn agents, install a tool, add a gate or
   interview someone, the lane skips that part.
 - A decision the repo made against a skill's advice goes in `RULES:`, so the lane does not reopen it.
@@ -103,8 +105,8 @@ in the README and changelog, and offer the swap.
    `orchestration` and `orca-cli`, and two Claude Code plugins, each from its own upstream:
    **caveman** (short replies) and **ponytail** (the smallest working change). The map's Precondition says
    what prepares a repo.
-   `--stack` adds a short list for web projects on Nuxt and Go, with the MCP servers of Nuxt and Nuxt UI; offer it only when this machine builds on
-   that stack. Where one of these skills and the repo's own rules disagree, the repo wins.
+   `--stack` adds a short list for web projects (Cloudflare, GSAP, tests, a security audit) and the MCP servers of Nuxt
+   and Nuxt UI; offer it only when this machine builds such projects. Where one of these skills and the repo's own rules disagree, the repo wins.
 2. A new plugin loads in the next session: ask the operator to restart Claude Code once.
 3. Offer **RTK**, which shortens the output of common commands for you and the lanes, and install it only on a yes:
    `brew install rtk`, or `winget install rtk-ai.rtk` on Windows, then `rtk init -g --agent claude`. It renames a
