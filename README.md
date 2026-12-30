@@ -68,7 +68,7 @@ python "$HOME\.claude\skills\start-pm\scripts\companions.py"
 | `playwright-cli` | เขียนและรัน e2e test |
 | `gsap-core`, `gsap-frameworks`, `gsap-scrolltrigger`, `gsap-timeline`, `gsap-plugins`, `gsap-utils`, `gsap-performance` | ทำ animation ด้วย GSAP |
 
-ตัวอื่น เช่น Go, SEO, PostgreSQL และ Docker อยู่ใน[รายชื่อ skill เสริม](skills/start-pm/references/more-skills.md) PM จะเสนอให้ลงเมื่องานต้องใช้ และลงเมื่อคุณตกลงเท่านั้น
+ถ้างานต้องใช้ skill อื่น PM จะเสนอก่อน และลงเมื่อคุณตกลงเท่านั้น
 
 ถ้า skill แนะนำไม่ตรงกับกฎใน repo ที่ทำอยู่ ให้ยึดกฎของ repo
 

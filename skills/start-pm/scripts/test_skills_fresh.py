@@ -41,10 +41,7 @@ check("a stack source reports changes but lists no new skill", "CHANGED spec" in
       and "NEW" in out and "NEW" not in buf.getvalue(), buf.getvalue())
 import companions
 stack = {step[len(companions.SKILLS)] for step in companions.STACK}
-more = {row.split("`")[1] for row in (Path(s.__file__).resolve().parent.parent / "references/more-skills.md")
-        .read_text(encoding="utf-8").splitlines() if row.startswith("| `")} - {"https://ui.nuxt.com"}
-check("every GitHub source of --stack and of more-skills.md is checked, in one of the two only",
-      stack | more == set(s.STACK) and not stack & more, stack ^ more ^ set(s.STACK))
+check("every GitHub source of companions.py --stack is checked", stack == set(s.STACK), stack)
 
 with tempfile.TemporaryDirectory() as home:
     r = subprocess.run([sys.executable, s.__file__], env={**os.environ, "HOME": home, "USERPROFILE": home},

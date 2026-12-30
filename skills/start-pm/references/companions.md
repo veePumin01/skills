@@ -65,9 +65,9 @@ A stack skill (`companions.py --stack`, or one the repo names) holds knowledge a
 - **Attach your own without asking** when its knowledge would change what the lane writes, as many as the ticket gains
   from. The lane loads each one whole, so a loose match costs more than it gives. A lane may load others itself.
 - From a router skill, one that picks among its family, the lane loads only the members the ticket needs.
-- One that fits and is not installed is offered to the operator, never installed unasked: `references/more-skills.md`
-  lists some by source. Before a skill from outside goes in, read its SKILL.md and the scripts it brings, and name in
-  the offer what prints a secret, deletes, installs, or sends data off the machine.
+- One that fits and is not installed is offered to the operator, never installed unasked. Before a skill from
+  outside goes in, read its SKILL.md and the scripts it brings, and name in the offer what prints a secret, deletes,
+  installs, or sends data off the machine.
 - The lane takes the knowledge only. Where the skill would spawn agents, install a tool, add a gate or
   interview someone, the lane skips that part.
 - A decision the repo made against a skill's advice goes in `RULES:`, so the lane does not reopen it.

@@ -3,7 +3,7 @@
 
 Matt Pocock's skills, Orca's two skills for lanes, and the caveman and ponytail plugins of Claude Code.
 --stack adds a short set for web projects, and the MCP servers of Nuxt and Nuxt UI. An installed skill puts its description in
-every session, so the rest is offered when a ticket needs it: references/more-skills.md. It removes no skill.
+every session, so keep the set short. It removes no skill.
 Safe to run again. A failed step does not stop the others; any failure exits 1.
 """
 import argparse, shutil, subprocess, sys

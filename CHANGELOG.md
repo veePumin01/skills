@@ -4,10 +4,10 @@ Newest first, one line per PR. Each version is a [release](https://github.com/ve
 
 ## 1.24.0 - 2026-12-30
 
-- **`--stack` installs 12 skills, not 61.** On one machine 6 of the 61 were seen in use in two weeks, while their descriptions sat in every session. It
+- **`--stack` installs 12 skills, not 61.** On one machine only a few of the 61 were used in two weeks, while their descriptions sat in every session. It
   keeps `cloudflare`, the seven for GSAP, `security-audit`, `vitest`, `test-guard`, `playwright-cli` and the two MCP servers; those of Nuxt UI stand in for its
-  skill. The other 49 are in `references/more-skills.md` with their source: the PM offers one when a ticket needs it, and reads its page and scripts before
-  it goes in. `companions.py` removes nothing. To take the 49 off a machine, leaving out any you use:
+  skill. When a ticket needs another one the PM offers it, after reading its page and scripts, and installs it on your yes. `skills_fresh.py` checks the
+  12 only. `companions.py` removes nothing. To take the other 49 off a machine, leaving out any you use:
   ```sh
   npx -y skills remove nuxt-ui nuxtjs-seo vue-best-practices blast-radius variant-analysis supabase-postgres-best-practices seo-audit schema ai-seo domain-migration docker-destructive-guardrails docker-build-strategies docker-compose-patterns tiptap saas-authorization transactional-email \
     golang-how-to golang-benchmark golang-cli golang-code-style golang-concurrency golang-context golang-data-structures golang-database golang-dependency-injection golang-design-patterns golang-documentation golang-error-handling golang-gopls golang-grpc golang-lint golang-modernize golang-naming golang-observability golang-performance golang-refactoring golang-safety golang-samber-hot golang-samber-lo golang-samber-oops golang-samber-slog golang-security golang-spf13-cobra golang-spf13-viper golang-stretchr-testify golang-structs-interfaces golang-swagger golang-testing golang-troubleshooting -g -y
