@@ -45,7 +45,7 @@ refused at once. The spec sent is the PM's file plus every rule of `lane-rules.m
 write itself; `STOPS:` always goes along. A `GATE:` rule has the lane start its heavy commands through gate.py, or
 through the command of a `load.gate:` line in ~/.claude/start-pm.md; `load.gate: off` leaves the rule out.
 """
-import argparse, glob, json, os, re, shutil, subprocess, sys, tempfile
+import argparse, glob, json, os, re, shutil, subprocess, sys, tempfile, time
 
 for _s in (sys.stdout, sys.stderr):  # a cp1252 console must not crash on a non-ASCII path
     try:
@@ -600,7 +600,11 @@ if a.dry_run:
     sys.exit(0)
 
 # a local base branch can sit far behind origin; the lane must start from the fetched tip
-rc, out = run("git", "-C", a.repo, "fetch", "origin", f"+refs/heads/{base}:refs/remotes/{remote_base}")
+for last in (False, True):
+    rc, out = run("git", "-C", a.repo, "fetch", "origin", f"+refs/heads/{base}:refs/remotes/{remote_base}")
+    if last or not rc or "cannot lock ref" not in out:
+        break
+    time.sleep(2)  # another dispatch on this repo moved the same ref at that moment
 if rc:
     refuse(f"`git fetch origin {base}` exited {rc}; no lane starts from a stale base: {out[:300]}")
 rc, sha = run("git", "-C", a.repo, "rev-parse", "--verify", f"{remote_base}^{{commit}}")

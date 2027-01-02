@@ -1,7 +1,8 @@
 # Proof by kind of ticket
 
-A menu: paste the lines this ticket needs into the review spec's `PROOF:` line, or into the builder's `CHECK`
-lines where a command can show it. Most tickets need none; the `BAR:` line covers every ticket.
+Ideas from faults that got through, neither a checklist nor a limit: most tickets need none, and whoever does the work
+may prove it another way or look further. Put the ones that fit this ticket on the review spec's `PROOF:` line, or in the
+builder's `CHECK` lines where a command can show it.
 Where RTK shortens output and every line of a diff or log is the proof, run `rtk bypass <command>`.
 
 ## Risk: money, access, personal data
@@ -31,6 +32,8 @@ Where RTK shortens output and every line of a diff or log is the proof, run `rtk
   chosen or a fault. The PM does it when the lane may not see the reference.
 - Used in a browser at 320 px and at a desktop width, by mouse and by keyboard, with the console open. Each control the
   change adds or touches was tried.
+- What a user comes to do there, done to its end: saved, reloaded, still there. A form can look right, pass its tests and
+  save nothing.
 - The empty, loading, failing and very long states were each seen. After a refused save, the screen shows what the
   server holds.
 - A state or control nobody looked at is reported as not checked, never as a pass.

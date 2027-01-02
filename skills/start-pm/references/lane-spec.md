@@ -54,6 +54,9 @@ FINISH: Commit on your branch, rebase onto the base once, push and open a ready 
 <and `--label <the labels references/tracker.md gives this PR>`>; the PM merges.
 ```
 
+What you did not read in the code yourself goes into DECISIONS, FIXES or a ruling as a question for the lane to settle (`find
+out which rows count in the total`), not as a fact: a lane builds on your fact even when the code beside it says otherwise.
+
 Real customer data and secrets never go into a spec: invent the sample, and name where a secret lives.
 
 A `CHECK` is for a criterion whose failure would cost something; the lane answers the others in a sentence.

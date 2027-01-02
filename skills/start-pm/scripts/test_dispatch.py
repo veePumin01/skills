@@ -329,6 +329,28 @@ def test_fetch_failure(tmp):
           and not any(c.startswith("worktree create") for c in calls), (rc, calls, out))
 
 
+def test_fetch_lock(tmp):
+    """Two dispatches at once on one repo: git refuses the second fetch with `cannot lock ref`."""
+    f = Fixture(tmp)
+    log = f.path("fetches.log")
+    f.write("bin/git", f'''#!/bin/sh
+case "$*" in *fetch*) echo x >> "{log}"
+  [ "$(wc -l < "{log}")" -le "$LOCKED" ] && { '{' } echo "error: cannot lock ref 'refs/remotes/origin/main'" >&2; exit 1; { '}' };;
+esac
+exec {shutil.which("git")} "$@"
+''')
+    os.chmod(f.path("bin/git"), 0o755)
+    env = {"ORCA_TERMS": f.terminals(), "ORCA_SCREEN": f.screen(*PROMPT)}
+    rc, out, calls = f.dispatch(env={**env, "LOCKED": "1"})
+    check("a fetch that met another one is tried again and the lane starts",
+          rc == 0 and len(open(log).readlines()) == 2, (rc, out))
+    os.remove(log)
+    rc, out, calls = f.dispatch(env={**env, "LOCKED": "9"})
+    check("a ref that stays locked refuses after the second try",
+          rc != 0 and "cannot lock ref" in out and len(open(log).readlines()) == 2
+          and not any(c.startswith("worktree create") for c in calls), (rc, calls, out))
+
+
 def test_spec_file(tmp):
     f = Fixture(tmp)
     f.write("spec-a.md", "TICKET: inline\nGOAL: from the file\n")
@@ -807,7 +829,7 @@ def test_compact_window(tmp):
 for test in (test_compact_window, test_ticket_note, test_lane_rules, test_load_gate, test_scratch_filled, test_settings_warning, test_overlap, test_issue_claim, test_issue_held, test_issue_record, test_issue_label_created, test_issue_released_on_refusal,
              test_issue_dry_run, test_trust, test_home_config, test_spare_from_list, test_first_terminal, test_shell_refusal, test_windows_shell_refusal,
              test_dialog_refusal, test_menu_refusal, test_repo_permissions, test_trust_word_in_path, test_idle_failure, test_roles, test_unknown_job,
-             test_missing_line, test_session_launch_line, test_fresh_base, test_fetch_failure, test_spec_file, test_failed_start_keeps_spec,
+             test_missing_line, test_session_launch_line, test_fresh_base, test_fetch_failure, test_fetch_lock, test_spec_file, test_failed_start_keeps_spec,
              test_dry_run, test_keep_open, test_retry_of, test_retry_refusal, test_parallel_trust,
              test_stale_lock, test_git_bounded):
     with tempfile.TemporaryDirectory() as tmp:
