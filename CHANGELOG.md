@@ -2,6 +2,20 @@
 
 Newest first, one line per PR. Each version is a [release](https://github.com/veePumin01/skills/releases).
 
+## 1.24.2 - 2027-01-02
+
+- **The proof page is ideas, not a fixed list.** It now says so at the top: whoever does the work may prove it another way or look further. It gains one
+  idea, to do what a user comes for to its end: a form whose every save failed had passed 75 tests and a first review, since all had looked and nobody
+  saved. Tried on the lane model, three runs each: with the new page all three briefs saved and reloaded, with the old one none did both.
+  Check: no screen fault after a merge that one save would have shown, and no brief that pastes the whole page.
+- **What the PM did not read in the code goes to the lane as a question.** Specs and rulings of the PM had a part in 38 fix rounds of 34 tickets, and a lane builds
+  on a wrong fact even beside code that contradicts it: none of three runs noticed one, one of three when it was marked as unread, all three when
+  it was asked as a question. Check: `spec` rounds whose cause is a wrong fact go down.
+- **A lane that Orca reopened gets its flags back.** It can return as a plain `claude --resume`, with another model and without `--disallowedTools`, so a
+  tool kept from lanes is open again. The page says how to see it, and how to keep the conversation or start fresh. Three runs each: the
+  new text named the lost flag and the right commands every time, the old text never. Check: a reopened lane that gets work only with its flags on.
+- **Two lanes started at once on one repo no longer collide.** `dispatch.py` fetches once more when git says `cannot lock ref`. Check: no start refused for it.
+
 ## 1.24.1 - 2026-12-31
 
 - **A change to shared code runs every test that reaches it, once, before the report.** One such change broke 279 tests and the first review had run two
@@ -10,7 +24,7 @@ Newest first, one line per PR. Each version is a [release](https://github.com/ve
 - **`trim_brief.py` clears what it should.** A ticket with `lane=-` made every note holding a dash look live, and `state=PR 78 MERGED to qa` was not seen as
   merged, so a brief stayed at 175 lines after the digest. Check: a brief under its ceiling after `--wave`, with no trimming by hand.
 - **A review no longer stops on an untracked file.** Two stopped for a lockfile and a build folder. It stops on a wrong commit or a changed tracked file,
-  and names the rest. Check: no review that ends before it read the diff, unless the commit was wrong.
+  and names the rest.
 - **A question to put off a production fix says what a rollback or an emergency deploy does meanwhile.** Without it the same fix was decided twice.
   Check: no such question asked a second time.
 

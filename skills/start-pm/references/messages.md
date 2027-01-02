@@ -135,5 +135,10 @@ CHANGED: <new base, handles or files>
 
 After a crash or a restart of Orca or the machine, every terminal handle is new: `orca orchestration run-use --id <run>`,
 then take the handles from `orca orchestration worker-list --run <id> --json`, never from your notes.
-Read the lane's model before you send: a lane that Orca reopened can run on another model than you picked. Only
-when it does, end it with `orca orchestration worker-stop` and start it again with `scripts/dispatch.py --retry-of`.
+
+**A lane that Orca reopened**, after a restart or a long idle time, can come back as a plain `claude --resume <id>`: another
+model than you picked, and without the launch line's flags, so a tool you kept from it is open again. An `issue with the
+selected model` is one sign. Look at its process (`pgrep -fl <id>`) before you send it work. When the flags are gone, either
+keep its conversation: `/exit` in its terminal, there the launch line again with `--resume <id>` inside its quotes, then
+`orca orchestration worker-start --run <run> --task <task> --retry-of <dispatch> --terminal <handle> --worktree path:<path>`,
+with `--keep-open` if it had it. Or start it fresh: `orca orchestration worker-stop`, then `scripts/dispatch.py --retry-of`.
